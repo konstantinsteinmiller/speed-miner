@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Ranking',
+    'rank': '#',
+    'player': 'Gracz',
+    'score': 'Łączna głębokość',
+    'flair': 'Planeta',
+    'empty': 'Nikogo jeszcze nie ma w rankingu. Bądź pierwszy!',
+    'failed': 'Nie można wczytać rankingu.',
+    'loading': 'Wczytywanie…',
+    'you': 'Ty',
+    'yourRank': 'Jesteś #{n} z {total}',
+    'of': 'z {n} graczy',
+    'tabGlobal': 'Światowy'
+  },
   'miner': {
     'rushOffer': "Ostatni zryw!",
+    'free': "Gratis",
     'rushOn': "GAZU!",
     'dwarfShout1': "Wandal!",
     'dwarfShout2': "Mój dom!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Dotknij, aby wiercić!",
     'steerHint': "Ruszaj myszą lub użyj A/D, aby sterować",
     'steerHintTouch': "Przytrzymaj i przeciągnij, aby sterować",
+    'tapToDrillSpace': "Naciśnij spację, aby wiercić!",
+    'steerHintSpace': "Spacją skręcasz wiertłem: w dół, w lewo, w dół, w prawo",
     'oreHint': "Przewiercaj rudy, aby je zebrać!",
     'fuelHint': "Gdy skończy się paliwo, wyciągarka wciągnie cię na górę",
     'fuel': "Paliwo",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Dotrzyj do jądra Ziemi i zacznij nowe miejsce, aby zdobyć odłamki jądra.",
     'equip': "Użyj",
     'equipped': "W użyciu",
+    'newHead': 'Odblokowano nową głowicę!',
     'newSkin': "Nowe malowanie odblokowane!",
     'locked': "Zablokowane",
     'daily': "Dziennie",

@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Līderu saraksts',
+    'rank': '#',
+    'player': 'Spēlētājs',
+    'score': 'Kopējais dziļums',
+    'flair': 'Planēta',
+    'empty': 'Sarakstā vēl neviena nav. Esi pirmais!',
+    'failed': 'Neizdevās ielādēt līderu sarakstu.',
+    'loading': 'Ielādē…',
+    'you': 'Tu',
+    'yourRank': 'Tu esi #{n} no {total}',
+    'of': 'no {n} spēlētājiem',
+    'tabGlobal': 'Pasaulē'
+  },
   'miner': {
     'rushOffer': "Pēdējais spurts!",
+    'free': "Bez maksas",
     'rushOn': "UZ PRIEKŠU!",
     'dwarfShout1': "Vandāli!",
     'dwarfShout2': "Mana māja!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Pieskaries, lai urbtu!",
     'steerHint': "Kustini peli vai izmanto A/D, lai vadītu",
     'steerHintTouch': "Turi un velc, lai vadītu",
+    'tapToDrillSpace': "Spied atstarpi, lai urbtu!",
+    'steerHintSpace': "Ar atstarpi pagriez urbi: lejup, pa kreisi, lejup, pa labi",
     'oreHint': "Urbj rūdas, lai tās savāktu!",
     'fuelHint': "Kad beidzas degviela, vinča pievelk tevi atpakaļ",
     'fuel': "Degviela",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Sasniedz Zemes kodolu un sāc jaunu urbšanas vietu, lai iegūtu Kodola lauskas.",
     'equip': "Lietot",
     'equipped': "Lietots",
+    'newHead': 'Atbloķēta jauna urbja galva!',
     'newSkin': "Atbloķēts jauns krāsojums!",
     'locked': "Slēgts",
     'daily': "Ikdienas",

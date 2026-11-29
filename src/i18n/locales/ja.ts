@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'ランキング',
+    'rank': '#',
+    'player': 'プレイヤー',
+    'score': '合計深度',
+    'flair': '惑星',
+    'empty': 'まだ誰もランキングにいません。一番乗りしよう！',
+    'failed': 'ランキングに接続できません。',
+    'loading': '読み込み中…',
+    'you': 'あなた',
+    'yourRank': '{total} 人中 #{n} 位',
+    'of': '/ {n}人中',
+    'tabGlobal': '世界'
+  },
   'miner': {
     'rushOffer': "ラストスパート！",
+    'free': "無料",
     'rushOn': "全開！",
     'dwarfShout1': "この壊し屋！",
     'dwarfShout2': "わしの家が！",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "タップで掘ろう!",
     'steerHint': "マウスを動かすか A/D で操作",
     'steerHintTouch': "長押ししてドラッグで操作",
+    'tapToDrillSpace': "スペースキーで掘ろう!",
+    'steerHintSpace': "スペースキーで向きを切り替え:下、左、下、右",
     'oreHint': "鉱石を掘って集めよう!",
     'fuelHint': "燃料が切れるとウインチで引き上げられる",
     'fuel': "燃料",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "地球のコアに到達して新しい採掘地を始め、コアの欠片を手に入れよう。",
     'equip': "使う",
     'equipped': "使用中",
+    'newHead': '新しいドリルヘッドを解放！',
     'newSkin': "新しい塗装を解放!",
     'locked': "ロック中",
     'daily': "デイリー",

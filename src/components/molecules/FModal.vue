@@ -5,6 +5,7 @@ import FTabs, { type TabOption } from '@/components/atoms/FTabs.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import { uiSound } from '@/use/uiSound'
 import { acquireModalOpen } from '@/use/useModalState'
+import { pushEscape } from '@/use/useEscapeStack'
 
 const { t } = useI18n()
 
@@ -25,7 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
   tabs: () => []
 })
 
-const emit = defineEmits(['update:modelValue', 'update:activeTab'])
+const emit = defineEmits(['update:modelValue', 'update:activeTab', 'escape'])
 
 // Root is a <Teleport>, so class/style passed by parents can't auto-inherit and
 // Vue warns about extraneous attrs. Opt out and forward $attrs explicitly.
@@ -74,8 +75,15 @@ const attachObserver = async (): Promise<void> => {
 // Centralised here so every FModal consumer participates without per-modal
 // wiring. Refcounted; held once per open, dropped on close or unmount.
 let releaseModalOpen: (() => void) | null = null
-const markOpen = (): void => { if (!releaseModalOpen) releaseModalOpen = acquireModalOpen() }
-const markClosed = (): void => { releaseModalOpen?.(); releaseModalOpen = null }
+// Escape: the window on top takes it. A window that can be closed closes; one that must be answered says `escape`, and
+// its owner picks the harmless answer (collect, later).
+const onEscape = (): void => { if (props.isClosable) close(); else emit('escape') }
+let leaveStack: (() => void) | null = null
+const markOpen = (): void => {
+  if (!releaseModalOpen) releaseModalOpen = acquireModalOpen()
+  if (!leaveStack) leaveStack = pushEscape(onEscape)
+}
+const markClosed = (): void => { releaseModalOpen?.(); releaseModalOpen = null; leaveStack?.(); leaveStack = null }
 
 watch(() => props.modelValue, (open, prev) => {
   if (open && !prev) uiSound('ui-open')

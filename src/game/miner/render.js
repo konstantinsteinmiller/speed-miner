@@ -3,9 +3,11 @@ import { fmtMoney, SPAWN_X, T, ZONES, ORES, RELICS, BIOMES, SKINS, MACHINES, zon
 import { hash } from './world.js';
 import { buildSprites, groundPattern, wallPattern, drawRelicIcon, S, shade, mix, roundRect } from './sprites.js';
 import { drawSkinPattern, spawnTrail } from './skinfx.js';
+import { drawLaser } from './laserfx.js';
 import { art, drawFit } from './art.js';
 import { uiFont } from './labels.js';
 import { Rope } from './rope.js';
+import { warmTownArt } from './dwarf.js';
 import { lazyList, lazyProps } from './lazy.js';
 import { AT, drawPaintedGrass, drawPaintedHills, drawPaintedPumpjack, drawPaintedSky, drawRopeAndWheel, drawTower } from './paintedSurface.js';
 import { applyPaint, drawPaintedRig, headTips, paintedGround, rigReady } from './paintedSprites.js';
@@ -168,7 +170,8 @@ export class Renderer {
     this.W = Math.round(w * dpr); this.H = Math.round(h * dpr);
     this.c.width = this.W; this.c.height = this.H;
     this.g.imageSmoothingQuality = 'high';
-    this.c.style.width = w + 'px'; this.c.style.height = h + 'px';
+    // NO inline size on the canvas: CSS stretches it over the scene. A pixel size set here would be what the next
+    // resize measures, and the game would keep its first size for good.
     this.light.width = Math.ceil(this.W / 2); this.light.height = Math.ceil(this.H / 2);
     this.baseTs = Math.min(this.H / 10, this.W / 9);
     this.ts = this.baseTs * (this.zoom || 1);
@@ -262,12 +265,14 @@ export class Renderer {
     const zi = zoneIndexAt(Math.max(0, camDepth));
     const zone = ZONES[zi];
 
+    // the village's pictures are readied one per frame, long before the break-in
+    if (this.warming) this.warming = warmTownArt(g, 24 * ts);
     if (this.camY < 1) this.drawSky(g, ty);
     else { g.fillStyle = zone.bg; g.fillRect(0, 0, this.W, this.H); }
 
     if (this.camY < 1) this.drawSurfaceBack(game, g, tx, ty, ts);
     this.drawTerrain(game.world, g, tx, ty, ts);
-    if (game.world.town && this.camY + this.viewH > game.world.town.box.y0 - 1) game.world.town.draw(g, game.world, tx, ty, ts, this.time);
+    if (game.world.town && this.camY + this.viewH > game.world.town.box.y0 - 1) game.world.town.draw(g, game.world, tx, ty, ts, this.time, this.baseTs || ts);
     if (this.camY < 1) this.drawSurfaceFront(game, g, tx, ty, ts);
 
     if (game.mode === 'return' && game.returnPath) this.drawCable(game, g, tx, ty, ts);
@@ -398,6 +403,7 @@ export class Renderer {
   }
 
   drawPaintedSurface(game, g, tx, ty, ts) {
+    this.runs = game.state.runs;
     const hx = SPAWN_X - 7.4, hw = 4.8;
     const shop = this.stand(g, 'surface/workshop2', hx + hw / 2, hw + 0.9, tx, ty, ts);
     if (shop) this.drawSignText(game, g, shop.x + shop.w * AT.workshop.x, shop.y + shop.h * AT.workshop.y, shop.w * AT.workshop.w, ts);
@@ -499,7 +505,7 @@ export class Renderer {
   }
 
   drawPumpjack(g, X, Y, ts, lvl) {
-    if (drawPaintedPumpjack(this, g, X, Y, ts, lvl, uiFont())) return;
+    if (drawPaintedPumpjack(this, g, X, Y, ts, lvl, uiFont(), this.runs)) return;
     const sp = 1.2 + Math.min(3, lvl * 0.15);
     const a = Math.sin(this.time * sp) * 0.3;
     const lw = Math.max(2, ts * 0.05);
@@ -583,6 +589,8 @@ export class Renderer {
     const hiEdges = new Path2D();
     const crumbs = [];
     const addCell = (p, X, Y, DW, a, b, c, d) => {
+      // most tiles are buried on all sides: a plain rectangle, a fraction of the path work
+      if (!(a || b || c || d)) { p.rect(X, Y, DW, DW); return; }
       p.moveTo(X + a, Y);
       p.lineTo(X + DW - b, Y); if (b) p.arcTo(X + DW, Y, X + DW, Y + b, b);
       p.lineTo(X + DW, Y + DW - c); if (c) p.arcTo(X + DW, Y + DW, X + DW - c, Y + DW, c);
@@ -856,12 +864,9 @@ export class Renderer {
     const metal = BIT_TIERS[Math.min(BIT_TIERS.length - 1, Math.floor(L.drill / 5))];
     const skin = SKINS.find(k => k.id === game.state.skin);
     const body = (skin && skin.body) || BODY_TIERS[Math.min(BODY_TIERS.length - 1, Math.floor(L.engine / 4))];
-    let target = 0;
-    if (run && game.mode === 'drill') {
-      target = Math.max(-0.45, Math.min(0.45, run.vx / Math.max(1, run.st.speed) * 0.45));
-      if (run.drillDir && Math.abs(run.vx) > 0.5) target = run.drillDir * 1.2;
-    }
-    this.drillAng += (target - this.drillAng) * Math.min(1, dt * 10);
+    // while boring the run keeps the tilt (the laser burns along it); afterwards the rig straightens up here
+    if (run && game.mode === 'drill') this.drillAng = run.aim;
+    else this.drillAng += (0 - this.drillAng) * Math.min(1, dt * 10);
     const drilling = run && game.mode === 'drill' ? run.drilling : 0;
     const jit = drilling * ts * 0.03;
     const X = tx(d.x) + (Math.random() - 0.5) * jit, Y = ty(d.y) + (Math.random() - 0.5) * jit;
@@ -887,21 +892,11 @@ export class Renderer {
     }
     g.restore();
     this.tips = this.drillTips(game);
-    if (spinning && drilling > 0.15 && !game.fx.reduced) this.drawBite(g, tx, ty, ts, drilling);
+    // (a laser head has no bits grinding the rock: no glint and no sparks at its muzzle)
+    if (spinning && drilling > 0.15 && !game.fx.reduced && !run?.m.laser) this.drawBite(g, tx, ty, ts, drilling);
     if (skin && skin.glow) this.glows.push([d.x, d.y - 0.3, 2.2, hexRgba(skin.glow), 0.45]);
     if (skin && skin.trail && game.mode === 'drill') spawnTrail(game.fx, skin.trail, d.x, d.y, dt, this.time);
-    // Laserstrahl vom Emitter bis zum Gestein
-    if (run && game.mode === 'drill' && run.laserY != null) {
-      const bx = tx(d.x), by = Y + 40 * ts / 44, ey = ty(run.laserY + 0.5);
-      if (ey > by) {
-        g.save(); g.globalCompositeOperation = 'lighter';
-        g.strokeStyle = 'rgba(90,230,255,0.45)'; g.lineWidth = ts * 0.32; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, ey); g.stroke();
-        g.strokeStyle = 'rgba(220,255,255,0.95)'; g.lineWidth = ts * 0.09; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, ey); g.stroke();
-        g.fillStyle = 'rgba(160,250,255,0.6)'; g.beginPath(); g.arc(bx, ey, ts * (0.28 + Math.random() * 0.1), 0, 7); g.fill();
-        g.restore(); g.lineCap = 'butt';
-        this.glows.push([d.x, run.laserY + 0.5, 1.4, 'rgba(120,230,255,', 0.6]);
-      }
-    }
+    if (run && game.mode === 'drill' && run.laser) drawLaser(this, game, g, tx, ty, ts);
     g.lineCap = 'butt';
 
     // Auspuffqualm

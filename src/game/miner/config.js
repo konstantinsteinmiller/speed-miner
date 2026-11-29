@@ -252,10 +252,10 @@ export function biomeFor(prestigeCount) {
 // w: Breite (Kacheln), power/speed/fuel/cargo: Faktoren; magnet: Radius; laser: Reichweite; blast: Intervall (s)
 export const MACHINES = [
   { id: 'driller', price: 0,      depth: 0,    w: 0.78, power: 1,   speed: 1,    fuel: 1,   cargo: 1 },
+  { id: 'magnet',  price: 0,      depth: 220,  w: 0.78, power: 1.1, speed: 1,    fuel: 1,   cargo: 1.2, magnet: 2.6 },
   { id: 'tunnel',  price: 10000,  depth: 280,  w: 1.7,  power: 1.5, speed: 1.15, fuel: 1,   cargo: 1.3 },
-  { id: 'magnet',  price: 6e6,    depth: 220,  w: 0.78, power: 1.1, speed: 1,    fuel: 1,   cargo: 1.2, magnet: 2.6 },
-  { id: 'laser',   price: 2e8,    depth: 330,  w: 0.78, power: 1.2, speed: 1.15, fuel: 1,   cargo: 1.2, laser: 5, hardDrain: 0.35 },
-  { id: 'blaster', price: 1e10,   depth: 400,  w: 0.78, power: 1.3, speed: 1.05, fuel: 1.2, cargo: 1.3, blast: 3 },
+  { id: 'laser',   price: 0,      depth: 320,  w: 0.78, power: 1.2, speed: 1.15, fuel: 1,   cargo: 1.2, laser: 5, hardDrain: 0.35 },
+  { id: 'blaster', price: 0,      depth: 450,  w: 0.78, power: 1.3, speed: 1.05, fuel: 1.2, cargo: 1.3, blast: 3 },
   { id: 'crusher', price: 1e12,   depth: 500,  w: 2.6,  power: 2.2, speed: 1.2,  fuel: 1.2, cargo: 1.6, magnet: 1.8 },
 ];
 

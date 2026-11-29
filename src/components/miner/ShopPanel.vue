@@ -6,7 +6,7 @@ import CoinIcon from './CoinIcon.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CORE_UPGRADES, MACHINES, RELICS, SKINS, UPGRADES, fmtMoney, upgradeCost } from '@/game/miner/config.js'
-import { dailyStatus, stats } from '@/game/miner/state.js'
+import { coreCost, dailyStatus, stats } from '@/game/miner/state.js'
 import { hud, minerGame, screens } from '@/game/miner/host'
 import { svgUrl, UP_ICONS } from './upIcons'
 import { artUrl, hasArt } from '@/game/miner/art.js'
@@ -90,7 +90,7 @@ const core = computed(() => {
   if (!st) return []
   return CORE_UPGRADES.map((u) => {
     const L = (st.core[u.id] as number) || 0
-    const maxed = L >= u.max, cost = u.cost(L)
+    const maxed = L >= u.max, cost = coreCost(st, u)
     return { id: u.id, L, maxed, cost, can: !maxed && st.shards >= cost, cur: u.fmt(u.value(L)), nxt: u.fmt(u.value(L + 1)) }
   })
 })
@@ -100,6 +100,9 @@ const dailyDot = computed(() => {
   if (!st) return false
   return dailyStatus(st).available || st.daily.quests.some((q: { claimed: boolean; progress: number; target: number }) => !q.claimed && q.progress >= q.target)
 })
+
+/** The painted medallion behind a card's level number. */
+const levelArt = hasArt('ui/lvlbadge') ? { backgroundImage: `url("${artUrl('ui/lvlbadge')}")` } : undefined
 
 const icon = (id: string): string => (hasArt(`icon/${id}`) ? `url("${artUrl(`icon/${id}`)}")` : svgUrl(UP_ICONS[id] ?? ''))
 const drillImg = (skin: string, machine: string, closeup = false): string => (game.value && s.value ? game.value.drillIcon(skin, s.value.levels, machine, closeup) : '')
@@ -139,8 +142,10 @@ Transition(name="slide")
         .row(v-for="u in ups" :key="u.id" :class="{ can: u.can, nudge: u.id === nudgeId }")
           .uico(:style="{ backgroundImage: icon(u.id) }")
           .utxt
-            .uname {{ t('miner.names.' + u.id) }} #[small {{ t('miner.level') }} {{ u.L }}]
-            .udesc {{ t('miner.upDesc.' + u.id) }}
+            p.uhead
+              b.uname {{ t('miner.names.' + u.id) }}
+              | {{ ' ' }}
+              span.udesc {{ t('miner.upDesc.' + u.id) }}
             .uval(v-if="u.rigOff")
               span.arrow → {{ u.nxt }}{{ t('miner.unit.' + u.id) }}
             .uval(v-else)
@@ -148,6 +153,7 @@ Transition(name="slide")
               span.arrow(v-if="!u.maxed")  → {{ u.nxt }}
               |  {{ t('miner.unit.' + u.id) }}
             .pips: i(v-for="i in 10" :key="i" :class="{ on: i <= u.pips }")
+          span.lvl(:class="{ plain: !levelArt }" :style="levelArt" role="img" :aria-label="`${t('miner.level')} ${u.L}`") {{ u.L }}
           button.buy(type="button" :disabled="u.maxed || !u.can" @click="buyUp(u.id)")
             template(v-if="u.maxed") {{ t('miner.max') }}
             template(v-else)
@@ -187,10 +193,13 @@ Transition(name="slide")
         .row(v-for="u in core" :key="u.id" :class="{ can: u.can }")
           .uico.core
           .utxt
-            .uname {{ t('miner.names.' + u.id) }} #[small {{ t('miner.level') }} {{ u.L }}]
-            .udesc {{ t('miner.coreDesc.' + u.id) }}
+            p.uhead
+              b.uname {{ t('miner.names.' + u.id) }}
+              | {{ ' ' }}
+              span.udesc {{ t('miner.coreDesc.' + u.id) }}
             .uval {{ u.cur }}
               span.arrow(v-if="!u.maxed")  → {{ u.nxt }}
+          span.lvl(:class="{ plain: !levelArt }" :style="levelArt" role="img" :aria-label="`${t('miner.level')} ${u.L}`") {{ u.L }}
           button.buy(type="button" :disabled="u.maxed || !u.can" @click="game?.buyCoreAction(u.id)")
             template(v-if="u.maxed") {{ t('miner.max') }}
             template(v-else)
@@ -287,13 +296,50 @@ Transition(name="slide")
   min-width: 0
   text-align: left
 
-.uname small, .udesc, .uval small
+// one flowing line of text: the bold name, then what it does in smaller type
+.uhead
+  margin: 0
+  line-height: 1.15
+.uname
+  font-size: 1rem
+.udesc, .uval small
   color: var(--ui-dim)
-  font-size: 0.8rem
-.uname small
-  margin-left: 0.3rem
+  font-size: 0.78rem
 .udesc
   font-weight: 600
+
+// the level, on its medallion in the card's top right corner
+.row
+  position: relative
+.lvl
+  position: absolute
+  z-index: 1
+  top: -0.3rem
+  right: -0.2rem
+  width: 1.9rem
+  height: 1.9rem
+  display: flex
+  align-items: center
+  justify-content: center
+  background: center / contain no-repeat
+  color: #fff3c4
+  font-size: 0.85rem
+  font-weight: 900
+  line-height: 1
+  letter-spacing: -0.02em
+  text-shadow: 0 0.08em 0 #05070f, 0 0 0.25em #05070f
+  pointer-events: none
+  &.plain
+    border-radius: 50%
+    background: #141c3a
+    border: 2px solid #e0b04a
+// the button stands a little lower, clear of the medallion
+.row .buy
+  align-self: flex-end
+  margin-top: 1.35rem
+// room above the first card for its medallion
+.pane
+  padding-top: 0.3rem
 .uval
   font-size: 0.9rem
   color: var(--ui-gold-hi)
@@ -384,7 +430,8 @@ Transition(name="slide")
   bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px))
   width: min(28rem, 44vw)
 
-@media (max-aspect-ratio: 1/1), (max-width: 760px)
+// (a landscape window keeps the workshop on the right however narrow it is: the interface scales with the window)
+@media (max-aspect-ratio: 1/1)
   .shop-panel
     left: calc(0.5rem + env(safe-area-inset-left, 0px))
     right: calc(0.5rem + env(safe-area-inset-right, 0px))
@@ -546,8 +593,14 @@ html.miner-art .uico.core
       font-size: 1rem
   .uname
     font-size: 1.2rem
-  .uname small, .udesc, .uval small
-    font-size: 1rem
+  .udesc, .uval small
+    font-size: 0.92rem
+  .lvl
+    width: 2.3rem
+    height: 2.3rem
+    font-size: 1.05rem
+  .row .buy
+    margin-top: 1.7rem
   .uval
     font-size: 1.15rem
   .buy
@@ -600,4 +653,17 @@ html.miner-art .uico.core
   .tab .bi
     width: 1.7em
     height: 1.7em
+
+// a phone on its side: three tabs in half a screen. Labels shrink and may take two lines rather than being cut off
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .tabs .tab
+    font-size: 0.68rem
+    letter-spacing: 0
+    padding-inline: 0
+    > span:not(.keyhint)
+      white-space: normal
+      overflow: visible
+      overflow-wrap: anywhere
+      line-height: 1.05
+      font-size: 1em
 </style>

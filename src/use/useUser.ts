@@ -110,6 +110,8 @@ declare const APP_VERSION: string
 export const isCrazyWeb = import.meta.env.VITE_APP_CRAZY_WEB === 'true'
 export const isWaveDash = import.meta.env.VITE_APP_WAVEDASH === 'true'
 export const isItch = import.meta.env.VITE_APP_ITCH === 'true'
+/** The itch.io build is played with one button: Space (see `game/miner/oneButton.js`). */
+export const isOneButton = isItch
 export const isGlitch = import.meta.env.VITE_APP_GLITCH === 'true'
 export const isGameDistribution = import.meta.env.VITE_APP_GAME_DISTRIBUTION === 'true'
 export const isPlaygama = import.meta.env.VITE_APP_PLAYGAMA === 'true'
@@ -159,7 +161,7 @@ export const version: string = APP_VERSION
 // localStorage from sdk.data BEFORE the App graph imports.
 
 export const SOUND_KEY = 'tof_user_sound_volume'
-export const MUSIC_KEY = 'tof_user_music_volume'
+export const MUSIC_KEY = 'tof_user_music_level'
 export const LANGUAGE_KEY = 'tof_user_language'
 // Provenance flag for LANGUAGE_KEY — see `i18n/index.ts` for why it exists.
 // Imported rather than redeclared so there is exactly one definition.
@@ -200,7 +202,7 @@ const readString = <T extends string>(key: string, fallback: T): T => {
  *  but there's no pre-mute snapshot to fall back to. */
 export const DEFAULT_SOUND_VOLUME = 0.7
 // 0.48: lowered 20 % from 0.6 (2026-10-06) — the default music sat too loud.
-export const DEFAULT_MUSIC_VOLUME = 0.35
+export const DEFAULT_MUSIC_VOLUME = 0.12
 
 const userSoundVolume: Ref<number> = ref(readNumber(SOUND_KEY, DEFAULT_SOUND_VOLUME))
 const userMusicVolume: Ref<number> = ref(readNumber(MUSIC_KEY, DEFAULT_MUSIC_VOLUME))

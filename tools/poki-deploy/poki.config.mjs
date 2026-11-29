@@ -6,10 +6,10 @@
 
 export default {
   team: 'hyperg8',
-  // Auroras Magic's P4D game id. The previous id was survivalist's — a deploy
-  // with it would upload THIS build to THAT game. deploy.mjs refuses to run
+  // Speed Miner's own P4D game id. Left empty until the game exists in P4D: an id copied from another
+  // project would upload THIS build over THAT game. deploy.mjs refuses to run
   // until it is set.
-  gameId: 'f78cf156-cc07-49aa-9f6e-0f8c6b2611f6',
+  gameId: '',
   gameName: 'Speed Miner',
 
   build: 'pnpm build:poki',

@@ -5,9 +5,11 @@
  */
 import { onMounted, ref } from 'vue'
 import { artUrl, hasArt } from '@/game/miner/art.js'
+import { isOneButton } from '@/use/useUser'
 
 const props = defineProps<{ k: 'space' | 'KeyW' | 'KeyE' }>()
 const wide = props.k === 'space'
+const shown = wide || !isOneButton // one-button play knows no other key
 const art = hasArt(wide ? 'ui/keycap-wide' : 'ui/keycap') ? artUrl(wide ? 'ui/keycap-wide' : 'ui/keycap') : null
 const label = ref(wide ? '' : props.k.slice(3))
 
@@ -24,7 +26,7 @@ onMounted(async () => {
 </script>
 
 <template lang="pug">
-span.keyhint(:class="{ wide, plain: !art }" :style="art ? { backgroundImage: `url(${art})` } : undefined" aria-hidden="true")
+span.keyhint(v-if="shown" :class="{ wide, plain: !art }" :style="art ? { backgroundImage: `url(${art})` } : undefined" aria-hidden="true")
   i.space-mark(v-if="wide")
   b(v-else) {{ label }}
 </template>

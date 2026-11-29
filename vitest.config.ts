@@ -77,7 +77,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['./tests/save/setup.ts'],
+    setupFiles: ['./tests/save/setup.ts', './tests/setup.network.ts'],
+    // `.env` holds the live leaderboard and its signing secret: blank them, or a test that ends a run posts a real score
+    env: { VITE_LEADERBOARD_URL: '', VITE_LEADERBOARD_SECRET: '' },
     // 15 s, not the 5 s default. Many suites `await import('@/use/useBattle')`
     // inside their FIRST case, and that graph (battle engine, sound, art,
     // platform layer) takes several seconds to transform while ~60 files load

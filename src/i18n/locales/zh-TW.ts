@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': '排行榜',
+    'rank': '#',
+    'player': '玩家',
+    'score': '總深度',
+    'flair': '星球',
+    'empty': '排行榜上還沒有人。來當第一名吧！',
+    'failed': '無法連線到排行榜。',
+    'loading': '載入中…',
+    'you': '你',
+    'yourRank': '你在 {total} 人中排第 {n} 名',
+    'of': '/ 共 {n} 名玩家',
+    'tabGlobal': '全球'
+  },
   'miner': {
     'rushOffer': "最後衝刺！",
+    'free': "免費",
     'rushOn': "狂飆！",
     'dwarfShout1': "破壞狂！",
     'dwarfShout2': "我的房子！",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "點按鑽探!",
     'steerHint': "移動滑鼠或用 A/D 控制方向",
     'steerHintTouch': "按住並拖曳控制方向",
+    'tapToDrillSpace': "按空白鍵鑽探!",
+    'steerHintSpace': "按空白鍵轉向:下、左、下、右",
     'oreHint': "鑽過礦石來收集它們!",
     'fuelHint': "燃料耗盡時,絞盤會把你拉回地面",
     'fuel': "燃料",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "抵達地核並開啟新鑽探點,即可獲得核心碎片。",
     'equip': "使用",
     'equipped': "使用中",
+    'newHead': '解鎖新鑽頭！',
     'newSkin': "解鎖新塗裝!",
     'locked': "未解鎖",
     'daily': "每日",

@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Tulostaulu',
+    'rank': '#',
+    'player': 'Pelaaja',
+    'score': 'Kokonaissyvyys',
+    'flair': 'Planeetta',
+    'empty': 'Taululla ei ole vielä ketään. Ole ensimmäinen!',
+    'failed': 'Tulostauluun ei saatu yhteyttä.',
+    'loading': 'Ladataan…',
+    'you': 'Sinä',
+    'yourRank': 'Olet #{n}/{total}',
+    'of': '/ {n} pelaajaa',
+    'tabGlobal': 'Maailma'
+  },
   'miner': {
     'rushOffer': "Loppukiri!",
+    'free': "Ilmainen",
     'rushOn': "TÄYSILLÄ!",
     'dwarfShout1': "Vandaali!",
     'dwarfShout2': "Kotini!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Napauta porataksesi!",
     'steerHint': "Liikuta hiirtä tai käytä A/D-näppäimiä ohjaamiseen",
     'steerHintTouch': "Pidä pohjassa ja vedä ohjataksesi",
+    'tapToDrillSpace': "Poraa painamalla välilyöntiä!",
+    'steerHintSpace': "Käännä poraa välilyönnillä: alas, vasemmalle, alas, oikealle",
     'oreHint': "Poraa malmien läpi kerätäksesi ne!",
     'fuelHint': "Kun polttoaine loppuu, vinssi vetää sinut takaisin ylös",
     'fuel': "Polttoaine",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Saavuta Maan ydin ja aloita uusi porauspaikka saadaksesi Ydinsirpaleita.",
     'equip': "Käytä",
     'equipped': "Käytössä",
+    'newHead': 'Uusi poranterä avattu!',
     'newSkin': "Uusi maalaus avattu!",
     'locked': "Lukittu",
     'daily': "Päivittäin",

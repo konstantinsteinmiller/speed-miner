@@ -13,8 +13,9 @@ import { isRewardedReady } from '@/use/useAds'
 
 const { t } = useI18n()
 const s = computed(() => minerGame.value?.state)
-// offered from the second run on: the first run teaches steering, nothing else
-const open = computed(() => !!s.value?.boost && (s.value.tut & 1) === 1 && hud.mode !== 'return' && hud.mode !== 'results')
+// the daily gift is there from the very start; the 1× / 1.5× switch (which costs something) from the second run on
+const open = computed(() => !!s.value?.boost && hud.mode !== 'return' && hud.mode !== 'results')
+const speedOpen = computed(() => ((s.value?.tut ?? 0) & 1) === 1)
 
 const gift = computed(() => {
   const st = s.value
@@ -40,14 +41,14 @@ const choose = async (on: boolean): Promise<void> => {
 </script>
 
 <template lang="pug">
-.boosts(v-if="open" :class="{ drilling: hud.mode === 'drill' }")
+.boosts(v-if="open" :class="{ drilling: hud.mode === 'drill', shop: hud.mode === 'shop' }")
   button.boost.gift(v-if="gift" type="button" :class="gift" :aria-label="t('miner.boostGift')" @click.stop="claim")
     img.bicon(v-if="hasArt('surface/boost')" :src="artUrl('surface/boost')" alt="")
     GameIcon.bicon(v-else name="gift")
     span.btext
       b(v-if="gift === 'offer'") {{ t('miner.boostGift') }}
       em +60%
-  .speed(role="group" :aria-label="t('miner.fastOn')")
+  .speed(v-if="speedOpen" role="group" :aria-label="t('miner.fastOn')")
     img.sicon(v-if="hasArt('surface/turbo')" :src="artUrl('surface/turbo')" alt="")
     GameIcon.sicon(v-else name="bolt")
     .pillbox
@@ -254,14 +255,17 @@ const choose = async (on: boolean): Promise<void> => {
     width: 1.8rem
     height: 1.8rem
 
-// portrait: the workshop sheet owns the bottom half, so the buttons hang under the money pill there
+// portrait: bottom left, over the earth. In the workshop the sheet owns the lower part, so they sit just above it
 @media (max-aspect-ratio: 1/1)
+  // the speed switch takes the corner itself
+  .speed
+    order: -1
   .boosts
-    bottom: auto
-    top: calc(12.7rem + env(safe-area-inset-top, 0px))
+    // while boring, the surface button has the bottom right: these stand above it
     &.drilling
-      top: auto
-      bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px))
+      bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px))
+    &.shop
+      bottom: calc(min(52vh, 34rem) + 0.7rem + env(safe-area-inset-bottom, 0px))
   .boost
     min-height: 3rem
     padding: 0.2rem 0.5rem 0.2rem 0.35rem
@@ -315,6 +319,9 @@ const choose = async (on: boolean): Promise<void> => {
 @media (max-width: 520px)
   .boosts
     gap: 0.35rem
+  @media (max-aspect-ratio: 1/1)
+    .boosts.shop
+      bottom: calc(min(58vh, 36rem) + 0.6rem + env(safe-area-inset-bottom, 0px))
   .boost
     min-height: 2.5rem
     padding: 0.1rem 0.35rem 0.1rem 0.2rem

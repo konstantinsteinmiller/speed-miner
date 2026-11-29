@@ -52,10 +52,10 @@ const daily = computed(() => {
     const done = status.available ? d < cur : d <= cur
     return { d, done, today: status.available && d === cur, big: d === 7, mult: DAILY_MULT[i] }
   })
-  const quests = st.daily.quests.map((q: { type: string; target: number; extra: string | null; progress: number; reward: number; claimed: boolean }, i: number) => {
+  const quests = st.daily.quests.map((q: { type: string; target: number; extra: string | null; progress: number; reward: number; claimed: boolean; prize?: string }, i: number) => {
     const ore = q.extra ? t('miner.names.' + ORES[ORE_INDEX[q.extra] ?? 0]?.id) : ''
     const earnQ = q.type === 'earn'
-    return { i, text: t('miner.q.' + q.type, { n: earnQ ? fmtMoney(q.target) : q.target, ore }), p: Math.min(1, q.progress / q.target), prog: earnQ ? `${fmtMoney(q.progress)} / ${fmtMoney(q.target)}` : `${q.progress} / ${q.target}`, ready: q.progress >= q.target && !q.claimed, claimed: q.claimed, reward: q.reward }
+    return { i, text: t('miner.q.' + q.type, { n: earnQ ? fmtMoney(q.target) : q.target, ore }), p: Math.min(1, q.progress / q.target), prog: earnQ ? `${fmtMoney(q.progress)} / ${fmtMoney(q.target)}` : `${q.progress} / ${q.target}`, ready: q.progress >= q.target && !q.claimed, claimed: q.claimed, reward: q.reward, prize: q.prize ?? null }
   })
   const finished = quests.reduce((sum: number, q: { ready: boolean; reward: number }) => sum + (q.ready ? q.reward : 0), 0)
   return { status, days, quests, finished }
@@ -64,7 +64,7 @@ const daily = computed(() => {
 
 <template lang="pug">
 //- welcome back
-FModal(:model-value="screens.offline != null" :title="t('miner.offlineTitle')" :is-closable="false" :close-on-backdrop="false")
+FModal(:model-value="screens.offline != null" :title="t('miner.offlineTitle')" :is-closable="false" :close-on-backdrop="false" @escape="game?.collectOffline(false)")
   .box
     p {{ t('miner.offlineText') }}
     .big
@@ -89,7 +89,7 @@ FModal(:model-value="screens.collection" :title="t('miner.collection')" @update:
           em {{ x.d[0] }}–{{ x.d[1] }} m
 
 //- so close: a quarter tank for a video
-FModal(:model-value="!!screens.almost" :title="t('miner.almostTitle')" :is-closable="false" :close-on-backdrop="false")
+FModal(:model-value="!!screens.almost" :title="t('miner.almostTitle')" :is-closable="false" :close-on-backdrop="false" @escape="game?.answerRefuel(false)")
   .box(v-if="screens.almost")
     img.jackpot(v-if="hasArt('load/gem')" :src="artUrl('load/gem')" alt="")
     p {{ t('miner.almostText', { n: screens.almost.n }) }}
@@ -119,7 +119,7 @@ FModal(:model-value="screens.daily" :title="t('miner.dailyTitle')" @update:model
         CoinIcon
         b ×{{ d.mult }}
     .claim(v-if="daily.status.available")
-      FButton(:img="btnIcon('video')" v-if="isRewardedReady" type="warning" :label="t('miner.claim') + ' ×2'" @click="(e: Event) => claim(e, () => game?.claimDailyReward(true))")
+      FButton(:img="btnIcon('video')" v-if="isRewardedReady" type="warning" :label="t('miner.claim') + ' ×3'" @click="(e: Event) => claim(e, () => game?.claimDailyReward(true))")
       //- collects the day's reward and every finished mission with it
       FButton(:img="btnIcon('claim')" type="success" key-hint="space" data-space :label="t('miner.claim') + ' +' + fmtMoney(daily.status.amount + daily.finished)" @click="(e: Event) => claim(e, () => game?.claimDailyReward(false))")
     template(v-else)
@@ -132,11 +132,29 @@ FModal(:model-value="screens.daily" :title="t('miner.dailyTitle')" @update:model
         b {{ q.text }}
         .track: .fill(:style="{ width: q.p * 100 + '%' }")
         small {{ q.prog }}
+      //- the extra prize of this mission: boost time, or a free last dash
+      .prize(v-if="q.prize" :class="{ got: q.claimed }")
+        img(v-if="q.prize === 'fast' ? hasArt('surface/turbo') : btnIcon('rocket')" :src="q.prize === 'fast' ? artUrl('surface/turbo') : btnIcon('rocket')" alt="")
+        b {{ q.prize === 'fast' ? '1.5×' : t('miner.free') }}
       FButton(:img="btnIcon('collect')" size="sm" :type="q.ready ? 'success' : 'secondary'" :is-disabled="!q.ready" :label="q.claimed ? t('miner.claimed') : '+' + fmtMoney(q.reward)" @click="(e: Event) => claim(e, () => game?.claimQuestReward(q.i))")
 </template>
 
 <style scoped lang="sass">
 @use '@/assets/css/tech' as *
+
+.prize
+  display: flex
+  flex-direction: column
+  align-items: center
+  flex: none
+  font-size: 0.7rem
+  line-height: 1
+  img
+    width: 2.2rem
+    height: 2.2rem
+    object-fit: contain
+  &.got
+    opacity: 0.35
 
 .jackpot
   display: block
@@ -305,4 +323,9 @@ h3
       font-size: 1.4rem
     small
       font-size: 1.15rem
+
+// a depth range is one thing: never "280" on one line and "m" on the next
+.relic em
+  white-space: nowrap
+  letter-spacing: -0.02em
 </style>

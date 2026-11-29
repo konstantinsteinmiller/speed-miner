@@ -21,7 +21,7 @@ const goals = computed(() => {
   if (m) {
     const deepEnough = best >= m.depth
     rows.push({ key: m.id, kind: 'machine', icon: g.drillIcon(st.skin, st.levels, m.id), name: t('miner.names.' + m.id),
-      p: deepEnough ? Math.min(1, st.money / m.price) : best / m.depth,
+      p: deepEnough ? Math.min(1, st.money / Math.max(1, m.price)) : best / m.depth,
       text: deepEnough ? `${fmtMoney(st.money)} / ${fmtMoney(m.price)}` : t('miner.needDepth', { n: m.depth }) })
   }
   const goal = coreDepth(st.prestige)
@@ -51,7 +51,7 @@ PlanetPeek
         .gfill(:style="{ width: Math.max(4, g.p * 100) + '%' }")
           i.spark
       small {{ g.text }}
-    i.go(v-if="g.kind === 'planet'" aria-hidden="true")
+    img.go(v-if="g.kind === 'planet' && hasArt('ui/chevron')" :src="artUrl('ui/chevron')" alt="" aria-hidden="true")
 </template>
 
 <style scoped lang="sass">
@@ -153,11 +153,10 @@ button.goal
   text-shadow: 0 0.08rem 0.15rem #000
 .go
   flex: none
-  width: 0.6rem
-  height: 0.6rem
-  border: solid #ffd95c
-  border-width: 0.18rem 0.18rem 0 0
-  rotate: 45deg
+  width: 1.4rem
+  height: 1.7rem
+  object-fit: contain
+  filter: drop-shadow(0 0.1rem 0.1rem rgba(0, 0, 0, 0.5))
   animation: go 0.8s ease-in-out infinite alternate
 
 // room for the view where there is room (a phone's boost buttons sit right below)
@@ -167,7 +166,7 @@ button.goal
 
 @keyframes go
   to
-    translate: 0.2rem -0.2rem
+    translate: 0.25rem 0
 
 .planet .gfill
   background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 0.28rem, rgba(255, 255, 255, 0) 0.28rem 0.6rem), linear-gradient(180deg, #b6f4ff, #33c3ff 60%, #1676d6)

@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Classificação',
+    'rank': '#',
+    'player': 'Jogador',
+    'score': 'Fundo total',
+    'flair': 'Planeta',
+    'empty': 'Ainda não há ninguém na classificação. Sê o primeiro!',
+    'failed': 'Não foi possível aceder à classificação.',
+    'loading': 'A carregar…',
+    'you': 'Tu',
+    'yourRank': 'Estás em #{n} de {total}',
+    'of': 'de {n} jogadores',
+    'tabGlobal': 'Mundial'
+  },
   'miner': {
     'rushOffer': "Último fôlego!",
+    'free': "Grátis",
     'rushOn': "A FUNDO!",
     'dwarfShout1': "Vândalo!",
     'dwarfShout2': "A minha casa!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Toque para perfurar!",
     'steerHint': "Mova o mouse ou use A/D para dirigir",
     'steerHintTouch': "Segure e arraste para dirigir",
+    'tapToDrillSpace': "Prime Espaço para perfurar!",
+    'steerHintSpace': "Prime Espaço para virar a broca: baixo, esquerda, baixo, direita",
     'oreHint': "Perfure os minérios para coletá-los!",
     'fuelHint': "Quando o combustível acaba, o guincho puxa você de volta",
     'fuel': "Combustível",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Chegue ao núcleo da Terra e comece um novo local para ganhar fragmentos do núcleo.",
     'equip': "Usar",
     'equipped': "Em uso",
+    'newHead': 'Nova broca desbloqueada!',
     'newSkin': "Nova pintura desbloqueada!",
     'locked': "Bloqueado",
     'daily': "Diário",

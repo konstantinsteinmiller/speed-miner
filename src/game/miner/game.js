@@ -14,9 +14,12 @@
 //   rewardedReady() / rewarded()  rewarded ad availability / show (resolves true when granted)
 //   resultBreak()               the midgame break, played BEFORE the result card
 //   onHappy()                   portal "happy moment"
+//   onRecord(depth, planet)     the lifetime deepest drill, for the leaderboard
+//   track(category, what, action)  drop-out events (telemetry.js)
 //   isTouch                     coarse pointer
 // }
 
+import { createTelemetry, runLabel, DEPTH_MARKS } from './telemetry.js';
 import { SPAWN_X, FIXED_DT, ZONES, ORES, RELICS, SETS, UPGRADES, CORE_UPGRADES, SKINS, coreDepth, T, DAILY_MULT,
   upgradeCost, zoneIndexAt, fmtMoney, biomeFor, planetFor, MACHINES, ORE_INDEX } from './config.js'
 import { World } from './world.js'
@@ -25,7 +28,8 @@ import { FX } from './fx.js'
 import { Renderer } from './render.js'
 import { Audio } from './audio.js'
 import { drawRelicIcon } from './sprites.js'
-import { RUSH_BELOW, RUSH_FACTOR, RUSH_SECONDS, buyFast, buyRush, giftAvailable, rushPrice, speedFactor, startFast, tickFast } from './boost.js'
+import { RUSH_BELOW, RUSH_POWER, RUSH_SECONDS, RUSH_SPEED, buyFast, buyRush, giftAvailable, rushFree, rushPrice, speedFactor, startFast, tickFast, useFreeRush } from './boost.js'
+import { ASSIST_CANS, ASSIST_RUNS, assistDue, assistSpot } from './assist.js'
 import { dayKey } from './state.js'
 import { TOWN_ART, townBox } from './dwarf.js'
 import { art, artUrl, drawFit, hasArt, loadArt } from './art.js'
@@ -34,12 +38,17 @@ import { lazyList } from './lazy.js'
 import { REFILL, isTeaseRun, jackpotValue, teaseDistance } from './almost.js'
 import { prependBaseUrl } from '@/utils/function'
 import { drawPlanetGlobe } from './sprites2.js'
+import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore } from './oneButton.js'
 import { newState, sanitize, stats, rigPerMin, buy, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
-  checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin } from './state.js'
+  checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin, grantMachines, lifetimeMetres } from './state.js'
 
 // slow motion runs the simulation at this rate; the town's break-in holds it for TOWN_SLOWMO real seconds
 const SLOW = 0.35, TOWN_SLOWMO = 3, TOWN_FUEL = 14, TOWN_ZOOM = 0.65
 const CONTROLS_SECONDS = 10, MOON_PREVIEW_SECONDS = 4
+/** How long the size must have stood still before the canvas is rebuilt for it. */
+const RESIZE_SETTLE_MS = 150
+/** Rows between the bottom edge of the screen and the roof of the scripted town when it is laid. */
+const TOWN_BELOW = 5
 /** Seconds after the first dive began at which the scripted town appears (inside the 75-105 s window). */
 export const INTRO_AT = 78
 
@@ -57,17 +66,19 @@ export class Game {
     this.world = new World(1, [])
     this.run = null
     this.drillPos = { x: SPAWN_X + 0.5, y: -1.6 }
-    this.input = { left: false, right: false, pointerX: null, pointerActive: false, kbd: false, down: false }
+    this.input = { left: false, right: false, pointerX: null, pointerActive: false, kbd: false, down: false, cycle: null }
     this.acc = 0
     this.last = performance.now()
     this.zoneDark = 1
     this.dpr = 1
     this.held = null // 'all' = nothing runs (loader); 'sim' = paint only
     this.isTouch = !!host.isTouch
+    this.oneButton = !!host.oneButton
     this.planetIcons = {}
     this.disposers = []
     this.raf = 0
     this.alive = true
+    this.tm = createTelemetry((c, w, a) => this.host.track?.(c, w, a), () => this.state.stats)
   }
 
   // ---- texts -------------------------------------------------------------------
@@ -78,11 +89,23 @@ export class Game {
   boot() {
     const raw = this.host.load()
     Object.assign(this.state, raw ? sanitize(raw) : newState())
+    this.tm.session(this.state.runs > 0)
     this.bindInput()
     this.resize()
-    const onResize = () => this.resize()
+    // A window being dragged asks dozens of times a second, from two sources, and every new size rebuilds the canvas:
+    // only the last request counts. (CSS stretches the old picture over the scene meanwhile.)
+    let settle = 0
+    const onResize = () => { clearTimeout(settle); settle = setTimeout(() => this.resize(), RESIZE_SETTLE_MS) }
+    this.disposers.push(() => clearTimeout(settle))
     window.addEventListener('resize', onResize)
     this.disposers.push(() => window.removeEventListener('resize', onResize))
+    // also when only the space the game has changes (a sidebar, a banner, a portal's frame), with or without a
+    // window resize event
+    if (typeof ResizeObserver !== 'undefined') {
+      const box = new ResizeObserver(onResize)
+      box.observe(this.canvas)
+      this.disposers.push(() => box.disconnect())
+    }
     this.r.follow(this.drillPos.x, -1.5, 0.62, 1, true)
     this.buildIcons()
     this.raf = requestAnimationFrame((ts) => this.frame(ts))
@@ -133,7 +156,9 @@ export class Game {
 
   artArrived(keys) {
     if (!this.alive) return
-    this.r.applyArt()
+    if (keys.some((k) => k.startsWith('dwarf/'))) this.r.warming = true
+    // only paintings that replace drawn sprites need the sprite set redone (not the village, the sky or the buttons)
+    if (keys.some((k) => /^(ground|ore|block|relic)\//.test(k))) this.r.applyArt()
     if (!keys.some((k) => k.startsWith('ore/') || k.startsWith('relic/'))) return
     // re-encoding the icons is not for the middle of a run: the haul card gets them on the way up
     if (this.mode === 'drill') this.iconsStale = true
@@ -168,6 +193,12 @@ export class Game {
       if (e.ctrlKey && e.shiftKey && e.code === 'KeyD' && localStorage.getItem('cheat') === 'true') { e.preventDefault(); this.beamToTown(); return }
       if (this.host.isPaused() || e.ctrlKey || e.metaKey || e.altKey) return
       const k = e.key.toLowerCase()
+      if (this.oneButton) {
+        // (the arrows are swallowed too: the page around the game's frame must not scroll under the player)
+        if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault()
+        if (e.code === 'Space' && !e.repeat) this.pressSpace()
+        return
+      }
       // steering by keys takes the mouse out of it until the player clicks into the scene again: the pointer is then
       // free to travel to a button (the last dash) without dragging the rig along
       if (k === 'a' || k === 'arrowleft' || k === 'q') { this.input.left = true; this.input.kbd = true; this.input.lock = true }
@@ -182,17 +213,25 @@ export class Game {
       if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault()
     })
     on(window, 'keyup', (e) => {
+      // a button the mouse left focused must not be pressed by the player's one key
+      if (this.oneButton && e.code === 'Space' && !this.host.isPaused()) e.preventDefault()
       const k = e.key.toLowerCase()
       if (k === 'a' || k === 'arrowleft' || k === 'q') this.input.left = false
       if (k === 'd' || k === 'arrowright') this.input.right = false
     })
     on(cv, 'pointermove', (e) => {
+      if (this.oneButton && e.pointerType === 'mouse') return
       this.input.pointerX = worldX(e.clientX)
       if (this.input.lock) return
       if (e.pointerType === 'mouse' || this.input.down) { this.input.pointerActive = true; this.input.kbd = false }
     })
     on(cv, 'pointerdown', (e) => {
       this.audio.unlock()
+      if (this.oneButton) {
+        // the mouse neither steers nor starts anything; the click only hands the keyboard to the game's frame
+        if (e.pointerType === 'mouse') { window.focus(); return }
+        if (this.input.cycle != null) this.input.cycle = 0 // after a finger, the bore runs straight down again
+      }
       this.input.down = true
       this.input.lock = false // a click into the scene (buttons never reach the canvas) hands steering back to the pointer
       this.input.pointerX = worldX(e.clientX)
@@ -207,8 +246,22 @@ export class Game {
     on(window, 'blur', () => this.releaseInput())
   }
 
+  pressSpace() {
+    if (this.mode === 'surface' || this.mode === 'shop') this.startRun()
+    else if (this.mode === 'drill') {
+      this.input.cycle = nextBore(this.input.cycle)
+      this.input.pointerActive = false
+    } else if (this.mode === 'return' && this.ret && this.ret.t > SKIP_AFTER_SECONDS) this.ret.t = Math.max(this.ret.t, this.ret.dur)
+  }
+
+  /** The line of the "start drilling" call, for the way this player plays. */
+  startPromptText() {
+    return this.t(this.isTouch ? 'tapToDrillTouch' : this.oneButton ? 'tapToDrillSpace' : 'tapToDrill')
+  }
+
   getSteer() {
     const i = this.input
+    if (this.oneButton && i.cycle != null && !(i.down && i.pointerActive)) return { axis: BORE_CYCLE[i.cycle] }
     if (i.left || i.right) return { axis: (i.right ? 1 : 0) - (i.left ? 1 : 0) }
     if (i.kbd) return { axis: 0 }
     if (i.pointerActive && i.pointerX != null) {
@@ -305,10 +358,24 @@ export class Game {
     setTimeout(() => { this.toast(this.t('newSkin') + ' ' + this.t('skin.' + fresh[0]), 2.6); this.audio.relic() }, 600)
   }
 
+  /** A bore head earned by depth: given, said out loud (after the paint-job toast, if any), and saved. */
+  announceHeads(fresh) {
+    if (!fresh.length) return
+    for (const id of fresh) this.tm.emit('head', id, 'unlocked')
+    this.save()
+    setTimeout(() => {
+      if (!this.alive) return
+      this.toast(this.t('newHead') + ' ' + this.t('names.' + fresh[fresh.length - 1]), 3)
+      this.audio.relic()
+    }, 1900)
+  }
+
   // ---- shop actions (called by the Vue shop) ------------------------------------------
   buyUpgrade(id) {
     if (buy(this.state, id)) {
       this.state.tut |= 4 // bit 4: the first purchase is made (the shop stops pointing at one)
+      this.tm.once('upgrade', 'first', 'bought')
+      this.tm.emit('upgrade', id, 'bought')
       this.audio.buy()
       this.fx.sparks(SPAWN_X - 4.9, -1.3, 14, '#ffd23f')
       this.fx.text(this.drillPos.x, this.drillPos.y - 1.1, '▲ ' + this.nm(UPGRADES.find((u) => u.id === id)), '#7ede52', 0.48, { icon: this.icon(id) })
@@ -322,6 +389,7 @@ export class Game {
   buyMachineAction(id) {
     const s = this.state
     if (buyMachine(s, id)) {
+      this.tm.emit('head', id, 'bought')
       this.audio.relic()
       this.fx.sparks(this.drillPos.x, this.drillPos.y, 40, '#ffd23f'); this.fx.flash = 0.5; this.fx.flashColor = '#fff2b0'
       this.save() // (no payout burst: this is money spent)
@@ -333,6 +401,7 @@ export class Game {
 
   equipMachine(id) {
     if (!this.state.machines.includes(id)) return
+    if (this.state.machine !== id) this.tm.emit('head', id, 'equipped')
     this.state.machine = id; this.audio.click(); this.save()
   }
 
@@ -355,7 +424,7 @@ export class Game {
   }
 
   buyCoreAction(id) {
-    if (buyCore(this.state, id)) { this.audio.buy(); this.save(); return true }
+    if (buyCore(this.state, id)) { this.tm.emit('core', id, 'bought'); this.audio.buy(); this.save(); return true }
     this.audio.deny()
     return false
   }
@@ -375,11 +444,12 @@ export class Game {
     if (video) {
       const ok = await this.host.rewarded()
       if (!ok) { this.toast(this.t('notAvailable')); return }
-      mult = 2
+      mult = 3
     }
     const got = claimDaily(s, mult)
     if (got) {
-      // the finished missions come along (the video doubles the day's reward only)
+      this.tm.emit('daily', video ? 'video' : 'plain', 'interact')
+      // the finished missions come along (the video triples the day's reward only)
       const missions = claimAllQuests(s)
       this.audio.relic(); this.bumpMoney()
       this.toast('+' + fmtMoney(got + missions), 1.8)
@@ -408,7 +478,7 @@ export class Game {
     this.world = new World(this.state.runs + 1, this.state.relics, planetFor(this.state.prestige))
     this.r.setPlanet(planetFor(this.state.prestige))
     this.r.setBiome(biomeFor(this.state.prestige))
-    this.ui.startPrompt(this.isTouch ? this.t('tapToDrillTouch') : this.t('tapToDrill'))
+    this.ui.startPrompt(this.startPromptText())
   }
 
   enterShop() {
@@ -419,6 +489,7 @@ export class Game {
     this.ui.startPrompt(null)
     ensureQuests(this.state)
     this.announceSkins(checkSkins(this.state))
+    this.announceHeads(grantMachines(this.state))
     this.r.setBiome(biomeFor(this.state.prestige))
     this.audio.setMusicRoot(ZONES[0].ambient[0], 0)
   }
@@ -435,6 +506,7 @@ export class Game {
   startMoonPreview() {
     if (!this.alive || this.state.moonSeen || this.mode !== 'surface' || this.state.prestige) return
     this.state.moonSeen = true
+    this.tm.once('moon', 'preview', 'visible')
     this.save()
     const moon = planetFor(1)
     this.preview = MOON_PREVIEW_SECONDS
@@ -461,17 +533,20 @@ export class Game {
     if (this.host.isPaused() || this.held) return
     this.audio.unlock()
     this.state.runs++
+    this.tm.emit('run', runLabel(this.state.runs), 'start')
     ensureQuests(this.state)
     const st = stats(this.state)
     st.fuelMax *= firstRunFuelMult(this.state.runs) // this run's number, already counted above
     this.radarRange = coreVal(this.state, 'pRadar')
     this.fx.pickups.clear()
     this.run = new Run(this.world, st, this.hooks())
+    this.input.cycle = this.oneButton ? 0 : null // every dive starts straight down
     this.baseSpeed = st.speed; this.basePower = st.power
     this.giftRun = !!this.state.boost.giftArmed
     this.townPaying = false
     this.jackpot = null
     this.descent = null
+    this.cans = { laid: 0, last: null, wait: 0 }
     this.refuelOffered = false
     this.refuelPending = false
     this.refilled = false
@@ -479,6 +554,7 @@ export class Game {
     this.rushUsed = false
     this.townArt = false
     this.state.boost.giftArmed = false
+    if (speedFactor(this.state, false) > 1) this.tm.emit('run', 'with-speed', 'reached')
     this.ui.giftRun(this.giftRun)
     if (this.giftRun) this.toast(this.t('boostOn'), 2.2, 'boost')
     this.runZone = 0; this.recordShown = false; this.lastDrillFx = 0; this.lastStarFx = -9; this.lastFullTxt = 0; this.coreShown = false
@@ -499,7 +575,7 @@ export class Game {
     const town = this.world.town
     if (!town) return
     const box = town.box
-    if (!this.townArt && run.y > box.y0 - 40 && Math.abs(run.x - (box.x0 + box.x1) / 2) < 40) { this.townArt = true; void this.loadTier(TOWN_ART) }
+    if (!this.townArt && run.y > box.y0 - 70 && Math.abs(run.x - (box.x0 + box.x1) / 2) < 60) { this.townArt = true; void this.loadTier(TOWN_ART) }
     if (!town.shouts.length) town.shouts = [1, 2, 3, 4].map((i) => this.t('dwarfShout' + i))
     for (const e of town.update(dt, this.world, run)) {
       if (e.type === 'found') {
@@ -537,7 +613,7 @@ export class Game {
   }
 
   /**
-   * The scripted first find: about 80 s after the first dive began, the town lies right under the drill, so every
+   * The scripted first find: about 80 s after the first dive began, the town is laid under the drill's course, so every
    * new player (and every jam judge) breaks into it early. Left unvisited, it is laid down again on the next dive.
    */
   tickTownIntro(dt) {
@@ -547,8 +623,13 @@ export class Game {
     if (s.introT > INTRO_AT - 25 && !this.introArt) { this.introArt = true; void this.loadTier(TOWN_ART) }
     const run = this.run, world = this.world
     if (s.introT < INTRO_AT || this.mode !== 'drill' || !run || run.ended || world.town?.intro) return
-    if (run.time < 2 || run.y < 5 || run.fuel < 4 || this.rushLeft > 0) return
-    if (!world.plantTown(townBox(Math.floor(run.x) - 12, Math.ceil(run.y) + 3))) return
+    if (run.time < 2 || run.y < 5 || this.rushLeft > 0) return
+    // its paintings must be in and warmed up, or it would arrive half drawn and stall the first frame it is seen
+    if (this.r.warming || TOWN_ART.some((k) => hasArt(k) && !art(k))) return
+    // well below the bottom edge: the cavern is discovered as the player digs down to it
+    const top = Math.ceil(run.y + this.edgeBelow(run)) + TOWN_BELOW
+    if (run.fuel * Math.max(1, this.descent?.rate ?? run.st.speed) < top - run.y + 2) return // not on this tank
+    if (!world.plantTown(townBox(Math.floor(run.x) - 12, top))) return
     world.town.intro = true
     this.townArt = true
   }
@@ -576,6 +657,30 @@ export class Game {
     return true
   }
 
+  /** Tiles from the drill down to the bottom edge of the screen: whatever is laid in play goes below this. */
+  edgeBelow(run) { return Math.max(0, this.r.camY + this.r.viewH - run.y) }
+
+  // ---- the helping cans of the first dives ----------------------------------------
+  tickAssist(dt, run) {
+    const c = this.cans
+    c.wait -= dt
+    // one at a time: the next only once the last is eaten or left behind
+    if (c.last && this.world.type(c.last.x, c.last.y) === T.FUEL && c.last.y > run.y - 1) return
+    if (c.wait > 0 || run.y < 4 || run.ended || this.rushLeft > 0) return
+    const rate = Math.max(1, this.descent?.rate ?? run.st.speed)
+    const reach = run.fuel * rate, edge = this.edgeBelow(run)
+    if (!assistDue({ runs: this.state.runs, fuel: run.fuel, fuelMax: run.st.fuelMax, laid: c.laid, reach, edge })) return
+    const spot = assistSpot({ x: run.x, y: run.y, vx: run.vx, reach, edge, side: c.laid % 2 ? 1 : 0 })
+    if (!spot) return
+    const there = this.world.type(spot.x, spot.y)
+    // never over a find
+    if (there !== T.SOLID && there !== T.ORE && there !== T.HARD && there !== T.EMPTY && there !== T.MAGMA && there !== T.GAS) { c.wait = 0.3; return }
+    this.world.setTile(spot.x, spot.y, T.FUEL)
+    c.laid++
+    c.last = spot
+    c.wait = 1.5
+  }
+
   // ---- "so close!" ----------------------------------------------------------------
   /** Lay the treasure just beyond the fuel's reach, on the runs that have one. */
   tickTease(dt, run) {
@@ -584,8 +689,10 @@ export class Game {
     if (dt > 0) d.rate += (Math.max(0, (run.y - d.y) / dt) - d.rate) * Math.min(1, dt * 0.8)
     d.y = run.y
     if (this.jackpot || this.jackpotDone === run || !isTeaseRun(this.state.runs)) return
+    // on a first dive the helping cans come first, so the treasure is not simply refuelled to
+    if (this.state.runs <= ASSIST_RUNS && (this.cans.laid < ASSIST_CANS || this.cans.last?.y > run.y)) return
     if (run.time < 5 || run.y < 6 || run.fuel > run.st.fuelMax * 0.45 || this.rushLeft > 0 || this.world.town) return
-    const dist = teaseDistance({ fuel: run.fuel, fuelMax: run.st.fuelMax, rate: d.rate, visible: this.r.viewH * 0.68 })
+    const dist = teaseDistance({ fuel: run.fuel, fuelMax: run.st.fuelMax, rate: d.rate, visible: this.edgeBelow(run) })
     if (dist == null) return
     const x = Math.floor(run.x), y = Math.ceil(run.y + dist)
     run.jackpot = jackpotValue(this.state.bestIncome, stats(this.state).valueMult)
@@ -601,6 +708,7 @@ export class Game {
     if (reason !== 'fuel' || !run || !j || this.refuelOffered || j.y <= run.y || !this.host.rewardedReady()) return false
     this.refuelOffered = true
     this.refuelPending = true
+    this.tm.emit('refill', 'offer', 'visible')
     this.audio.drill(false, 0, 0)
     this.ui.almost({ n: Math.max(1, Math.ceil(j.y - run.y)) })
     return true
@@ -610,6 +718,7 @@ export class Game {
   async answerRefuel(watch) {
     const run = this.run
     if (!this.refuelPending || !run) return false
+    if (watch) this.tm.emit('refill', 'offer', 'interact')
     const got = watch ? await this.host.rewarded() : false
     if (watch && !got) this.toast(this.t('notAvailable'))
     if (this.run !== run || !this.refuelPending) return false
@@ -631,13 +740,17 @@ export class Game {
     if (this.mode !== 'drill' || !run || this.rushUsed || run.ended || this.rushPaying) return false
     this.audio.unlock()
     this.rushPaying = true
+    const paid = rushFree(s) ? 'free' : this.host.rewardedReady() ? 'video' : 'coins'
     try {
-      if (this.host.rewardedReady()) {
+      if (rushFree(s)) useFreeRush(s) // the first one is on the house, others come from daily missions
+      else if (this.host.rewardedReady()) {
         if (!(await this.host.rewarded())) { this.toast(this.t('notAvailable')); return false }
       } else if (!buyRush(s)) { this.audio.deny(); this.toast(this.t('noCoins'), 1.6); return false }
     } finally { this.rushPaying = false }
     if (this.mode !== 'drill' || this.run !== run) return false
     this.rushUsed = true
+    this.tm.count('dashes')
+    this.tm.emit('dash', paid, 'interact')
     this.rushLeft = RUSH_SECONDS
     this.rushFuel = Math.max(run.fuel, 1.5)
     this.fx.flash = 0.6; this.fx.flashColor = '#ffb347'
@@ -663,6 +776,8 @@ export class Game {
     if (!giftAvailable(s)) return false
     this.audio.unlock()
     s.boost.giftDay = dayKey()
+    this.tm.count('gifts')
+    this.tm.emit('gift', 'boost', 'interact')
     if (this.mode === 'drill' && this.run) { this.giftRun = true; this.ui.giftRun(true) } else s.boost.giftArmed = true
     this.audio.relic()
     this.fx.flash = 0.35; this.fx.flashColor = '#fff2b0'
@@ -677,14 +792,21 @@ export class Game {
     const s = this.state
     this.audio.unlock()
     if (!on || s.boost.fastLeft > 0) {
-      if (s.boost.fastOn !== on) { s.boost.fastOn = on; this.audio.click(); this.save() }
+      if (s.boost.fastOn !== on) {
+        s.boost.fastOn = on
+        if (on) this.tm.count('speedOn')
+        this.tm.emit('speed', on ? 'on' : 'off', 'interact')
+        this.audio.click(); this.save()
+      }
       return true
     }
     if (this.host.rewardedReady()) {
       const ok = await this.host.rewarded()
       if (!ok) { this.toast(this.t('notAvailable')); return false }
       startFast(s)
-    } else if (!buyFast(s)) { this.audio.deny(); this.toast(this.t('noCoins'), 1.6); return false }
+    } else if (!buyFast(s)) { this.tm.once('speed', 'too-poor', 'interact'); this.audio.deny(); this.toast(this.t('noCoins'), 1.6); return false }
+    this.tm.count('speedBuys'); this.tm.count('speedOn')
+    this.tm.emit('speed', this.host.rewardedReady() ? 'bought-video' : 'bought-coins', 'interact')
     this.audio.buy()
     this.toast(this.t('fastOn'), 2.2, 'turbo')
     this.save()
@@ -694,6 +816,15 @@ export class Game {
   surfaceNow() { if (this.mode === 'drill' && this.run) this.run.end('manual') }
 
   /** Is the last dash on offer right now? (`fuel`: share of the tank.) */
+  /** The free boost, the speed switch and the dwarf town: reported once, when the player first has them in view. */
+  watchOffers() {
+    const s = this.state
+    if (this.preview > 0 || this.held) return
+    if (giftAvailable(s)) this.tm.once('gift', 'boost', 'visible')
+    if (s.tut & 1) this.tm.once('speed', 'switch', 'visible')
+    if (this.world.town?.found) this.tm.once('town', 'found')
+  }
+
   rushOffered(fuel = this.run ? this.run.fuel / this.run.st.fuelMax : 1) {
     return this.mode === 'drill' && !!this.run && !this.rushUsed && fuel < RUSH_BELOW && !this.run.ended
   }
@@ -712,7 +843,7 @@ export class Game {
           // the bits always strike sparks, right at their points; rock and deeper layers throw a real fan of them
           const tough = t0 === T.HARD || hard > 2.5
           const n = tough ? 4 : zi > 0 ? 2 : Math.random() < 0.6 ? 1 : 0
-          if (n && !fx.reduced) {
+          if (n && !fx.reduced && !this.run.m.laser) {
             const tips = this.r.tips ?? [{ x: px, y: py }]
             const a = this.r.drillAng || 0
             const back = Math.atan2(-Math.cos(a), -Math.sin(a)) // away from the rock, along the drill's own axis
@@ -857,6 +988,9 @@ export class Game {
   commitRun() {
     const run = this.run, s = this.state
     const depth = Math.floor(run.maxDepth)
+    this.tm.emit('run', runLabel(s.runs), 'complete')
+    this.tm.emit('runend', run.endReason === 'fuel' ? 'fuel' : 'manual')
+    for (const m of DEPTH_MARKS) if (depth >= m && (s.bestEver || 0) < m) this.tm.emit('depth', `${m}m`)
     const ms = milestones(s, depth)
     const bonus = ms.reduce((a, m) => a + m.bonus, 0)
     const total = Math.round(run.cargoValue + run.relicValue + run.bonusValue + bonus)
@@ -875,7 +1009,9 @@ export class Game {
     this.quest('depth', depth)
     this.quest('earn', total)
     this.announceSkins(checkSkins(s))
+    this.announceHeads(grantMachines(s))
     this.save()
+    this.host.onRecord?.(lifetimeMetres(s), (s.prestige | 0) + 1)
     this.result = { depth, newRecord, total, bonus, ms, relics: run.relics.slice(), cargo: run.cargo.map((c) => ({ ore: c.ore, value: c.value })), canDouble: false }
   }
 
@@ -901,9 +1037,10 @@ export class Game {
     if (video) {
       const ok = await this.host.rewarded()
       if (ok) {
-        earn(this.state, r.total)
-        this.toast(`+${fmtMoney(r.total)}`, 1.5)
-        this.fx.text(this.drillPos.x, this.drillPos.y - 1.2, '+' + fmtMoney(r.total), '#ffd23f', 0.74, { icon: this.icon('coin') })
+        // the haul itself is already paid: the video adds twice as much again
+        earn(this.state, r.total * 2)
+        this.toast(`+${fmtMoney(r.total * 2)}`, 1.5)
+        this.fx.text(this.drillPos.x, this.drillPos.y - 1.2, '+' + fmtMoney(r.total * 2), '#ffd23f', 0.74, { icon: this.icon('coin') })
         this.save()
       } else { this.toast(this.t('notAvailable')); return false }
     }
@@ -945,6 +1082,7 @@ export class Game {
   doPrestige() {
     const gain = shardGain(this.state)
     prestige(this.state)
+    this.tm.emit('planet', String(this.state.prestige))
     this.state.prestigeOffered = false
     this.ui.prestige(false)
     this.audio.zone()
@@ -963,6 +1101,7 @@ export class Game {
     this.last = now
     if (this.held === 'all') return
     if (this.host.isPaused()) return
+    if (!this.held) this.tm.tick(dt)
     const slow = this.fx.slowmo > 0 ? SLOW : 1
     if (this.held !== 'sim') {
       this.acc += dt * slow
@@ -983,23 +1122,23 @@ export class Game {
 
     if (this.mode === 'drill' && this.run && !this.refuelPending) {
       const run = this.run
-      // the last dash steers itself, wildly
+      // the last dash is steered like any other stretch, only much faster and stronger
       const rushing = this.rushLeft > 0
-      const wobble = Math.sin(run.time * 3.3) * 0.9 + Math.sin(run.time * 7.1 + 1.7) * 0.55
-      let steer = rushing ? { axis: Math.max(-1, Math.min(1, wobble)) } : this.getSteer()
+      let steer = this.getSteer()
       // after a refill the drill heads for the treasure by itself: a pointer left resting where the button was must not
       // drag it away. Keys, a drag or a held click still steer.
       const i = this.input
-      if (this.refilled && this.jackpot && !rushing && !(i.left || i.right || i.down)) steer = { target: this.jackpot.x + 0.5 }
+      if (this.refilled && this.jackpot && !(i.left || i.right || i.down || BORE_CYCLE[i.cycle ?? 0])) steer = { target: this.jackpot.x + 0.5 }
       if (run.time > CONTROLS_SECONDS) this.ui.steerLesson(false)
       // speed boosts act on this run's own copy of the stats
       const boost = speedFactor(s, this.giftRun)
-      const drive = rushing ? Math.max(boost, RUSH_FACTOR) : boost
-      run.st.speed = this.baseSpeed * drive
-      run.st.power = this.basePower * drive
+      // the dash multiplies whatever the other boosts already give
+      run.st.speed = this.baseSpeed * boost * (rushing ? RUSH_SPEED : 1)
+      run.st.power = this.basePower * boost * (rushing ? RUSH_POWER : 1)
       if (tickFast(s, dt)) { this.toast(this.t('fastOff'), 2, 'turbo'); this.save() }
       if (boost > 1 && Math.random() < dt * 22) this.fx.sparks(run.x + (Math.random() - 0.5) * 0.8, run.y - 1, 1, this.giftRun ? '#ffd23f' : '#ff8a2a', -Math.PI / 2)
       if (rushing) run.fuel = Math.max(this.rushFuel, 3) // the dash runs on frozen fuel
+      this.tickAssist(dt, run)
       this.tickTease(dt, run)
       run.step(dt, steer)
       // the side jet hisses when it starts firing
@@ -1089,7 +1228,10 @@ export class Game {
       combo = run.combo < 2 ? 0 : run.combo
     } else if (this.mode === 'return') depth = Math.max(0, Math.floor(this.drillPos.y))
     const offer = this.rushOffered(fuel)
-    this.ui.rush(offer, offer ? fmtMoney(rushPrice(s)) : '', offer && this.host.rewardedReady(), Math.ceil(this.rushLeft || 0))
+    if (offer && this.offeredRun !== this.run) { this.offeredRun = this.run; this.tm.emit('dash', 'offer', 'visible') }
+    this.watchOffers()
+    const free = offer && rushFree(s)
+    this.ui.rush(offer, offer && !free ? fmtMoney(rushPrice(s)) : '', offer && !free && this.host.rewardedReady(), Math.ceil(this.rushLeft || 0), free)
     this.ui.frame({
       depth, rigRate: rpm > 0 ? Math.floor(rpm) : 0, fuel: Math.round(fuel * 200) / 200, fuelLow: fuel < 0.2, drain,
       cargo, cargoMax: cargoMax || 10, cargoValue, combo

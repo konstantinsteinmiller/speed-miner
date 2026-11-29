@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Papan Peringkat',
+    'rank': '#',
+    'player': 'Pemain',
+    'score': 'Total dalam',
+    'flair': 'Planet',
+    'empty': 'Belum ada siapa pun di papan peringkat. Jadilah yang pertama!',
+    'failed': 'Papan peringkat tidak terjangkau.',
+    'loading': 'Memuat…',
+    'you': 'Kamu',
+    'yourRank': 'Kamu peringkat #{n} dari {total}',
+    'of': 'dari {n} pemain',
+    'tabGlobal': 'Global'
+  },
   'miner': {
     'rushOffer': "Sprint terakhir!",
+    'free': "Gratis",
     'rushOn': "NGEBUT!",
     'dwarfShout1': "Perusak!",
     'dwarfShout2': "Rumahku!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Ketuk untuk mengebor!",
     'steerHint': "Gerakkan mouse atau pakai A/D untuk mengemudi",
     'steerHintTouch': "Tahan dan geser untuk mengemudi",
+    'tapToDrillSpace': "Tekan Spasi untuk mengebor!",
+    'steerHintSpace': "Tekan Spasi untuk membelokkan bor: bawah, kiri, bawah, kanan",
     'oreHint': "Bor bijih untuk mengumpulkannya!",
     'fuelHint': "Saat bahan bakar habis, winch menarikmu kembali ke atas",
     'fuel': "Bahan bakar",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Capai Inti Bumi dan mulai lokasi bor baru untuk mendapat Serpihan Inti.",
     'equip': "Pakai",
     'equipped': "Dipakai",
+    'newHead': 'Mata bor baru terbuka!',
     'newSkin': "Cat baru terbuka!",
     'locked': "Terkunci",
     'daily': "Harian",

@@ -94,3 +94,26 @@ html.script-arabic
   50%
     background-color: #f7a000 !important
     opacity: 0.7
+
+// ─── the interface scales with the window ──────────────────────────────────
+// Everything in the HUD, the workshop and the windows is sized in rem, so ONE number scales it all: the root size is
+// worked out from the window's width and height and so follows every resize. 16 px is the design size: 1280 × 720 on
+// a landscape screen, 390 px wide on a phone. Never smaller than is readable, never larger than looks right.
+html
+  font-size: 16px
+
+@media (min-width: 521px) and (min-height: 501px) and (min-aspect-ratio: 1/1)
+  html
+    font-size: clamp(11px, min(1.25vw, 2.2222vh), 30px)
+
+@media (min-width: 521px) and (max-aspect-ratio: 1/1)
+  html
+    font-size: clamp(14px, min(2.6vw, 1.6vh), 28px)
+
+@media (max-width: 520px) and (max-aspect-ratio: 1/1)
+  html
+    font-size: clamp(13px, 4.1vw, 17px)
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  html
+    font-size: clamp(12px, min(2.1vw, 4.15vh), 17px)

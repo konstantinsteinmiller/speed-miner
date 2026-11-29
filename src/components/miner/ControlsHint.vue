@@ -2,20 +2,30 @@
 /**
  * The first dive's "how to steer" card, above the surface button for ten seconds: A/D and the arrow keys with a sliding
  * mouse on a computer, a gloved hand dragging on a touch screen. No words to read.
+ * One-button play: the space bar tapping, and the bore's arrow turning down, left, down, right with each tap.
  */
 import { useI18n } from 'vue-i18n'
 import { artUrl, hasArt } from '@/game/miner/art.js'
+import { isOneButton } from '@/use/useUser'
+import { BORE_CYCLE } from '@/game/miner/oneButton.js'
+import KeyHint from './KeyHint.vue'
 
 const { t } = useI18n()
 const img = (name: string): string | undefined => (hasArt(`ui/${name}`) ? artUrl(`ui/${name}`)! : undefined)
 const key = img('keycap')
+const boreArrow = (axis: number): string => (axis < 0 ? '←' : axis > 0 ? '→' : '↓')
 const keyStyle = key ? { backgroundImage: `url(${key})` } : undefined
 const mouse = img('mouse'), swipe = img('swipe'), handUp = img('hand-up'), handTap = img('hand-tap')
 </script>
 
 <template lang="pug">
-.controls-hint(role="img" :aria-label="t('miner.steerHint')")
-  .desk
+.controls-hint(role="img" :aria-label="t(isOneButton ? 'miner.steerHintSpace' : 'miner.steerHint')")
+  .desk.one(v-if="isOneButton")
+    KeyHint(k="space")
+    i.sep
+    .cycle
+      b(v-for="(axis, n) in BORE_CYCLE" :key="n" :style="{ animationDelay: n * 0.8 + 's' }") {{ boreArrow(axis) }}
+  .desk(v-else)
     .keys
       .pair
         span.cap.left(:class="{ plain: !key }" :style="keyStyle"): b A
@@ -66,6 +76,36 @@ const mouse = img('mouse'), swipe = img('swipe'), handUp = img('hand-up'), handT
   gap: 0.8rem
 .touch
   display: none
+
+.desk.one
+  .keyhint
+    font-size: 2rem
+    animation: tap 0.8s ease-in-out infinite
+.cycle
+  display: flex
+  gap: 0.25rem
+  b
+    width: 1.9rem
+    text-align: center
+    color: #4a2c18
+    font-size: 1.7rem
+    line-height: 1.2
+    opacity: 0.3
+    // one arrow lit per tap, in the order the bore turns
+    animation: lit 3.2s steps(1) infinite
+
+@keyframes tap
+  0%, 40%, 100%
+    translate: 0 0
+  10%
+    translate: 0 0.25rem
+@keyframes lit
+  0%
+    opacity: 1
+    scale: 1.3
+  25%, 100%
+    opacity: 0.3
+    scale: 1
 
 .keys
   display: flex
@@ -145,7 +185,7 @@ const mouse = img('mouse'), swipe = img('swipe'), handUp = img('hand-up'), handT
       animation: press 3.2s steps(1) infinite
 
 @media (hover: none), (pointer: coarse)
-  .desk
+  .desk, .desk.one
     display: none
   .controls-hint .touch
     display: block
@@ -198,6 +238,6 @@ const mouse = img('mouse'), swipe = img('swipe'), handUp = img('hand-up'), handT
     opacity: 1
 
 @media (prefers-reduced-motion: reduce)
-  .cap, .mouse, .finger
+  .cap, .mouse, .finger, .desk.one .keyhint, .cycle b
     animation: none !important
 </style>

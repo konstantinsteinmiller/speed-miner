@@ -42,15 +42,19 @@ export const townTile = (x, y, box = TOWN) => {
 
 const newDwarf = (i, box) => ({ x: box.x0 + 1.5 + i * 3.1, dir: i % 2 ? 1 : -1, say: 0, talk: 0, line: '', speed: 0.5 + (i % 3) * 0.18, kind: ['walk', 'pick', 'walk', 'cheer', 'elder', 'walk', 'pick'][i % 7], phase: i * 0.7, panic: 0, hop: 0 })
 
-/** A shouting speech bubble: spiky for the swearing, popping in. */
-const bubble = (g, line, x, y, ts, left) => {
-  const px = Math.max(11, ts * 0.27)
-  g.save()
-  g.font = `900 ${px}px ${uiFont()}`
+/** A shouting speech bubble (spiky, red for the swearing), painted once per line and size and then only stamped. */
+const bubbles = new Map()
+const bubbleSprite = (line, px) => {
+  const key = `${px}|${line}`
+  let c = bubbles.get(key)
+  if (c) return c
+  c = document.createElement('canvas')
+  const g = c.getContext('2d')
+  const font = `900 ${px}px ${uiFont()}`
+  g.font = font
   const w = g.measureText(line).width + px * 1.1, h = px * 1.9
-  const pop = Math.min(1, 0.5 + (1.6 - left) * 2.4)
-  g.translate(x + Math.sin(left * 40) * ts * 0.015, y - h / 2)
-  g.scale(pop, pop)
+  c.width = Math.ceil(w * 1.3); c.height = Math.ceil(h * 1.3)
+  g.translate(c.width / 2, c.height / 2)
   g.beginPath()
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2, r = i % 2 ? 1 : 1.22
@@ -59,10 +63,57 @@ const bubble = (g, line, x, y, ts, left) => {
   g.closePath()
   g.fillStyle = '#fff6e2'; g.strokeStyle = '#3b2416'; g.lineWidth = Math.max(2, px * 0.14); g.lineJoin = 'round'
   g.fill(); g.stroke()
+  g.font = font
   g.fillStyle = /[@#$%]/.test(line) ? '#c0281c' : '#3b2416'
   g.textAlign = 'center'; g.textBaseline = 'middle'
   g.fillText(line, 0, px * 0.05)
-  g.restore()
+  if (bubbles.size > 40) bubbles.clear()
+  bubbles.set(key, c)
+  return c
+}
+/** The lettering size, from the tile size of the NORMAL view: the camera zooms out during the find and back. */
+const bubblePx = (base) => Math.max(12, Math.round((base * 0.27) / 4) * 4)
+const bubble = (g, line, x, y, ts, base, left) => {
+  const px = bubblePx(base)
+  const img = bubbleSprite(line, px)
+  const zoom = ts / base
+  const pop = Math.min(1, 0.5 + (1.6 - left) * 2.4)
+  const w = img.width * pop * zoom, h = img.height * pop * zoom
+  g.drawImage(img, x + Math.sin(left * 40) * ts * 0.015 - w / 2, y - (px * zoom * 0.95) - h / 2, w, h)
+}
+const GRAWLIX = ['@#$%&!', '#*@!!', '%&#@?!', '$!@#!']
+
+/** The cave painting, shrunk once to roughly the size it is shown at (scaling the 2048 px original every frame costs). */
+let caveCache = null
+const caveAt = (img, width) => {
+  const want = Math.min(img.width, Math.ceil(width / 256) * 256)
+  // built once at the normal view and kept through the zoom out and back (a rebuild mid-zoom is a visible hitch)
+  if (!caveCache || caveCache.src !== img || caveCache.c.width < want * 0.66 || caveCache.c.width > want * 2.5) {
+    const c = document.createElement('canvas')
+    c.width = want; c.height = Math.round((img.height * want) / img.width)
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    caveCache = { src: img, c }
+  }
+  return caveCache.c
+}
+
+/**
+ * Get one town painting ready for drawing (decoded, on the graphics card) well before the break-in; call once a frame
+ * until it returns false. `g` is the game's own canvas: the dab is covered by the same frame's background.
+ */
+let warm = 0
+export const warmTownArt = (g, width) => {
+  if (warm >= TOWN_ART.length) return false
+  const img = art(TOWN_ART[warm])
+  if (!img) return true // still on its way: look again next frame
+  if (warm === 0) g.drawImage(caveAt(img, width), 0, 0, 2, 2)
+  else {
+    // also once turned and see-through, as the falling pieces are: the graphics card sets that up on first use
+    g.save(); g.globalAlpha = 0.5; g.rotate(0.3); g.drawImage(img, 0, 0, img.width / 3, img.height / 3, 0, 0, 3, 3); g.restore()
+    g.drawImage(img, 0, 0, 2, 2)
+  }
+  warm++
+  return warm < TOWN_ART.length
 }
 
 export class Town {
@@ -141,8 +192,7 @@ export class Town {
         if (inside && Math.abs(d.x - drill.x) < 3.5) { const away = d.x < drill.x ? -1 : 1; if (away !== d.dir) { d.dir = away; d.hop = 1; events.push({ type: 'squeak', x: d.x, y: floor - 1.2 }) } }
         d.say -= dt
         if (d.say <= 0) {
-          const grawlix = ['@#$%&!', '#*@!!', '%&#@?!', '$!@#!']
-          const pool = this.shouts.length && Math.random() < 0.55 ? this.shouts : grawlix
+          const pool = this.shouts.length && Math.random() < 0.55 ? this.shouts : GRAWLIX
           d.line = pool[Math.floor(Math.random() * pool.length)]
           d.talk = 1.1 + Math.random() * 0.5
           d.say = d.talk + 0.4 + Math.random() * 1.6
@@ -158,7 +208,8 @@ export class Town {
     return events
   }
 
-  draw(g, world, tx, ty, ts, time) {
+  /** `base` is the tile size of the normal view (`ts` includes the camera's zoom). */
+  draw(g, world, tx, ty, ts, time, base = ts) {
     const box = this.box, floor = floorOf(box)
     const X = tx(box.x0), Y = ty(box.y0), W = (box.x1 - box.x0) * ts, H = (floor - box.y0) * ts
     if (X > g.canvas.width || X + W < 0 || Y > g.canvas.height || Y + H < 0) return
@@ -166,8 +217,9 @@ export class Town {
     g.save()
     g.beginPath(); g.rect(X, Y, W, H + 2); g.clip()
     if (cave) {
-      const s = Math.max(W / cave.width, H / cave.height)
-      g.drawImage(cave, X + (W - cave.width * s) / 2, Y + H - cave.height * s, cave.width * s, cave.height * s)
+      const small = caveAt(cave, W)
+      const s = Math.max(W / small.width, H / small.height)
+      g.drawImage(small, X + (W - small.width * s) / 2, Y + H - small.height * s, small.width * s, small.height * s)
     } else { g.fillStyle = '#2a1c2e'; g.fillRect(X, Y, W, H) }
     // warm lantern light
     const glow = g.createLinearGradient(0, Y, 0, Y + H)
@@ -176,20 +228,11 @@ export class Town {
     PLAN.forEach((b, i) => {
       if (this.down.has(i)) return
       const img = art(`dwarf/${b.k}`)
-      g.save()
-      // only the parts the drill has not eaten yet are painted: boring visibly takes bites out of the house
-      g.beginPath()
-      for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) {
-        const wx = box.x0 + b.x + x, wy = floor - 1 - y
-        if (world.type(wx, wy) === T.TOWN) g.rect(Math.floor(tx(wx)) - (x === 0 ? ts * 0.25 : 0), Math.floor(ty(wy)) - (y === b.h - 1 ? ts * 0.4 : 0), Math.ceil(ts) + 1 + (x === 0 || x === b.w - 1 ? ts * 0.25 : 0), Math.ceil(ts) + 1 + (y === b.h - 1 ? ts * 0.4 : 0))
-      }
-      g.clip()
       const bw = (b.w + 0.4) * ts, bh = (b.h + 0.25) * ts
       if (img) {
         const s = Math.min(bw / img.width, bh / img.height)
         g.drawImage(img, tx(box.x0 + b.x + b.w / 2) - (img.width * s) / 2, ty(floor) - img.height * s, img.width * s, img.height * s)
       } else { g.fillStyle = '#8d7a6a'; g.fillRect(tx(box.x0 + b.x), ty(floor - b.h), b.w * ts, b.h * ts) }
-      g.restore()
     })
     for (const p of this.pieces) {
       g.save()
@@ -217,7 +260,12 @@ export class Town {
       else { g.fillStyle = '#c0442e'; g.fillRect(-ts * 0.25, -h, ts * 0.5, h) }
       g.restore()
     }
-    for (const d of this.dwarfs) if (d.talk > 0 && d.line) bubble(g, d.line, tx(d.x), ty(floor) - ts * 1.35, ts, d.talk)
+    // the speech bubbles are made one a frame while the town is only coming into view, not all at once at the break-in
+    if (!this.found && this.shouts.length) {
+      const lines = [...this.shouts, ...GRAWLIX]
+      if ((this.warmed ?? 0) < lines.length) { bubbleSprite(lines[this.warmed ?? 0], bubblePx(base)); this.warmed = (this.warmed ?? 0) + 1 }
+    }
+    for (const d of this.dwarfs) if (d.talk > 0 && d.line) bubble(g, d.line, tx(d.x), ty(floor) - ts * 1.35, ts, base, d.talk)
     // drifting motes in the lantern light
     g.fillStyle = 'rgba(255,214,120,0.55)'
     for (let i = 0; i < 24; i++) {

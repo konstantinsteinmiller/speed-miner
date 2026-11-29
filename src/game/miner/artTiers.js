@@ -10,7 +10,7 @@ import { artKeys } from './art.js'
 /** Surface screen, the player's rig and the first metres of soil: only what is on screen before the first dive. */
 export const surfaceArt = (s) => artKeys().filter((k) =>
   k.startsWith('rig/') || k === `head/${s.machine || 'driller'}` || (k.startsWith('surface/') && k !== 'surface/boost' && k !== 'surface/turbo' && (k.startsWith('surface/moon-') ? planetFor(s.prestige || 0).id === 'moon' : true))
-  || k === 'ground/topsoil' || k === 'ore/coal' || k === 'ore/copper')
+  || k === 'ground/topsoil' || k === 'ore/coal' || k === 'ore/copper' || k === 'ui/runman')
 
 /** The next moment: the drill turning and its sparks. Fetched first, right as the loader clears. */
 export const diveArt = (s) => artKeys().filter((k) => k.startsWith('fx/') || k === `headanim/${s.machine || 'driller'}`)

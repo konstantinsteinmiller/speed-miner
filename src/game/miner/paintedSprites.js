@@ -73,11 +73,11 @@ export function applyPaint(sp) {
 
 export const rigReady = (machine) => !!(art('rig/hull') && art('rig/deck') && (art(`head/${machine}`) || art('head/driller')))
 
-const HEAD = { driller: [34, 36], tunnel: [58, 34], magnet: [38, 38], laser: [30, 38], blaster: [40, 36], crusher: [82, 40] }
+const HEAD = { driller: [34, 36], tunnel: [58, 34], magnet: [38, 38], laser: [24, 40], blaster: [40, 36], crusher: [82, 40] }
 const DECK_W = { tunnel: 74, crusher: 84 }
 
-/** The bits' points on each head painting, in the painting's pixels. */
-const TIPS = { driller: [[98, 317]], tunnel: [[107, 294], [264, 296]], magnet: [[99, 317]], laser: [[99, 312]], blaster: [[116, 309]], crusher: [[29, 286], [180, 317], [330, 286]] }
+/** The bits' points on each head painting, in the painting's pixels (the laser's: the middle of its muzzle hole). */
+const TIPS = { driller: [[98, 317]], tunnel: [[107, 294], [264, 296]], magnet: [[99, 317]], laser: [[73, 279]], blaster: [[116, 309]], crusher: [[29, 286], [180, 317], [330, 286]] }
 /**
  * The tunnel cutter bores two tiles, so its two cones are painted apart (one over each tile) under a widened collar:
  * `cut` splits the painting between the cones, `collar` is where the cones begin, `spread` the tips' distance from the

@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Ranglista',
+    'rank': '#',
+    'player': 'Játékos',
+    'score': 'Összmélység',
+    'flair': 'Bolygó',
+    'empty': 'Még senki sincs a listán. Légy te az első!',
+    'failed': 'Nem érhető el a ranglista.',
+    'loading': 'Betöltés…',
+    'you': 'Te',
+    'yourRank': 'Helyezésed: #{n} / {total}',
+    'of': '/ {n} játékos',
+    'tabGlobal': 'Globális'
+  },
   'miner': {
     'rushOffer': "Hajrá a végén!",
+    'free': "Ingyen",
     'rushOn': "PADLÓGÁZ!",
     'dwarfShout1': "Vandál!",
     'dwarfShout2': "A házam!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Koppints a fúráshoz!",
     'steerHint': "Mozgasd az egeret vagy használd az A/D-t a kormányzáshoz",
     'steerHintTouch': "Tartsd lenyomva és húzd a kormányzáshoz",
+    'tapToDrillSpace': "Nyomd meg a szóközt a fúráshoz!",
+    'steerHintSpace': "A szóközzel fordíthatod a fúrót: le, balra, le, jobbra",
     'oreHint': "Fúrj át az érceken, hogy összegyűjtsd őket!",
     'fuelHint': "Ha kifogy az üzemanyag, a csörlő visszahúz",
     'fuel': "Üzemanyag",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Érd el a Föld magját, és kezdj új fúrási helyet, hogy Magszilánkokat szerezz.",
     'equip': "Használ",
     'equipped': "Használatban",
+    'newHead': 'Új fúrófej feloldva!',
     'newSkin': "Új festés feloldva!",
     'locked': "Zárolva",
     'daily': "Napi",

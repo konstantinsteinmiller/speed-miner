@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': '리더보드',
+    'rank': '#',
+    'player': '플레이어',
+    'score': '총 깊이',
+    'flair': '행성',
+    'empty': '아직 순위표에 아무도 없어요. 첫 번째가 되어 보세요!',
+    'failed': '리더보드에 연결할 수 없습니다.',
+    'loading': '불러오는 중…',
+    'you': '나',
+    'yourRank': '{total}명 중 {n}위',
+    'of': '/ {n}명 중',
+    'tabGlobal': '전 세계'
+  },
   'miner': {
     'rushOffer': "막판 스퍼트!",
+    'free': "무료",
     'rushOn': "전력 질주!",
     'dwarfShout1': "이 파괴자!",
     'dwarfShout2': "내 집!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "탭해서 굴착!",
     'steerHint': "마우스를 움직이거나 A/D로 조종",
     'steerHintTouch': "길게 누르고 드래그해서 조종",
+    'tapToDrillSpace': "스페이스 키를 눌러 굴착!",
+    'steerHintSpace': "스페이스 키로 방향 전환: 아래, 왼쪽, 아래, 오른쪽",
     'oreHint': "광석을 뚫고 지나가며 모으세요!",
     'fuelHint': "연료가 떨어지면 윈치가 끌어올려 줍니다",
     'fuel': "연료",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "지구 핵에 도달해 새 굴착지를 시작하고 코어 조각을 얻으세요.",
     'equip': "사용",
     'equipped': "사용 중",
+    'newHead': '새 드릴 헤드 잠금 해제!',
     'newSkin': "새 도색 해금!",
     'locked': "잠김",
     'daily': "일일",

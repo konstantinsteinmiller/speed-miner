@@ -1,0 +1,16 @@
+name = "speed-miner-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+account_id = "f602998a2332ef797e179d5850025660" # pinned: a later login on another account cannot deploy this Worker elsewhere
+
+[[d1_databases]]
+binding = "DB"
+database_name = "speed-miner-leaderboard"
+# Created 2026-11-29 with `wrangler d1 create speed-miner-leaderboard`.
+database_id = "55825351-350c-477f-9909-d11ee729269b"
+
+[vars]
+# Empty = allow any origin. Every portal build serves the game from a different
+# origin and a sandboxed iframe sends `null`, so an allowlist is opt-in.
+ALLOWED_ORIGINS = ""
+# SCORE_SECRET is deliberately NOT here — `wrangler secret put SCORE_SECRET`.

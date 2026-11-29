@@ -11,7 +11,7 @@ const INK = '#3b2416'
 
 /** Where things sit inside the paintings (fractions of their size, measured on the sliced art). */
 export const AT = {
-  derrick: { height: 6.4, wheelY: 0.056, wheelD: 0.27, postX: 0.655, postY: 0.02 }, // wheel centre / right post top from the top-left, diameter as a share of the width
+  derrick: { height: 6.4, wheelY: 0.056, wheelD: 0.27, postX: 0.768, postY: 0.083 }, // wheel centre / where the flag pole stands (the top beam, right of the posts), from the top-left, diameter as a share of the width
   workshop: { x: 0.383, y: 0.352, w: 0.33 },
   beam: { pivotX: 0.6, pivotY: 0.48, width: 3.4 }
 }
@@ -53,9 +53,32 @@ export function drawPaintedHills(r, g, horizon) {
   return true
 }
 
+// The painted strip ends in its own soil band with a hard scalloped outline, which sat on the dirt below like a cut.
+// Its lower edge is faded out once per picture, so the turf melts into whatever ground is drawn underneath.
+// [from, to]: shares of the strip's height between which it goes from solid to gone.
+const SOIL_FADE = { meadow: [0.72, 0.89], moon: [0.68, 1] }
+const faded = new WeakMap()
+const softSoil = (img, [from, to]) => {
+  let c = faded.get(img)
+  if (c) return c
+  c = document.createElement('canvas')
+  c.width = img.width; c.height = img.height
+  const g = c.getContext('2d')
+  g.drawImage(img, 0, 0)
+  const fade = g.createLinearGradient(0, img.height * from, 0, img.height * to)
+  fade.addColorStop(0, 'rgba(0,0,0,0)')
+  fade.addColorStop(1, 'rgba(0,0,0,1)')
+  g.globalCompositeOperation = 'destination-out'
+  g.fillStyle = fade
+  g.fillRect(0, img.height * from, img.width, img.height * (1 - from))
+  faded.set(img, c)
+  return c
+}
+
 export function drawPaintedGrass(r, game, g, tx, ty, ts) {
-  const img = layerImage('surface/grass', r.biome, r.biome.grass[0], 0.9)
-  if (!img) return false
+  const raw = layerImage('surface/grass', r.biome, r.biome.grass[0], 0.9)
+  if (!raw) return false
+  const img = softSoil(raw, SOIL_FADE[r.biome.id] || SOIL_FADE.meadow)
   const h = 0.72, srcPerTile = img.height / h
   const tiles = Math.max(1, Math.round(img.width / srcPerTile)), sw = img.width / tiles // (the grass ends match well enough to repeat)
   const y = ty(0) - ts * 0.2
@@ -89,7 +112,7 @@ export function drawTower(r, g, tx, ty, ts) {
   if (flag) {
     const fh = ts * 1.1, fw = (fh * flag.width) / flag.height
     g.save()
-    g.translate(b.x + b.w * AT.derrick.postX, b.y + b.h * AT.derrick.postY + ts * 0.08) // the pole sits IN the post
+    g.translate(b.x + b.w * AT.derrick.postX, b.y + b.h * AT.derrick.postY) // the pole stands on the beam
     g.transform(1 + Math.sin(r.time * 5) * 0.05, Math.sin(r.time * 4) * 0.045, 0, 1, 0, 0) // the cloth flutters
     g.rotate(0.165) // the painted pole leans 9.5°: upright
     g.drawImage(flag, -fw * (46 / 228), -fh * (212 / 216), fw, fh) // the pole's foot (measured) is the pivot
@@ -132,7 +155,7 @@ export function drawRopeAndWheel(r, g, tx, ty, ts, points) {
   return true
 }
 
-export function drawPaintedPumpjack(r, g, X, Y, ts, lvl, font) {
+export function drawPaintedPumpjack(r, g, X, Y, ts, lvl, font, runs = 0) {
   const frame = art('surface/pumpframe'), beam = art('surface/pumpbeam'), crank = art('surface/crank'), barrel = art('surface/barrel')
   if (!frame || !beam || !crank || !barrel) return false
   const speed = 1.2 + Math.min(3, lvl * 0.15)
@@ -157,7 +180,15 @@ export function drawPaintedPumpjack(r, g, X, Y, ts, lvl, font) {
   const bx = X - 0.55 * ts
   g.drawImage(barrel, bx - brw / 2, Y - brh, brw, brh)
   g.font = `900 ${ts * 0.42}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'
-  g.lineWidth = ts * 0.12; g.strokeStyle = INK; g.strokeText(lvl, bx, Y - brh * 0.5)
-  g.fillStyle = '#fff6e2'; g.fillText(lvl, bx, Y - brh * 0.5)
+  // the barrel keeps the count of dives, a running miner in front of it
+  const label = String(runs), icon = art('ui/runman')
+  const size = ts * (label.length > 2 ? 0.32 : 0.42)
+  g.font = `900 ${size}px ${font}`
+  const iw = icon ? ts * 0.46 : 0, ih = icon ? (iw * icon.height) / icon.width : 0
+  const tw = g.measureText(label).width, left = bx - (iw + tw) / 2, my = Y - brh * 0.5
+  if (icon) g.drawImage(icon, left, my - ih / 2, iw, ih)
+  g.textAlign = 'left'
+  g.lineWidth = ts * 0.12; g.strokeStyle = INK; g.strokeText(label, left + iw, my)
+  g.fillStyle = '#fff6e2'; g.fillText(label, left + iw, my)
   return true
 }

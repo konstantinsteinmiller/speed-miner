@@ -33,7 +33,9 @@ export class Run {
     this.m = stats.machine || {};
     this.W = this.m.w || 0.78;
     this.gravity = stats.gravity || 1;
-    this.magnetT = 0; this.blastT = 0; this.laserY = null;
+    this.magnetT = 0; this.blastT = 0;
+    this.aim = 0;             // tilt of the rig (radians, + = tip to the right): the renderer and the laser share it
+    this.laser = null;        // { len } while a laser head fires: how far from the rig's middle the beam ends (tiles)
     this.bonusValue = 0;      // Schatztruhen
     this.shardsFound = 0;
   }
@@ -109,6 +111,7 @@ export class Run {
     const load = 1 + Math.min(HARD_DRAIN_MAX, Math.max(0, (this.stepLoad - 0.35) * hd));
     this.drainMult += (load - this.drainMult) * Math.min(1, dt * 8);
 
+    this.tilt(dt);
     if (this.y > 0) this.abilities(dt);
     const d = this.depth;
     if (d > this.maxDepth) this.maxDepth = d;
@@ -116,22 +119,38 @@ export class Run {
     if (Math.hypot(lp.x - this.x, lp.y - this.y) > 0.4) this.path.push({ x: this.x, y: this.y });
   }
 
+  /** The rig leans into where it is steering, and lies nearly flat while it bores sideways. */
+  tilt(dt) {
+    let target = Math.max(-0.45, Math.min(0.45, this.vx / Math.max(1, this.st.speed) * 0.45));
+    if (this.drillDir && Math.abs(this.vx) > 0.5) target = this.drillDir * 1.2;
+    this.aim += (target - this.aim) * Math.min(1, dt * 10);
+  }
+
+  /**
+   * The laser leaves the head along the rig's tilt and burns the first solid tile past the one the head touches
+   * (straight down: the same tiles as a beam down the column).
+   */
+  fireLaser(dt, reach) {
+    const sx = Math.sin(this.aim), sy = Math.cos(this.aim);
+    const near = H / 2 + REACH_Y;
+    const touch = [Math.floor(this.x + sx * near), Math.floor(this.y + sy * near)];
+    const far = near + 1 + reach;
+    for (let t = near; t <= far; t += 0.1) {
+      const c = Math.floor(this.x + sx * t), r = Math.floor(this.y + sy * t);
+      if ((c === touch[0] && r === touch[1]) || r < 0) continue;
+      if (this.world.type(c, r) === T.EMPTY) continue;
+      this.laser = { len: t + 0.85 }; // deep into the tile it is burning
+      this.damage(c, r, dt, 0.8);
+      return;
+    }
+    this.laser = { len: far }; // nothing in reach: the beam is still shown
+  }
+
   // Spezialfähigkeiten der Geräte
   abilities(dt) {
     const m = this.m;
-    // Laser: trägt das erste feste Gestein unterhalb voraus ab
-    this.laserY = null;
-    if (m.laser) {
-      const cx = Math.floor(this.x), r0 = Math.floor(this.y + H / 2 + REACH_Y) + 1;
-      for (let r = r0; r <= r0 + m.laser; r++) {
-        const k = this.world.type(cx, r);
-        if (k === T.EMPTY) continue;
-        this.laserY = r; this.damage(cx, r, dt, 0.8);
-        break;
-      }
-      // Strahl auch sichtbar, wenn voraus schon alles frei ist (nur Anzeige)
-      if (this.laserY == null) this.laserY = r0 + m.laser;
-    }
+    // Laser: trägt das erste feste Gestein in Strahlrichtung ab
+    if (m.laser) this.fireLaser(dt, m.laser);
     // Magnet: zieht Erze und Kanister im Umkreis heran
     if (m.magnet) {
       this.magnetT -= dt;

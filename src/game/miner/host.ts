@@ -58,6 +58,8 @@ export const hud = reactive({
   steerLesson: false,
   /** The last dash: offered when the tank is nearly empty; `rushLeft` counts the seconds while it runs. */
   rushOffer: false,
+  /** The first last dash costs nothing. */
+  rushFree: false,
   rushPrice: '',
   rushAd: false,
   rushLeft: 0,
@@ -118,8 +120,9 @@ export const createUiBridge = () => ({
   startPrompt(text: string | null): void { hud.startPrompt = text },
   worldPreview(banner: { title: string; text: string } | null): void { hud.worldPreview = banner },
   giftRun(on: boolean): void { hud.giftRun = on },
-  rush(offer: boolean, price: string, ad: boolean, left: number): void {
+  rush(offer: boolean, price: string, ad: boolean, left: number, free = false): void {
     if (hud.rushOffer !== offer) hud.rushOffer = offer
+    if (hud.rushFree !== free) hud.rushFree = free
     if (hud.rushPrice !== price) hud.rushPrice = price
     if (hud.rushAd !== ad) hud.rushAd = ad
     if (hud.rushLeft !== left) hud.rushLeft = left
@@ -148,6 +151,6 @@ export const landFlyer = (id: number): void => {
 /** Reset every overlay (scene unmount / HMR). */
 export const resetScreens = (): void => {
   screens.results = null; screens.offline = null; screens.collection = false; screens.prestige = false; screens.daily = false; screens.peek = false; screens.almost = null; screens.tab = 'up'
-  hud.toast = null; hud.hint = null; hud.zone = null; hud.relic = null; hud.startPrompt = null; hud.worldPreview = null; hud.steerLesson = false; hud.giftRun = false; hud.rushOffer = false; hud.rushLeft = 0; hud.flyers.splice(0)
+  hud.toast = null; hud.hint = null; hud.zone = null; hud.relic = null; hud.startPrompt = null; hud.worldPreview = null; hud.steerLesson = false; hud.giftRun = false; hud.rushOffer = false; hud.rushFree = false; hud.rushLeft = 0; hud.flyers.splice(0)
   hud.mode = 'surface'; icons.ready = false
 }

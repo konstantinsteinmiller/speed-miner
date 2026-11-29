@@ -24,17 +24,20 @@ import { createUiBridge, minerGame, resetScreens } from '@/game/miner/host'
 import { loadMiner, saveMiner } from '@/game/miner/progress'
 import { applyArtUi } from '@/game/miner/artUi'
 import { markSceneReady, whenLoaderGone } from '@/use/useSceneReady'
-import { isAudioPaused, isGamePaused } from '@/use/useGamePause'
+import { isAudioPaused, isGamePaused, isVisibilityHidden } from '@/use/useGamePause'
 import { setDuelActive } from '@/use/usePortalGameplay'
 import { playResultInterstitial, tickBreakInterstitial } from '@/use/useBreakInterstitial'
 import { isRewardedReady, showRewardedAd } from '@/use/useAds'
 import { triggerHappytime } from '@/use/useCrazyGames'
 import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
 import { prefs } from '@/use/usePrefs'
-import useUser from '@/use/useUser'
+import { sendEvent } from '@/use/useTelemetry'
+import { reportRun } from '@/use/useLeaderboard'
+import { isPlatformAudioMuted } from '@/use/useGamePauseAudio'
+import useUser, { isOneButton } from '@/use/useUser'
 
 const { t } = useI18n()
-const { userSoundVolume } = useUser()
+const { userSoundVolume, userMusicVolume } = useUser()
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const showOptions = ref(false)
@@ -55,7 +58,10 @@ onMounted(() => {
     rewarded: () => showRewardedAd(),
     resultBreak: () => playResultInterstitial(),
     onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
-    isTouch: window.matchMedia('(pointer: coarse)').matches
+    track: sendEvent,
+    onRecord: (depth: number, planet: number) => { void reportRun(depth, planet, { force: true }) },
+    isTouch: window.matchMedia('(pointer: coarse)').matches,
+    oneButton: isOneButton
   })
   minerGame.value = game
   applyArtUi() // the painted UI kit over the tech plates
@@ -75,9 +81,13 @@ onMounted(() => {
   })
 
   stopWatchers.push(
+    // the last thing a leaving player does is put the page in the background: report where they were
+    watch(isVisibilityHidden, (hidden) => { if (hidden) game.tm.away(game.mode) }),
     watch(isGamePaused, (paused) => { if (paused) game.releaseInput(); else game.last = performance.now() }),
-    watch(isAudioPaused, (gated) => game.audio.setAdMuted(gated), { immediate: true }),
+    // the game has its own audio graph, so it takes both gates itself: an ad / hidden tab, and the portal's mute button
+    watch(() => isAudioPaused.value || isPlatformAudioMuted.value, (gated) => game.audio.setAdMuted(gated), { immediate: true }),
     watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),
+    watch(userMusicVolume, (v) => game.audio.setMusicVolume(Number(v)), { immediate: true }),
     watch(() => prefs.reduceMotion, (r) => { game.fx.reduced = !!r }, { immediate: true })
   )
 })

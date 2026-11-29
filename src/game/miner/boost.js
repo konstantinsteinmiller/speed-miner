@@ -3,7 +3,7 @@
 // GIFT: once a calendar day, free, +60 % for ONE run (until the tank is empty). Claimed on the surface it waits for
 // the next run; claimed during a run it applies at once.
 // FAST: 1.5× for 2 minutes of drilling, bought with a rewarded video where one is available, otherwise with coins
-// (a third of the player's RECORD run pay, so it only pays off for a player who keeps progressing). While time is left it can be switched off and on; the clock only runs
+// (a sixth of the player's RECORD run pay, so it only pays off for a player who keeps progressing). While time is left it can be switched off and on; the clock only runs
 // while it is on and the player is drilling.
 // The two never stack: the stronger one counts.
 
@@ -12,7 +12,7 @@ import { dayKey } from './state.js'
 export const GIFT_FACTOR = 1.6
 export const FAST_FACTOR = 1.5
 export const FAST_SECONDS = 120
-export const FAST_MIN_PRICE = 25
+export const FAST_MIN_PRICE = 13
 
 export const newBoost = () => ({ giftDay: null, giftArmed: false, fastLeft: 0, fastOn: false })
 
@@ -20,13 +20,13 @@ export const newBoost = () => ({ giftDay: null, giftArmed: false, fastLeft: 0, f
 export const sanitizeBoost = (b) => ({
   giftDay: typeof b?.giftDay === 'string' ? b.giftDay : null,
   giftArmed: !!b?.giftArmed,
-  fastLeft: Number.isFinite(b?.fastLeft) ? Math.max(0, Math.min(FAST_SECONDS, b.fastLeft)) : 0,
+  fastLeft: Number.isFinite(b?.fastLeft) ? Math.max(0, Math.min(FAST_SECONDS * 3, b.fastLeft)) : 0,
   fastOn: !!b?.fastOn && b?.fastLeft > 0
 })
 
 export const giftAvailable = (s, today = dayKey()) => s.boost.giftDay !== today
 
-export const fastPrice = (s) => Math.max(FAST_MIN_PRICE, Math.round((s.bestIncome || 0) / 3))
+export const fastPrice = (s) => Math.max(FAST_MIN_PRICE, Math.round((s.bestIncome || 0) / 6))
 
 export const speedFactor = (s, giftRun) => Math.max(giftRun ? GIFT_FACTOR : 1, s.boost.fastOn && s.boost.fastLeft > 0 ? FAST_FACTOR : 1)
 
@@ -50,13 +50,19 @@ export const tickFast = (s, dt) => {
   return true
 }
 
-// LAST DASH: offered once a run when the tank is nearly empty. Ten seconds at double speed that nobody can steer, on
-// frozen fuel; costs half the record run pay (or a rewarded video).
-export const RUSH_SECONDS = 10
-export const RUSH_FACTOR = 2
+// LAST DASH: offered once a run when the tank is nearly empty. Fifteen seconds of a drill that is steered as usual but
+// moves 75 % faster and bites twice as hard (on top of any other boost), on frozen fuel. The very first one is free;
+// after that it costs a quarter of the record run pay (or a rewarded video).
+export const RUSH_SECONDS = 15
+export const RUSH_SPEED = 1.75
+export const RUSH_POWER = 2
 export const RUSH_BELOW = 0.25
 
-export const rushPrice = (s) => Math.max(FAST_MIN_PRICE, Math.round((s.bestIncome || 0) / 2))
+export const rushPrice = (s) => Math.max(FAST_MIN_PRICE, Math.round((s.bestIncome || 0) / 4))
+export const rushFree = (s) => !s.freeRushUsed || (s.rushTokens || 0) > 0
+
+/** Spends the free dash: the one everybody starts with first, then the earned ones. */
+export const useFreeRush = (s) => { if (!s.freeRushUsed) s.freeRushUsed = true; else s.rushTokens-- }
 
 export const buyRush = (s) => {
   const price = rushPrice(s)

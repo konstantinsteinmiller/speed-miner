@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Classificació',
+    'rank': '#',
+    'player': 'Jugador',
+    'score': 'Fondària total',
+    'flair': 'Planeta',
+    'empty': 'Encara no hi ha ningú a la classificació. Sigues el primer!',
+    'failed': 'No s\'ha pogut carregar la classificació.',
+    'loading': 'Carregant…',
+    'you': 'Tu',
+    'yourRank': 'Ets el #{n} de {total}',
+    'of': 'de {n} jugadors',
+    'tabGlobal': 'Global'
+  },
   'miner': {
     'rushOffer': "Últim impuls!",
+    'free': "Gratis",
     'rushOn': "A TOTA!",
     'dwarfShout1': "Vàndal!",
     'dwarfShout2': "Casa meva!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Toca per foradar!",
     'steerHint': "Mou el ratolí o fes servir A/D per girar",
     'steerHintTouch': "Mantén premut i arrossega per girar",
+    'tapToDrillSpace': "Prem Espai per perforar!",
+    'steerHintSpace': "Prem Espai per girar la broca: avall, esquerra, avall, dreta",
     'oreHint': "Foradada els minerals per recollir-los!",
     'fuelHint': "Quan s'acaba el combustible, el cabrestant et puja",
     'fuel': "Combustible",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Arriba al nucli de la Terra i obre un nou punt de perforació per guanyar Fragments del nucli.",
     'equip': "Usa",
     'equipped': "En ús",
+    'newHead': 'Nou capçal desbloquejat!',
     'newSkin': "Nova pintura desbloquejada!",
     'locked': "Bloquejat",
     'daily': "Diari",

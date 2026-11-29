@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Ranglijst',
+    'rank': '#',
+    'player': 'Speler',
+    'score': 'Totale diepte',
+    'flair': 'Planeet',
+    'empty': 'Nog niemand op het klassement. Wees de eerste!',
+    'failed': 'Ranglijst niet bereikbaar.',
+    'loading': 'Laden…',
+    'you': 'Jij',
+    'yourRank': 'Jij bent #{n} van {total}',
+    'of': 'van {n} spelers',
+    'tabGlobal': 'Wereldwijd'
+  },
   'miner': {
     'rushOffer': "Eindsprint!",
+    'free': "Gratis",
     'rushOn': "VOL GAS!",
     'dwarfShout1': "Vandaal!",
     'dwarfShout2': "Mijn huis!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tik om te boren!",
     'steerHint': "Beweeg de muis of gebruik A/D om te sturen",
     'steerHintTouch': "Houd vast en sleep om te sturen",
+    'tapToDrillSpace': "Druk op spatie om te boren!",
+    'steerHintSpace': "Druk op spatie om de boor te draaien: omlaag, links, omlaag, rechts",
     'oreHint': "Boor door ertsen om ze te verzamelen!",
     'fuelHint': "Als de brandstof op is, trekt de lier je omhoog",
     'fuel': "Brandstof",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Bereik de aardkern en begin een nieuwe boorplek om kernsplinters te verdienen.",
     'equip': "Gebruiken",
     'equipped': "Actief",
+    'newHead': 'Nieuwe boorkop ontgrendeld!',
     'newSkin': "Nieuwe lak ontgrendeld!",
     'locked': "Vergrendeld",
     'daily': "Dagelijks",

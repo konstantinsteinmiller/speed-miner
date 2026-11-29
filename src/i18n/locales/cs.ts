@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Žebříček',
+    'rank': '#',
+    'player': 'Hráč',
+    'score': 'Celková hloubka',
+    'flair': 'Planeta',
+    'empty': 'V žebříčku zatím nikdo není. Buď první!',
+    'failed': 'Žebříček se nepodařilo načíst.',
+    'loading': 'Načítání…',
+    'you': 'Ty',
+    'yourRank': 'Jsi #{n} z {total}',
+    'of': 'z {n} hráčů',
+    'tabGlobal': 'Celosvětový'
+  },
   'miner': {
     'rushOffer': "Poslední zteč!",
+    'free': "Zdarma",
     'rushOn': "NAPLNO!",
     'dwarfShout1': "Vandale!",
     'dwarfShout2': "Můj dům!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Klepnutím vrtej!",
     'steerHint': "Hýbej myší nebo řiď klávesami A/D",
     'steerHintTouch': "Podrž a táhni pro řízení",
+    'tapToDrillSpace': "Stiskni mezerník a vrtej!",
+    'steerHintSpace': "Mezerníkem otáčíš vrták: dolů, doleva, dolů, doprava",
     'oreHint': "Vrtej rudami a sbírej je!",
     'fuelHint': "Když dojde palivo, naviják tě vytáhne zpět",
     'fuel': "Palivo",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Dosáhni jádra Země a začni nové vrtné místo, abys získal Střepy jádra.",
     'equip': "Použít",
     'equipped': "Používá se",
+    'newHead': 'Nová vrtná hlava odemčena!',
     'newSkin': "Nový lak odemčen!",
     'locked': "Zamčeno",
     'daily': "Denní",

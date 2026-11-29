@@ -74,8 +74,33 @@ export class Rope {
       }
       for (let i = from; i < n; i++) collide(p[i], solid)
     }
+    this.untangle(end, solid)
+  }
+
+  /**
+   * No coils: wherever the rope crosses itself, or comes back to touch itself with open air between, the loop in
+   * between is taken out. The rest keeps hanging and swinging as before.
+   */
+  untangle(end, solid) {
+    const p = this.p
+    const from = Math.max(0, p.length - LIVE - 1)
+    for (let i = from; i < p.length - 2; i++) {
+      const at = (k) => (k < p.length ? p[k] : end) // the last stretch, to the rig, counts too
+      for (let j = p.length - 1; j > i + 1; j--) {
+        const a = p[i], b = p[i + 1], c = p[j], d = at(j + 1)
+        const crossed = crosses(a, b, c, d)
+        const touching = !crossed && j > i + 3 && Math.hypot(a.x - c.x, a.y - c.y) < SEG * 0.7 && !solid(Math.floor((a.x + c.x) / 2), Math.floor((a.y + c.y) / 2))
+        if (!crossed && !touching) continue
+        p.splice(i + 1, crossed ? j - i : j - i - 1)
+        break
+      }
+    }
   }
 }
+
+const side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+/** Do the stretches a-b and c-d cross each other? */
+export const crosses = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
 
 /** Push a point that is inside rock out through the nearest open face. */
 const collide = (q, solid) => {

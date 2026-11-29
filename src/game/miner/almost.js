@@ -10,12 +10,14 @@ export const isTeaseRun = (runs) => runs >= 1 && (runs - 1) % 3 === 0
 /**
  * How far below the drill (tiles) to lay the treasure now, or null while it is too early.
  * `fuel` / `fuelMax` in seconds, `rate` the descent speed (tiles/s), `visible` how many tiles show below the drill.
+ * The spot is always below the bottom edge, so the treasure scrolls into view and never appears on screen.
  */
 export function teaseDistance({ fuel, fuelMax, rate, visible }) {
   if (!(fuel > 0.6 && rate > 0.3)) return null
   const reach = fuel * rate
-  const d = reach * 1.25 + 2 // a quarter further than the fuel goes
-  if (d > visible + 1.5) return null // still too far to be seen soon
+  const want = reach * 1.25 + 2 // a quarter further than the fuel goes
+  if (want > visible + 2.5) return null // still too far to be seen soon
+  const d = Math.max(want, visible + 1)
   // the refill must be able to carry it there, with room to spare
   return d - reach <= REFILL * fuelMax * rate * 0.8 ? d : null
 }

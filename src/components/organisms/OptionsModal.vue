@@ -28,7 +28,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { t, locale }: any = useI18n({ useScope: 'global' })
 const appI18n: any = (window as any).__i18n
-const { setSettingValue, userLanguage, userSoundVolume } = useUser()
+const { setSettingValue, userLanguage, userSoundVolume, userMusicVolume } = useUser()
 
 const confirmReset = ref(false)
 const doReset = (): void => {
@@ -43,7 +43,7 @@ watch(userLanguage, async (v: string) => {
   else locale.value = v
   // engine-pushed text that outlives the switch (the surface start prompt) is a plain string: say it again
   const g: any = minerGame.value
-  if (g && g.mode === 'surface') g.ui.startPrompt(g.isTouch ? g.t('tapToDrillTouch') : g.t('tapToDrill'))
+  if (g && g.mode === 'surface') g.ui.startPrompt(g.startPromptText())
   // the engine does not paint while this modal pauses it: repaint once so the canvas text (the WORKSHOP sign) follows the language
   try { g?.render(0) } catch { /* the next live frame repaints anyway */ }
 })
@@ -56,10 +56,11 @@ const languagesList = computed(() =>
 <template lang="pug">
 FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="emit('close')")
   .opt-grid
+    FSlider(:model-value="userMusicVolume" :label="t('options.music')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('music', $event)")
     FSlider(:model-value="userSoundVolume" :label="t('options.soundEffects')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('sound', $event)")
     FSwitch(:model-value="prefs.reduceMotion" @update:modelValue="setPref('reduceMotion', $event)") {{ t('miner.options.reduceMotion') }}
     .opt-field
-      FSelect(:label="t('options.language')" :options="languagesList" :model-value="locale" @update:model-value="setSettingValue('language', $event)")
+      FSelect(:icon="hasArt('ui/globe') ? artUrl('ui/globe') : undefined" :label="t('options.language')" :options="languagesList" :model-value="locale" @update:model-value="setSettingValue('language', $event)")
     .opt-actions
       FButton(type="danger" size="sm" block :img="btnIcon('reset')" :label="t('options.resetProgress')" @click="confirmReset = true")
       FButton(type="primary" block :img="btnIcon('close')" :label="t('options.close')" @click="emit('close')")

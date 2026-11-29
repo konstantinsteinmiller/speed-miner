@@ -16,6 +16,8 @@ interface Props {
   placeholder?: string
   label?: string
   maxHeight?: string
+  /** A painted icon (url) in front of the chosen value, saying what the field is. */
+  icon?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -100,6 +102,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
       @click="toggle"
     )
       span.f-select__body
+        img.f-select__icon(v-if="icon" :src="icon" alt="" aria-hidden="true")
         span.f-select__value.text(:lang="selectedLang") {{ selectedLabel }}
         span.f-select__caret-wrap(:class="{ 'is-flipped': isOpen }")
           GameIcon.f-select__caret(name="down")
@@ -125,6 +128,14 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .f-select
   position: relative
   width: 100%
+
+.f-select__icon
+  flex: none
+  width: 2.4em
+  height: 2.4em
+  object-fit: contain
+  margin-right: 0.5em
+  margin-block: -0.5em
 
 .f-select__trigger
   display: block

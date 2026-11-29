@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import LeaderboardModal from '@/components/organisms/LeaderboardModal.vue'
+import { boardModalEnabled, ensureBoard, leaderboardEnabled, rankFor } from '@/use/useLeaderboard'
+import { lifetimeMetres } from '@/game/miner/state.js'
+import { whenLoaderGone } from '@/use/useSceneReady'
+import { formatCount } from '@/utils/localeNumber'
 import { artUrl, hasArt } from '@/game/miner/art.js'
 import { btnIcon } from '@/game/miner/btnIcon'
 import CoinIcon from './CoinIcon.vue'
@@ -14,11 +19,18 @@ import { rigPerMin } from '@/game/miner/state.js'
 import { uiSound } from '@/use/uiSound'
 
 const emit = defineEmits<{ (e: 'options'): void }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const state = computed(() => minerGame.value?.state)
 const money = computed(() => fmtMoney(state.value?.money ?? 0))
 const best = computed(() => Math.floor(state.value?.best ?? 0))
+
+// the badge's placing; the board is asked for once, after the loading screen has gone
+void whenLoaderGone().then(() => ensureBoard())
+const rankLabel = computed(() => {
+  const rank = rankFor(lifetimeMetres(state.value))
+  return rank > 0 && lifetimeMetres(state.value) > 0 ? `#${formatCount(rank, locale.value)}` : ''
+})
 const rate = computed(() => (state.value && rigPerMin(state.value) > 0 ? `+${fmtMoney(rigPerMin(state.value))}${t('miner.perMin')}` : ''))
 const inRun = computed(() => hud.mode === 'drill')
 const showSurface = computed(() => hud.mode === 'drill')
@@ -35,6 +47,8 @@ const cargoEl = ref<HTMLElement | null>(null)
 const comboEl = ref<HTMLElement | null>(null)
 watch(() => hud.cargoTick, () => pop(cargoEl.value))
 watch(() => hud.comboTick, () => pop(comboEl.value))
+
+const freeStyle = hasArt('ui/freebadge') ? { backgroundImage: `url(${artUrl('ui/freebadge')})` } : undefined
 
 // payouts: the pill pops (the coin explosion itself starts where the reward was claimed, see useCoinExplosion)
 watch(() => hud.moneyTick, () => pop(moneyEl.value))
@@ -69,6 +83,8 @@ watch(() => hud.toast?.tick, () => {
 })
 
 const toggleMusic = (): void => { uiSound('ui-tap'); minerGame.value?.toggleMusic() }
+const showBoard = ref(false)
+const openBoard = (): void => { uiSound('ui-tap'); showBoard.value = true }
 const toggleMute = (): void => { uiSound('ui-tap'); minerGame.value?.toggleMute() }
 const surface = (): void => minerGame.value?.surfaceNow()
 </script>
@@ -88,6 +104,11 @@ const surface = (): void => minerGame.value?.surfaceNow()
         |  
         span #[b {{ best }}] m
     .hud-btns
+      //- the leaderboard badge: the trophy and the player's placing. Where the build may show a list it opens it
+      component.rank-chip(v-if="leaderboardEnabled" :is="boardModalEnabled ? 'button' : 'div'" :type="boardModalEnabled ? 'button' : undefined" :class="{ plain: !rankLabel }" :aria-label="rankLabel ? `${t('leaderboard.title')}: ${rankLabel}` : t('leaderboard.title')" @click="boardModalEnabled && openBoard()")
+        img.cup(v-if="hasArt('ui/trophy')" :src="artUrl('ui/trophy')" alt="")
+        GameIcon(v-else name="trophy")
+        b(v-if="rankLabel") {{ rankLabel }}
       button.icon-btn.music(type="button" :class="{ off: !state?.music }" :aria-label="t('miner.music')" @click="toggleMusic")
       button.icon-btn.sound(type="button" :class="{ off: state?.mute }" :aria-label="t('miner.sound')" @click="toggleMute")
       button.icon-btn.gear(type="button" :aria-label="t('options.title')" @click="emit('options')")
@@ -115,9 +136,11 @@ const surface = (): void => minerGame.value?.surfaceNow()
     span.rtext
       b {{ t('miner.rushOffer') }}
       em
-        template(v-if="!hud.rushAd")
+        template(v-if="!hud.rushAd && !hud.rushFree")
           CoinIcon(sm)
           | {{ hud.rushPrice }}
+    //- the first one is free: a painted sticker with the word on it
+    span.freebie(v-if="hud.rushFree" :style="freeStyle") {{ t('miner.free') }}
   .rush-count(v-if="hud.rushLeft > 0" :key="hud.rushLeft") {{ hud.rushLeft }}
   button.btn-surface(v-if="showSurface" type="button" @click="surface")
     img.bi(v-if="btnIcon('surface')" :src="btnIcon('surface')" alt="")
@@ -146,6 +169,7 @@ const surface = (): void => minerGame.value?.surfaceNow()
       img.si(v-if="btnIcon('drill')" :src="btnIcon('drill')" alt="")
       KeyHint(k="space")
       | {{ hud.startPrompt }}
+  LeaderboardModal(v-if="boardModalEnabled" v-model="showBoard" :score="lifetimeMetres(state)")
   img.flyer(v-for="f in hud.flyers" :key="f.id" :ref="(el) => setFly(f.id, el)" :src="icons.ores[f.oreIndex]" alt="")
 </template>
 
@@ -809,6 +833,37 @@ const surface = (): void => minerGame.value?.surfaceNow()
     scale: 1.14
     rotate: 6deg
 
+// the FREE sticker on the dash button, tilted over its corner
+.freebie
+  position: absolute
+  left: -1.3rem
+  top: -1.6rem
+  width: 4.4rem
+  height: 4.4rem
+  display: flex
+  align-items: center
+  justify-content: center
+  text-align: center
+  rotate: -14deg
+  border-radius: 50%
+  background: #e8452c center / 100% 100% no-repeat
+  color: #fff6dc
+  font-size: 0.95rem
+  font-weight: 900
+  line-height: 1
+  letter-spacing: 0
+  text-transform: uppercase
+  -webkit-text-stroke: 0.2em #6e1408
+  paint-order: stroke fill
+  animation: freebie 0.8s ease-in-out infinite alternate
+.freebie[style]
+  background-color: transparent
+
+@keyframes freebie
+  to
+    scale: 1.12
+    rotate: -4deg
+
 // the last dash: above the surface button, hopping for attention
 .rush
   +tech-plate(#ff6a2a, tech-fill(#ff6a2a, 55%), 0.8rem)
@@ -906,4 +961,71 @@ const surface = (): void => minerGame.value?.surfaceNow()
     top: 5.2rem
   .relic-pop
     bottom: 0.9rem
+
+// a narrow phone: the four top buttons stand two by two, or the depth readout is squeezed out of the row
+@media (max-width: 430px)
+  .hud-btns
+    display: grid
+    grid-template-columns: repeat(2, auto)
+    flex: none
+
+// a phone on its side: news drops below the money row instead of lying over it and the buttons
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .toast
+    top: 4.4rem
+    left: 28%
+    z-index: 6
+    max-width: 44vw
+    width: max-content
+    font-size: 0.9rem
+    line-height: 1.15
+    padding: 0.25rem 0.7rem
+
+// the leaderboard badge wears the same wood as the money pill
+.rank-chip
+  +tech-plate(var(--ui-gold), tech-fill(var(--ui-gold), 22%), 0.55rem, var(--ui-edge), false)
+  pointer-events: auto
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 0.3rem
+  height: 3.3rem
+  min-width: 3.3rem
+  padding: 0 0.65rem
+  font: inherit
+  font-size: 1.15rem
+  color: var(--ui-gold)
+  text-shadow: var(--ui-text-outline)
+  white-space: nowrap
+  b
+    color: var(--ui-text)
+  :deep(svg), > svg
+    width: 1.6rem
+    height: 1.6rem
+    flex: none
+  .cup
+    width: 2.2rem
+    height: 2.2rem
+    object-fit: contain
+    flex: none
+    filter: drop-shadow(0 0.1rem 0 rgba(30, 16, 8, 0.55))
+
+button.rank-chip
+  cursor: pointer
+  &:active
+    translate: 0 0.12rem
+
+@media (max-width: 520px)
+  .rank-chip
+    height: 2.5rem
+    min-width: 2.5rem
+    padding: 0 0.3rem
+    gap: 0.15rem
+    font-size: 0.75rem
+    :deep(svg), > svg
+      width: 1.1rem
+      height: 1.1rem
+    .cup
+      width: 1.6rem
+      height: 1.6rem
 </style>

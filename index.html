@@ -67,26 +67,29 @@
           transition: opacity 0.4s ease-out;
       }
       #static-splash.hidden { opacity: 0; pointer-events: none; }
-      #static-splash .splash-logo-img { width: min(70vmin, 384px); height: auto; animation: splash-breathe 1.6s ease-in-out infinite; }
+      /* The logo, bar, number and line are ONE column, centred together, and sized from the width AND the height that are
+         there, so nothing leaves the window at any shape (a short portal frame used to push the bar off the bottom). */
+      #static-splash .splash-logo-img { width: min(70vw, 384px, 66vh); width: min(70vw, 384px, 66dvh); height: auto; animation: splash-breathe 1.6s ease-in-out infinite; }
       /* What a player sees first, and on a slow machine for seconds: the logo, a bar and a percentage. Every moving part is a
          transform / opacity animation, which the compositor keeps running while the main thread parses the bundle. The bar
          slides (.indet) until the loader reports its first real number, then fills. */
-      #static-splash .splash-stack { position: relative; display: flex; justify-content: center; }
+      #static-splash .splash-stack { display: flex; flex-direction: column; align-items: center; gap: min(14px, 2vh); max-width: 100%; max-height: 100%; }
       #static-splash .splash-meter {
-          position: absolute; top: 100%; left: 50%; width: min(86vmin, 400px); margin-top: 14px; transform: translateX(-50%);
-          display: flex; flex-direction: column; align-items: center; gap: 4px;
+          width: min(86vw, 400px, 82vh); width: min(86vw, 400px, 82dvh);
+          display: flex; flex-direction: column; align-items: center; gap: min(4px, .8vh);
       }
       /* the bar: a painted wooden frame; the player's bit bores through the rock in it, towards a diamond */
       #static-splash .splash-bar { position: relative; width: 100%; aspect-ratio: 560 / 146; background: url(/images/brand/load-frame.webp) center / 100% 100% no-repeat; }
       #static-splash .splash-trough { position: absolute; left: 6.6%; right: 6.8%; top: 28.8%; bottom: 32.2%; overflow: hidden; border-radius: 999px; background: #7a6656 url(/images/brand/load-stone.webp) center / 100% 135% no-repeat; }
-      #static-splash .splash-bar-fill { position: absolute; inset: 0; background: linear-gradient(180deg, #120804, #2e180c 60%, #4a2a14); transform-origin: left center; transform: scaleX(calc(0.339 + var(--p, 0) * 0.00543)); transition: transform var(--d, .3s) linear; }
+      /* (the dug-out dark ends UNDER the tank, so the rock reaches in below its tracks and no gap shows at its front) */
+      #static-splash .splash-bar-fill { position: absolute; inset: 0; background: linear-gradient(180deg, #120804, #2e180c 60%, #4a2a14); transform-origin: left center; transform: scaleX(calc(0.241 + var(--p, 0) * 0.00543)); transition: transform var(--d, .3s) linear; }
       /* the drill rides a little crawler: the miner's capsule on a platform, wheels turning, the bit boring ahead.
          Positions are in the vehicle picture's own units (190 x 112). */
       /* The drive itself is a transform on a bar-wide layer: the compositor keeps it gliding while the main thread is busy
          starting the game. --d is how long this stretch takes (set with --p by the loader). */
       #static-splash .splash-drive { position: absolute; inset: 0; transform: translateX(calc(var(--p, 0) * 0.47%)); transition: transform var(--d, .3s) linear; will-change: transform; }
       #static-splash .splash-rig {
-          position: absolute; bottom: 24%; height: 80%; aspect-ratio: 190 / 112; left: 36%; transform: translateX(-80%);
+          position: absolute; bottom: 20%; height: 80%; aspect-ratio: 190 / 112; left: 36%; transform: translateX(-80%);
           animation: splash-rumble .16s linear infinite; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55));
       }
       #static-splash .splash-body { position: absolute; inset: 0; background: url(/images/brand/load-tank.webp) center / 100% 100% no-repeat; }
@@ -105,7 +108,7 @@
       #static-splash.hidden .splash-meter { opacity: 0; transition: none; }
       #static-splash .splash-pct { min-height: 22px; font: 800 20px/22px 'Baloo 2', ui-rounded, system-ui, sans-serif; color: #ffd23a; text-shadow: 0 0 3px #3b2416, 0 2px 0 #3b2416; }
       #static-splash .splash-quote {
-          min-height: 2.6em; max-width: 92vw; text-align: center; font: 800 clamp(15px, 4.4vmin, 22px)/1.25 'Baloo 2', ui-rounded, 'Comic Sans MS', system-ui, sans-serif;
+          min-height: 2.4em; max-width: min(92vw, 30em); text-wrap: balance; text-align: center; font: 800 clamp(11px, min(4.4vw, 4.4vh), 22px)/1.2 'Baloo 2', ui-rounded, 'Comic Sans MS', system-ui, sans-serif;
           color: #fff3c9; -webkit-text-stroke: 5px #3b2416; paint-order: stroke fill; text-shadow: 0 3px 0 #3b2416; rotate: -2deg; animation: splash-wobble 1.8s ease-in-out infinite;
       }
       /* before the first number: creep forward once, never back (the loader takes over from wherever this got to) */
@@ -114,7 +117,7 @@
       @keyframes splash-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
       @keyframes splash-bore { to { background-position: 114.2857% 0; } }
       @keyframes splash-chip { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-180%, var(--y, -280%)) rotate(160deg); opacity: 0; } }
-      @keyframes splash-dig { from { transform: scaleX(0.339); } to { transform: scaleX(0.4476); } }
+      @keyframes splash-dig { from { transform: scaleX(0.241); } to { transform: scaleX(0.3496); } }
       @keyframes splash-roll { to { rotate: 360deg; } }
       @keyframes splash-rumble { 50% { translate: 0 1px; } }
       @keyframes splash-go { from { transform: translateX(0); } to { transform: translateX(9.4%); } }

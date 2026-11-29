@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Bảng xếp hạng',
+    'rank': '#',
+    'player': 'Người chơi',
+    'score': 'Tổng độ sâu',
+    'flair': 'Hành tinh',
+    'empty': 'Chưa có ai trên bảng xếp hạng. Hãy là người đầu tiên!',
+    'failed': 'Không kết nối được bảng xếp hạng.',
+    'loading': 'Đang tải…',
+    'you': 'Bạn',
+    'yourRank': 'Bạn hạng #{n} trên {total}',
+    'of': 'trên {n} người chơi',
+    'tabGlobal': 'Toàn cầu'
+  },
   'miner': {
     'rushOffer': "Cú nước rút!",
+    'free': "Miễn phí",
     'rushOn': "TĂNG TỐC!",
     'dwarfShout1': "Đồ phá hoại!",
     'dwarfShout2': "Nhà của ta!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Chạm để khoan!",
     'steerHint': "Di chuyển chuột hoặc dùng A/D để lái",
     'steerHintTouch': "Giữ và kéo để lái",
+    'tapToDrillSpace': "Nhấn phím cách để khoan!",
+    'steerHintSpace': "Nhấn phím cách để đổi hướng khoan: xuống, trái, xuống, phải",
     'oreHint': "Khoan qua các quặng để thu thập!",
     'fuelHint': "Khi hết nhiên liệu, tời sẽ kéo bạn lên lại",
     'fuel': "Nhiên liệu",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Chạm tới Lõi Trái Đất và bắt đầu điểm khoan mới để nhận Mảnh lõi.",
     'equip': "Dùng",
     'equipped': "Đang dùng",
+    'newHead': 'Đã mở khóa mũi khoan mới!',
     'newSkin': "Đã mở khóa lớp sơn mới!",
     'locked': "Đã khóa",
     'daily': "Hằng ngày",

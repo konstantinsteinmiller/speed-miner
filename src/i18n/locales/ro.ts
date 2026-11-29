@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Clasament',
+    'rank': '#',
+    'player': 'Jucător',
+    'score': 'Adâncime totală',
+    'flair': 'Planetă',
+    'empty': 'Nimeni nu e încă în clasament. Fii primul!',
+    'failed': 'Clasamentul nu a putut fi încărcat.',
+    'loading': 'Se încarcă…',
+    'you': 'Tu',
+    'yourRank': 'Ești pe locul #{n} din {total}',
+    'of': 'din {n} jucători',
+    'tabGlobal': 'Global'
+  },
   'miner': {
     'rushOffer': "Ultimul sprint!",
+    'free': "Gratis",
     'rushOn': "LA MAXIM!",
     'dwarfShout1': "Vandalule!",
     'dwarfShout2': "Casa mea!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Atinge ca să sapi!",
     'steerHint': "Mișcă mouse-ul sau folosește A/D pentru a vira",
     'steerHintTouch': "Ține apăsat și trage pentru a vira",
+    'tapToDrillSpace': "Apasă Space ca să forezi!",
+    'steerHintSpace': "Apasă Space ca să întorci burghiul: jos, stânga, jos, dreapta",
     'oreHint': "Sapă prin minereuri ca să le aduni!",
     'fuelHint': "Când se termină combustibilul, troliul te trage înapoi sus",
     'fuel': "Combustibil",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Ajungi la miezul Pământului și începi un loc nou de forat ca să primești Cioburi de miez.",
     'equip': "Folosește",
     'equipped': "În uz",
+    'newHead': 'Cap de foraj nou deblocat!',
     'newSkin': "Vopsea nouă deblocată!",
     'locked': "Blocat",
     'daily': "Zilnic",

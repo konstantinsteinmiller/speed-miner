@@ -28,8 +28,8 @@
   "h": 320
  },
  "head/laser": {
-  "w": 199,
-  "h": 315
+  "w": 147,
+  "h": 320
  },
  "head/blaster": {
   "w": 234,
@@ -574,11 +574,6 @@
   "h": 320,
   "frames": 8
  },
- "headanim/laser": {
-  "w": 1592,
-  "h": 315,
-  "frames": 8
- },
  "headanim/blaster": {
   "w": 1872,
   "h": 312,
@@ -784,5 +779,53 @@
  "load/cog": {
   "w": 217,
   "h": 220
+ },
+ "ui/globe": {
+  "w": 200,
+  "h": 200
+ },
+ "ui/freebadge": {
+  "w": 202,
+  "h": 200
+ },
+ "ui/chevron": {
+  "w": 103,
+  "h": 128
+ },
+ "ui/bar-gold-mid": {
+  "w": 310,
+  "h": 73
+ },
+ "ui/bar-blue-mid": {
+  "w": 310,
+  "h": 73
+ },
+ "ui/runman": {
+  "w": 219,
+  "h": 200
+ },
+ "fx/laser-beam": {
+  "w": 908,
+  "h": 186
+ },
+ "fx/laser-muzzle": {
+  "w": 182,
+  "h": 192
+ },
+ "fx/laser-hit": {
+  "w": 330,
+  "h": 192
+ },
+ "ui/bar-long": {
+  "w": 1627,
+  "h": 64
+ },
+ "ui/trophy": {
+  "w": 210,
+  "h": 192
+ },
+ "ui/lvlbadge": {
+  "w": 145,
+  "h": 160
  }
 }

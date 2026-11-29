@@ -8,7 +8,7 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
 export class Audio {
   constructor() {
     this.ctx = null; this.master = null; this.muted = false; this.musicOn = true; this.adMuted = false;
-    this.musicRoot = 110; this.musicMinor = false; this.vol = 1;
+    this.musicRoot = 110; this.musicMinor = false; this.vol = 1; this.musicVol = 0.12;
   }
 
   // Echtzeit: bei der ersten Nutzergeste
@@ -40,7 +40,9 @@ export class Audio {
     // composed loops (music.ts) straight into master: mute, effects volume and the ad gate still apply; the synth
     // music below only plays if the files cannot be loaded. Nothing is fetched until music is on and audible.
     if (live) {
-      this.music = new MinerMusic(c, this.master); this.initMusic(); this.apply();
+      // music has its own way out, so its slider and the effects slider never move each other
+      this.musicOut = c.createGain(); this.musicOut.connect(c.destination);
+      this.music = new MinerMusic(c, this.musicOut); this.initMusic(); this.apply();
       // the recorded effects, straight into the compressor (they carry their own room)
       this.samples = new SfxPlayer(c, this.comp); void this.samples.load();
     }
@@ -51,10 +53,12 @@ export class Audio {
     const on = !this.muted && !this.adMuted;
     this.master.gain.setTargetAtTime(on ? 0.75 * this.vol : 0, this.ctx.currentTime, 0.05);
     this.mus.gain.setTargetAtTime(this.musicOn ? 0.16 : 0, this.ctx.currentTime, 0.1);
-    this.music?.setEnabled(this.musicOn && on);
+    this.musicOut?.gain.setTargetAtTime(on ? this.musicVol : 0, this.ctx.currentTime, 0.05);
+    this.music?.setEnabled(this.musicOn && on && this.musicVol > 0);
   }
   setMuted(m) { this.muted = m; this.apply(); }
   setVolume(v) { this.vol = Math.max(0, Math.min(1, v)); this.apply(); }
+  setMusicVolume(v) { this.musicVol = Math.max(0, Math.min(1, v)); this.apply(); }
   setAdMuted(m) { this.adMuted = m; this.apply(); }
   setMusic(m) { this.musicOn = m; this.apply(); }
 

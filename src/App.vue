@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { mobileCheck } from '@/utils/function'
 import { windowWidth, windowHeight } from '@/use/useUser'
+import { installUiScale } from '@/use/useUiScale'
 import { isDebug } from '@/use/useMatch'
 import useAssets from '@/use/useAssets'
 import FLogoProgress from '@/components/atoms/FLogoProgress.vue'
@@ -80,6 +81,8 @@ const onContextMenu = (event: any) => {
 // It also could not stay: the Playgama archive is the YouTube Playables
 // submission, and Playables forbids the Page Visibility API entirely. One
 // owner for that API (`useGamePause`) is what makes the rule enforceable.
+
+installUiScale()
 
 const updateGlobalDimensions = () => {
   windowWidth.value = window.innerWidth

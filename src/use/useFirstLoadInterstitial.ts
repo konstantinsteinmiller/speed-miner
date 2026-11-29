@@ -28,7 +28,7 @@ const fire = (): Promise<void> => {
   fired = true
   // This ad bypasses the break cadence by design; seed its clock so the NEXT
   // break still owes a full gap from here instead of landing seconds later.
-  return showMidgameAd()
+  return showMidgameAd({ firstLoad: true }) // past the ad-free period: these two portals require it
     .catch((e) => console.warn('[first-load-ad] failed', e))
     .finally(() => noteExternalInterstitial())
 }

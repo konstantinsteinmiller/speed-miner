@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Rangliste',
+    'rank': '#',
+    'player': 'Spiller',
+    'score': 'Samlet dybde',
+    'flair': 'Planet',
+    'empty': 'Ingen er på listen endnu. Bliv den første!',
+    'failed': 'Kunne ikke nå ranglisten.',
+    'loading': 'Indlæser…',
+    'you': 'Du',
+    'yourRank': 'Du er #{n} af {total}',
+    'of': 'af {n} spillere',
+    'tabGlobal': 'Verden'
+  },
   'miner': {
     'rushOffer': "Slutspurt!",
+    'free': "Gratis",
     'rushOn': "FULD FART!",
     'dwarfShout1': "Vandal!",
     'dwarfShout2': "Mit hus!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tryk for at bore!",
     'steerHint': "Flyt musen eller brug A/D til at styre",
     'steerHintTouch': "Hold og træk for at styre",
+    'tapToDrillSpace': "Tryk på mellemrum for at bore!",
+    'steerHintSpace': "Tryk på mellemrum for at dreje boret: ned, venstre, ned, højre",
     'oreHint': "Bor gennem malmen for at samle den!",
     'fuelHint': "Når brændstoffet slipper op, trækker spillet dig op igen",
     'fuel': "Brændstof",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Nå Jordens kerne og start et nyt borested for at få Kerneskår.",
     'equip': "Brug",
     'equipped': "I brug",
+    'newHead': 'Nyt borehoved låst op!',
     'newSkin': "Ny lakering låst op!",
     'locked': "Låst",
     'daily': "Dagligt",

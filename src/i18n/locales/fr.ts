@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Classement',
+    'rank': '#',
+    'player': 'Joueur',
+    'score': 'Profondeur totale',
+    'flair': 'Planète',
+    'empty': 'Personne au classement pour l’instant. Sois le premier !',
+    'failed': 'Classement inaccessible.',
+    'loading': 'Chargement…',
+    'you': 'Toi',
+    'yourRank': 'Tu es #{n} sur {total}',
+    'of': 'sur {n} joueurs',
+    'tabGlobal': 'Mondial'
+  },
   'miner': {
     'rushOffer': "Dernier sprint !",
+    'free': "Offert",
     'rushOn': "FONCE !",
     'dwarfShout1': "Vandale !",
     'dwarfShout2': "Ma maison !",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Touche pour forer !",
     'steerHint': "Bouge la souris ou utilise A/D pour diriger",
     'steerHintTouch': "Maintiens et glisse pour diriger",
+    'tapToDrillSpace': "Appuie sur Espace pour forer !",
+    'steerHintSpace': "Appuie sur Espace pour tourner la foreuse : bas, gauche, bas, droite",
     'oreHint': "Fore à travers les minerais pour les récolter !",
     'fuelHint': "Quand le carburant est vide, le treuil te remonte",
     'fuel': "Carburant",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Atteins le noyau terrestre et commence un nouveau site pour gagner des éclats du noyau.",
     'equip': "Utiliser",
     'equipped': "Actif",
+    'newHead': 'Nouvelle tête de forage débloquée !',
     'newSkin': "Nouvelle peinture débloquée !",
     'locked': "Verrouillé",
     'daily': "Quotidien",

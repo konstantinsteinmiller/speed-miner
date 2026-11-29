@@ -16,9 +16,10 @@ import { INDEX_FILE } from './sheets.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const sharp = createRequire(join(process.env.SHARP_ROOT ?? resolve(root, '..', 'mega-droid'), 'package.json'))('sharp')
 const FRAMES = 8
-const HEADS = ['driller', 'tunnel', 'magnet', 'laser', 'blaster', 'crusher']
+// the laser head is a pipe, not a spiral: nothing on it turns, so it has no sheet
+const HEADS = ['driller', 'tunnel', 'magnet', 'blaster', 'crusher']
 /** Where the turning part starts (share of the height): below the collar / magnet / dynamite. */
-const BODY = { driller: 0.26, tunnel: 0.34, magnet: 0.5, laser: 0.5, blaster: 0.42, crusher: 0.34 }
+const BODY = { driller: 0.26, tunnel: 0.34, magnet: 0.5, blaster: 0.42, crusher: 0.34 }
 
 const index = JSON.parse(readFileSync(join(root, INDEX_FILE), 'utf8'))
 mkdirSync(join(root, 'public/images/art/headanim'), { recursive: true })

@@ -139,7 +139,7 @@ html.miner-art
       border-radius: 99px
 
   // ── HUD ──
-  .pill, .bar, .cargo-value
+  .pill, .bar, .cargo-value, .rank-badge, .rank-chip
     +nine(pill, "40 62", 0.55rem 0.9rem)
     +on-wood
     --ui-dim: #e6cfa6
@@ -295,10 +295,16 @@ html.miner-art
       --fsl-tone: #e59400
     .f-slider__track
       +nine(track, 34, 0.3rem)
+      height: calc(var(--fsl-thumb) * 0.7)
+    // one very long painted filling at its own proportions: the value only decides how much of it is seen, and the
+    // knob sits on the cut. It is never stretched.
     .f-slider__fill
       clip-path: none
-      border-radius: 999px
-      background: var(--art-bar-gold) center / 100% 100% no-repeat
+      border: 0
+      min-width: 0
+      border-radius: 999px 0 0 999px
+      background: var(--art-bar-long, var(--art-bar-gold-mid)) left center / auto 100% repeat-x
+      box-shadow: inset 0 0.12em 0 rgba(255, 252, 220, 0.35), inset 0 -0.16em 0.1em rgba(120, 40, 0, 0.4)
     .thumb-visual
       filter: drop-shadow(0 0.15rem 0 rgba(40, 20, 8, 0.6))
       .thumb-hex
@@ -444,3 +450,88 @@ html.miner-art .f-modal
     border: 2px solid #ffd45c
     box-shadow: 0 0.12rem 0 rgba(30, 16, 8, 0.6)
     color: #ffd45c
+
+// ── every progress fill and slider: never squashed ──
+// A tiled middle slice of the painted liquid at its own proportions, with round ends and an inked rim from CSS, looks
+// the same at 3 % as at 100 %. (Stretched or nine-sliced capsules deformed as soon as they were short.)
+html.miner-art
+  .f-slider__fill, .shop-panel .track .fill, .f-modal .track .fill, .f-modal .quest .track .fill, .run-hud .bar .track .fill, .bar .track .fill, .goals-hud .gfill, .goals-hud .planet .gfill, .peek-fill, .afill
+    border: 0
+    border-image: none
+    clip-path: none
+    border-radius: 999px
+    background: var(--art-bar-gold-mid) left center / auto 100% repeat-x
+    box-shadow: inset 0 0 0 2px #6a2f08, inset 0 0.16em 0.1em 2px rgba(255, 252, 220, 0.45), inset 0 -0.18em 0.12em 2px rgba(120, 40, 0, 0.45)
+    // never narrower than it is tall: the smallest fill is a round bead
+    min-width: 0.8em
+  .run-hud .bar.cargo .track .fill, .bar.cargo .track .fill, .goals-hud .planet .gfill, .peek-fill, .afill
+    background-image: var(--art-bar-blue-mid)
+    box-shadow: inset 0 0 0 2px #0e4a78, inset 0 0.16em 0.1em 2px rgba(235, 252, 255, 0.5), inset 0 -0.18em 0.12em 2px rgba(0, 40, 90, 0.45)
+  .run-hud .bar.cargo .track .fill
+    background-image: var(--art-bar-blue-mid)
+
+// ── a phone held upright: the badges and cards at 70 % (the buttons keep their size for the thumb) ──
+// `zoom` shrinks a badge whole: frame, picture and lettering together, still sharp.
+@media (max-width: 520px) and (max-aspect-ratio: 1/1)
+  html.miner-art
+    .hud-top .pill, .run-hud > *, .goals-hud > .goal, .boosts > *, .controls-hint > *
+      zoom: 0.7
+    .goals-hud
+      top: calc(3.5rem + env(safe-area-inset-top, 0px))
+      width: 8.05rem
+      gap: 0.3rem
+    .run-hud
+      top: calc(3.5rem + env(safe-area-inset-top, 0px))
+      width: 9.1rem
+
+// ── a phone on its side: very little height, so everything is smaller; the workshop stands on the right ──
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  html.miner-art
+    .hud-top .pill, .goals-hud > .goal, .toast
+      zoom: 0.6
+    .pill.depth .best
+      white-space: nowrap
+    .boosts > *, .run-hud > *, .controls-hint > *
+      zoom: 0.65
+    .hud-btns > *, .btn-surface, .rush
+      zoom: 0.75
+    // news stands in the free strip below the goals, over the scene
+    .toast
+      top: auto
+      bottom: 7rem
+      left: 31%
+    .goals-hud
+      top: calc(3.6rem + env(safe-area-inset-top, 0px))
+      width: 9.6rem
+      gap: 0.25rem
+    .run-hud
+      top: calc(3.6rem + env(safe-area-inset-top, 0px))
+      width: 11rem
+    .shop-panel
+      top: calc(3.1rem + env(safe-area-inset-top, 0px))
+      bottom: calc(0.35rem + env(safe-area-inset-bottom, 0px))
+      width: min(25rem, 48vw)
+      gap: 0.2rem
+      padding: 0
+      border-width: 0.6rem
+      border-image-width: 0.6rem
+    .shop-panel > *
+      zoom: 0.72
+
+// the badge is a plate, not a button of the blue row: only its height follows theirs
+html.miner-art .rank-chip
+  clip-path: none
+  padding-block: 0
+
+// a desktop window that is not very wide: news stands low, left of the workshop, over the ground
+@media (min-width: 521px) and (max-width: 1500px) and (min-height: 501px) and (min-aspect-ratio: 1/1)
+  html.miner-art .toast
+    top: auto
+    bottom: 6.8rem
+    left: 33%
+    max-width: 40vw
+
+// a small landscape window: the buttons bottom left must end before the workshop begins
+@media (max-width: 900px) and (min-height: 501px) and (min-aspect-ratio: 1/1)
+  html.miner-art .boosts > *
+    zoom: 0.8

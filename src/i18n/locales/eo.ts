@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Rangotabelo',
+    'rank': '#',
+    'player': 'Ludanto',
+    'score': 'Tuta profundo',
+    'flair': 'Planedo',
+    'empty': 'Ankoraŭ neniu estas sur la tabelo. Estu la unua!',
+    'failed': 'Ne eblis atingi la rangotabelon.',
+    'loading': 'Ŝargante…',
+    'you': 'Vi',
+    'yourRank': 'Vi estas #{n} el {total}',
+    'of': 'el {n} ludantoj',
+    'tabGlobal': 'Tutmonde'
+  },
   'miner': {
     'rushOffer': "Lasta sprinto!",
+    'free': "Senpage",
     'rushOn': "PLENGASE!",
     'dwarfShout1': "Vandalo!",
     'dwarfShout2': "Mia domo!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tuŝu por bori!",
     'steerHint': "Movu la muson aŭ uzu A/D por stiri",
     'steerHintTouch': "Tenu kaj ŝovu por stiri",
+    'tapToDrillSpace': "Premu spacoklavon por bori!",
+    'steerHintSpace': "Premu spacoklavon por turni la borilon: malsupren, maldekstren, malsupren, dekstren",
     'oreHint': "Boru tra la ercoj por kolekti ilin!",
     'fuelHint': "Kiam la brulaĵo elĉerpiĝas, la vinĉo tiras vin supren",
     'fuel': "Brulaĵo",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Atingu la Terkernon kaj komencu novan borejon por gajni Kernerojn.",
     'equip': "Uzi",
     'equipped': "Uzata",
+    'newHead': 'Nova borkapo malŝlosita!',
     'newSkin': "Nova farbo malŝlosita!",
     'locked': "Ŝlosita",
     'daily': "Taga",

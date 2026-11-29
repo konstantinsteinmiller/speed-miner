@@ -58,7 +58,7 @@ if (!existsSync(CONFIG_PATH)) die(`no config at ${CONFIG_PATH}`, 'copy poki.conf
 const cfg = (await import(pathToFileURL(CONFIG_PATH).href)).default
 // An empty id is a config that was never filled in for THIS game — and an id
 // copied from another game would upload this build to that game's page.
-if (!cfg.gameId) die('poki.config.mjs has no gameId', 'set it from the P4D URL of Auroras Magic: app.poki.dev/<team>/games/<gameId>/versions')
+if (!cfg.gameId) die('poki.config.mjs has no gameId', 'set it from the P4D URL of Speed Miner: app.poki.dev/<team>/games/<gameId>/versions')
 
 const DRY = flag('dry-run')
 const STRICT = flag('strict')

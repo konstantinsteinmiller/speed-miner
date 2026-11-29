@@ -1,13 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import { MACHINES, coreDepth } from '@/game/miner/config.js'
-import { newState, sanitize } from '@/game/miner/state.js'
+import { grantMachines, lifetimeMetres, newState, prestige, sanitize } from '@/game/miner/state.js'
 
 const machine = (id: string) => MACHINES.find((m: { id: string }) => m.id === id) as { price: number; depth: number }
 
 describe('unlock depths and the way to the moon', () => {
   it('opens the drill heads where the owner set them', () => {
     expect(machine('tunnel').price).toBe(10000)
-    expect(['magnet', 'laser', 'blaster', 'crusher'].map((id) => machine(id).depth)).toEqual([220, 330, 400, 500])
+    expect(['magnet', 'laser', 'blaster', 'crusher'].map((id) => machine(id).depth)).toEqual([220, 320, 450, 500])
+  })
+  it('hands over the magnet and laser heads for depth alone, once, without switching the drill', () => {
+    expect([machine('magnet').price, machine('laser').price]).toEqual([0, 0])
+    const s = { ...newState(), best: 219 }
+    expect(grantMachines(s)).toEqual([])
+    s.best = 220
+    expect(grantMachines(s)).toEqual(['magnet'])
+    s.bestEver = 320
+    expect(grantMachines(s)).toEqual(['laser'])
+    expect(grantMachines(s)).toEqual([])
+    expect(s.machine).toBe('driller')
+  })
+  it('hands over the blast head at 450 m, without a price', () => {
+    expect(machine('blaster').price).toBe(0)
+    const s = { ...newState(), best: 449 }
+    expect(grantMachines(s)).not.toContain('blaster')
+    s.best = 450
+    expect(grantMachines(s)).toContain('blaster')
   })
   it('asks 500 m for the moon and 1000 m for every later planet', () => {
     expect([coreDepth(0), coreDepth(1), coreDepth(3)]).toEqual([500, 1000, 1000])
@@ -15,5 +33,22 @@ describe('unlock depths and the way to the moon', () => {
   it('gives a save that already dug that deep its journey', () => {
     expect(sanitize({ ...newState(), best: 520 }).coreReached).toBe(true)
     expect(sanitize({ ...newState(), best: 520, prestige: 1 }).coreReached).toBe(false)
+  })
+})
+
+describe('the leaderboard score', () => {
+  it('adds up the record of every planet', () => {
+    const s = newState()
+    s.best = 520
+    expect(lifetimeMetres(s)).toBe(520)
+    prestige(s)
+    expect(lifetimeMetres(s)).toBe(520)
+    s.best = 130
+    expect(lifetimeMetres(s)).toBe(650)
+  })
+
+  it('credits an older save with the goal of every planet it left', () => {
+    const old = { ...newState(), prestige: 2, best: 40, metres: undefined }
+    expect(lifetimeMetres(sanitize(old))).toBe(coreDepth(0) + coreDepth(1) + 40)
   })
 })

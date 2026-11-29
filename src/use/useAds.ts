@@ -64,8 +64,8 @@ export const adProviderName = provider.name
  * check right at the SDK call, so even a future caller that skips `useAds` cannot open a break inside it).
  */
 export { AD_QUIET_MS, adsQuiet }
-const quietBlocks = (opts?: AdCallOpts): boolean => isAdQuiet() && !(opts?.debug && !isPoki)
-export interface AdCallOpts { /** a deliberate debug chord: allowed inside the quiet period */ debug?: boolean }
+const quietBlocks = (opts?: AdCallOpts): boolean => isAdQuiet() && !opts?.firstLoad && !(opts?.debug && !isPoki)
+export interface AdCallOpts { /** a deliberate debug chord: allowed inside the quiet period */ debug?: boolean; /** the one portal-mandated ad right after loading (GamePix, GameMonetize) */ firstLoad?: boolean }
 // `isAdsReady` is the coarse "SDK initialised" gate. Most placements
 // should NOT bind directly to it — they want a per-format readiness
 // flag that flips false when no ad is currently loaded, so the UI

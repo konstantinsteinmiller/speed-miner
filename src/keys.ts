@@ -132,7 +132,7 @@ export const BATTLE_WAR_EGG_KEY = 'battle_war_egg'
 export const BATTLE_LAST_SEEN_KEY = 'battle_last_seen'
 // ─── Global leaderboard (the Cloudflare board, see `useLeaderboard.ts`) ──────
 // The player's stable leaderboard id. Also mirrored to a standalone
-// localStorage key OUTSIDE the state blob (`speed-miner_uid`) — see
+// localStorage key OUTSIDE the state blob (`speed_miner_uid`) — see
 // `usePlayerIdentity`: a cloud hydrate carrying an older blob must never be able
 // to erase it, because a lost id is a duplicate row that cannot be repaired.
 export const PLAYER_ID_KEY = 'lb_player_id'
@@ -146,9 +146,12 @@ export const ANON_NAME_KEY = 'lb_anon_name'
 // The name the row currently carries on the server. A mismatch is what triggers
 // the one relabel POST.
 export const POSTED_NAME_KEY = 'lb_posted_name'
-// The best wave the server has ACCEPTED. The whole write rule is `best > this`,
+// The deepest drill the server has ACCEPTED. The whole write rule is `depth > this`,
 // so it may only be set after a confirmed 200.
 export const SUBMITTED_SCORE_KEY = 'lb_submitted_score'
+// The portal's own board (Playgama), its bookkeeping kept apart: the two boards fail independently.
+export const PORTAL_POSTED_SCORE_KEY = 'lb_portal_posted_score'
+export const PORTAL_JOINED_KEY = 'lb_portal_joined'
 // (Retired alchemy fields — `prism_upgrades`, `prism_index`, `prism_onboarded`,
 // `prism_page_rewards`, `prism_discount` — may still sit orphaned inside old
 // players' blobs; they are simply ignored.)

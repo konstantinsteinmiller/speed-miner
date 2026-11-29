@@ -393,3 +393,46 @@ SHEETS.find((s) => s.id === 'loadtank').prompt = SHEETS.find((s) => s.id === 'lo
   .replace(/like a toy tank tread/g, 'like the tread of a toy excavator')
 // the diamond is pale: keep everything inside its outline opaque
 Object.assign(SHEETS.find((s) => s.id === 'loadbar'), { solid: ['gem'] })
+
+// ── the language field's globe and the blank "free" badge (the word is set in the game, so it translates) ──
+SHEETS.push(sheet({ id: 'uiextra', kind: 'ui', cols: 2, rows: 1, maxH: 200, aspect: 'landscape 16:9, 1376 x 768 pixels',
+  intro: 'TWO SMALL INTERFACE PIECES for a cheerful game, flat front view, richly painted, readable very small.',
+  items: [
+    ['globe', 'a cute round WORLD GLOBE icon: bright blue oceans, green continents, two thin cream latitude and longitude lines, a soft highlight, thick dark-brown outline'],
+    ['freebadge', 'a blank SALE BADGE sticker: a punchy red-orange round starburst with many short rounded points, a bright cream inner ring and a COMPLETELY EMPTY red centre, thick dark-brown outline. Absolutely no text on it.']
+  ] }))
+
+// ── the "tap for more" chevron on the planet card ──
+SHEETS.push(sheet({ id: 'chevron', kind: 'ui', cols: 1, rows: 1, maxH: 128, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE SMALL INTERFACE ARROW for a cheerful game, flat front view, readable very small.',
+  items: [['chevron', 'one chunky rounded CHEVRON pointing to the RIGHT, like a fat ">" sign: bright golden yellow with an orange lower edge and a cream highlight, thick dark-brown outline, nothing else']] }))
+
+// ── the running miner in front of the dive count on the barrel ──
+SHEETS.push(sheet({ id: 'runman', kind: 'ui', cols: 1, rows: 1, maxH: 200, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE SMALL ICON for a cheerful mining game, readable very small: a bold simple silhouette-like figure, flat side view.',
+  items: [['runman', 'a tiny cute miner RUNNING to the right in a full stride, one arm forward one back, yellow hard hat with a lamp, orange overalls, big boots, two short speed lines behind him, thick dark-brown outline with a thin cream rim so it reads on a dark blue barrel']] }))
+
+// ── the laser bore head: an emitter pipe with a muzzle hole, and the parts of its beam ──
+SHEETS.push(sheet({ id: 'laserhead', kind: 'head', cols: 1, rows: 1, maxH: 320, aspect: 'square 1:1, 1024 x 1024 pixels',
+  intro: `${PLAYER}\nThis sheet holds ONE interchangeable BORE HEAD that mounts under the platform. It has a short flat round mounting collar at its TOP and points STRAIGHT DOWN.`,
+  items: [['laser', 'LASER CANNON HEAD: a chunky toy laser emitter PIPE pointing straight down, taller than wide: under the flat grey steel mounting collar a short brass housing with a small round turquoise power window, then a thick steel barrel wrapped in two fat glowing turquoise coil rings with two small cooling fins on its sides, ending at the very BOTTOM in a wide heavy steel MUZZLE RING. The muzzle is seen very slightly from below, so the open round HOLE of the pipe is clearly visible as a flat dark oval with a bright turquoise glow deep inside. NOT a drill: no spiral, no thread, no cone, no point, no crystal. No beam and nothing coming out of the hole.']] }))
+SHEETS.push(sheet({ id: 'laserfx', kind: 'fx', cols: 1, rows: 3, maxH: 192, aspect: 'square 1:1, 1024 x 1024 pixels',
+  intro: 'THREE LASER BEAM SPRITES for a cheerful hand-painted digging game, painted by hand in gouache, crisp painted shapes in turquoise, sky blue and white. Stacked from top to bottom, each centred in its own third of the picture. No soft glow or haze fading into the background: every shape has a clear painted edge.',
+  items: [
+    ['laser-beam', 'a VERY WIDE straight piece of LASER BEAM lying exactly HORIZONTAL, filling almost the whole picture width, about 8 times as wide as tall, the SAME thickness from left end to right end: a hot white core stripe down the middle, bright turquoise paint around it, a thin deeper teal-blue edge above and below, with small lively energy ripples and flecks along it'],
+    ['laser-muzzle', 'a round MUZZLE FLASH: a compact ball of white-hot light with a turquoise ring and a few short pointed energy tongues around it, roughly circular'],
+    ['laser-hit', 'an IMPACT BURST where a laser bites into rock, seen from the front: a white-hot centre, a turquoise splash of jagged energy tongues and several small flying glowing chips, wider than tall']
+  ] }))
+// the old drill-shaped laser head on the heads sheet is replaced by its own sheet above
+SHEETS.find((s) => s.id === 'heads').rows[1][0] = null
+
+// ── the options slider's long filling: shown at its own proportions and cut off at the knob, never stretched ──
+SHEETS.push(sheet({ id: 'sliderfill', kind: 'ui', cols: 1, rows: 3, maxH: 96, aspect: 'landscape 16:9, 1376 x 768 pixels',
+  intro: 'THREE VERY LONG, VERY THIN strips of the filling of a game progress bar, molten golden honey, painted by hand in gouache, stacked from top to bottom with wide magenta between them. EACH strip is as wide as the whole picture allows and only about one TWELFTH as tall as it is wide, perfectly straight and horizontal, a long rounded capsule. All three have exactly the same height, the same colours and the same light: a bright butter-yellow top band, a rich golden-orange middle, a deeper amber underside, a thin cream highlight line near the top, and ALL ALONG the whole length many small lively details: little bubbles, tiny gold flecks, short glossy highlight dashes and gentle liquid ripples. The detail is spread evenly from end to end: no single big wave, no big shape, no darker patch at either end. Thin dark-brown outline.',
+  items: [['long-a', 'the first strip, with small round bubbles'], ['long-b', 'the second strip, with short glossy dashes and flecks'], ['long-c', 'the third strip, with gentle ripples and tiny sparkles']] }))
+
+// ── the leaderboard badge's trophy ──
+SHEETS.push(sheet({ id: 'trophy', kind: 'ui', cols: 1, rows: 1, maxH: 192, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE SMALL ICON for a cheerful mining game, flat front view, richly painted, readable very small.',
+  items: [['trophy', 'a chunky golden winner TROPHY CUP with two big rounded handles, a short stem and a sturdy dark wooden base with a small brass plate, a raised star on the front of the cup, bright cream highlight on the gold, warm orange shading, thick dark-brown outline, nothing else']] }))
+
+// ── the level badge in the corner of an upgrade card (the number is set by the game) ──
+SHEETS.push(sheet({ id: 'lvlbadge', kind: 'ui', cols: 1, rows: 1, maxH: 160, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE SMALL GAME LEVEL BADGE for a cheerful mining game, flat front view, perfectly symmetrical, richly painted, readable very small.',
+  items: [['lvlbadge', 'a blank LEVEL BADGE medallion shaped like a rounded hexagonal shield: a thick shiny golden brass rim with four tiny rivets, a very DARK navy-blue enamel centre that is large, flat and COMPLETELY EMPTY, a soft highlight along the top of the rim, thick dark-brown outline. No ribbon tails, no number, no letters, no icon in the centre.']] }))

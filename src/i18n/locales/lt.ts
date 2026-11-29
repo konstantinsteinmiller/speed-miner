@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Lyderių lentelė',
+    'rank': '#',
+    'player': 'Žaidėjas',
+    'score': 'Bendras gylis',
+    'flair': 'Planeta',
+    'empty': 'Lentelėje dar nieko nėra. Būk pirmas!',
+    'failed': 'Nepavyko pasiekti lyderių lentelės.',
+    'loading': 'Įkeliama…',
+    'you': 'Tu',
+    'yourRank': 'Tu esi #{n} iš {total}',
+    'of': 'iš {n} žaidėjų',
+    'tabGlobal': 'Pasaulis'
+  },
   'miner': {
     'rushOffer': "Paskutinis spurtas!",
+    'free': "Dovanų",
     'rushOn': "PIRMYN!",
     'dwarfShout1': "Vandale!",
     'dwarfShout2': "Mano namai!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Paliesk, kad gręžtum!",
     'steerHint': "Judink pelę arba naudok A/D vairavimui",
     'steerHintTouch': "Laikyk ir tempk vairuoti",
+    'tapToDrillSpace': "Spausk tarpą ir gręžk!",
+    'steerHintSpace': "Tarpo klavišu suk grąžtą: žemyn, kairėn, žemyn, dešinėn",
     'oreHint': "Gręžk rūdas, kad jas surinktum!",
     'fuelHint': "Kai baigiasi kuras, gervė ištraukia tave atgal",
     'fuel': "Kuras",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Pasiek Žemės branduolį ir pradėk naują gręžimo vietą, kad gautum Branduolio šukių.",
     'equip': "Naudoti",
     'equipped': "Naudojama",
+    'newHead': 'Atrakinta nauja gręžimo galvutė!',
     'newSkin': "Atrakinti nauji dažai!",
     'locked': "Užrakinta",
     'daily': "Kasdien",

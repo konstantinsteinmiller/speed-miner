@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Liderlər lövhəsi',
+    'rank': '#',
+    'player': 'Oyunçu',
+    'score': 'Ümumi dərinlik',
+    'flair': 'Planet',
+    'empty': 'Lövhədə hələ heç kim yoxdur. Birinci sən ol!',
+    'failed': 'Liderlər lövhəsinə qoşulmaq alınmadı.',
+    'loading': 'Yüklənir…',
+    'you': 'Sən',
+    'yourRank': '{total} oyunçu arasında #{n} yerdəsən',
+    'of': '/ {n} oyunçu',
+    'tabGlobal': 'Dünya'
+  },
   'miner': {
     'rushOffer': "Son sıçrayış!",
+    'free': "Pulsuz",
     'rushOn': "TAM QAZ!",
     'dwarfShout1': "Vandal!",
     'dwarfShout2': "Evim!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Qazmaq üçün toxunun!",
     'steerHint': "İdarə etmək üçün siçanı hərəkət etdir və ya A/D istifadə et",
     'steerHintTouch': "İdarə etmək üçün basıb saxla və sürüşdür",
+    'tapToDrillSpace': "Qazmaq üçün boşluq düyməsini bas!",
+    'steerHintSpace': "Burğunu döndərmək üçün boşluq düyməsini bas: aşağı, sola, aşağı, sağa",
     'oreHint': "Filizləri toplamaq üçün qazın!",
     'fuelHint': "Yanacaq bitəndə vinç səni yenidən yuxarı çəkir",
     'fuel': "Yanacaq",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Yer nüvəsinə çat və Nüvə Parçaları qazanmaq üçün yeni qazma yerinə başla.",
     'equip': "İstifadə et",
     'equipped': "İstifadədə",
+    'newHead': 'Yeni qazma başlığı açıldı!',
     'newSkin': "Yeni boya açıldı!",
     'locked': "Kilidli",
     'daily': "Gündəlik",

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RankBadge from '@/components/molecules/RankBadge.vue'
+import { lifetimeMetres } from '@/game/miner/state.js'
 import { btnIcon } from '@/game/miner/btnIcon'
 import CoinIcon from './CoinIcon.vue'
 import { rectOf, spawnCoinExplosion } from '@/use/useCoinExplosion'
@@ -73,7 +75,7 @@ const collect = async (video: boolean, e?: Event): Promise<void> => {
 </script>
 
 <template lang="pug">
-FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" :close-on-backdrop="false")
+FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" :close-on-backdrop="false" @escape="collect(false)")
   .res(v-if="r")
     .res-depth {{ t('miner.depthReached') }} #[b {{ r.depth }} m]
       span.badge(v-if="r.newRecord") {{ t('miner.newRecord') }}
@@ -89,6 +91,8 @@ FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" 
       b
         CoinIcon
         |  {{ fmtMoney(shown) }}
+    //- where the deepest drill ever stands among all players
+    .rank-row: RankBadge(:score="lifetimeMetres(minerGame?.state)")
     .ahead(v-if="ahead")
       img(:src="ahead.view" alt="")
       .abody
@@ -97,7 +101,7 @@ FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" 
           span {{ ahead.best }} / {{ ahead.goal }} m
         .abar: .afill(:style="{ width: Math.max(4, (ahead.best / ahead.goal) * 100) + '%' }")
   template(#footer)
-    FButton(v-if="r?.canDouble" type="warning" :img="btnIcon('video')" :label="t('miner.double') + ' ×2'" :is-disabled="busy" @click="(e: Event) => collect(true, e)")
+    FButton(v-if="r?.canDouble" type="warning" :img="btnIcon('video')" :label="t('miner.triple') + ' ×3'" :is-disabled="busy" @click="(e: Event) => collect(true, e)")
     FButton(type="success" key-hint="space" data-space :img="btnIcon('collect')" :label="t('miner.collect')" :is-disabled="busy" @click="(e: Event) => collect(false, e)")
 </template>
 
@@ -194,4 +198,10 @@ FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" 
     object-fit: contain
   small
     color: var(--ui-gold-hi)
+
+.rank-row
+  display: flex
+  justify-content: center
+  &:empty
+    display: none
 </style>

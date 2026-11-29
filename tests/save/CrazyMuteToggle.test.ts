@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // snapshot if present, else the install defaults.
 
 const SOUND_KEY = 'tof_user_sound_volume'
-const MUSIC_KEY = 'tof_user_music_volume'
+const MUSIC_KEY = 'tof_user_music_level'
 
 beforeEach(() => {
   localStorage.clear()

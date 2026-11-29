@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Reyting',
+    'rank': '#',
+    'player': 'Oʻyinchi',
+    'score': 'Umumiy chuqurlik',
+    'flair': 'Sayyora',
+    'empty': 'Jadvalda hali hech kim yoʻq. Birinchi boʻl!',
+    'failed': 'Reytingga ulanib boʻlmadi.',
+    'loading': 'Yuklanmoqda…',
+    'you': 'Siz',
+    'yourRank': '{total} oʻyinchidan #{n} oʻrindasiz',
+    'of': '/ {n} oʻyinchi',
+    'tabGlobal': 'Jahon'
+  },
   'miner': {
     'rushOffer': "So‘nggi zarba!",
+    'free': "Bepul",
     'rushOn': "TEZLIK!",
     'dwarfShout1': "Vandal!",
     'dwarfShout2': "Uyim!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Burg'ulash uchun teging!",
     'steerHint': "Boshqarish uchun sichqonchani siljiting yoki A/D dan foydalaning",
     'steerHintTouch': "Boshqarish uchun bosib turing va suring",
+    'tapToDrillSpace': "Burgʻilash uchun Probel tugmasini bos!",
+    'steerHintSpace': "Burgʻini burish uchun Probelni bos: pastga, chapga, pastga, oʻngga",
     'oreHint': "Rudalarni yig'ish uchun ular orqali burg'ulang!",
     'fuelHint': "Yoqilg'i tugaganda vinch sizni yana tepaga tortadi",
     'fuel': "Yoqilg'i",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Yer yadrosiga yeting va Yadro parchalarini olish uchun yangi burg'ulash joyini boshlang.",
     'equip': "Ishlatish",
     'equipped': "Ishlatilmoqda",
+    'newHead': 'Yangi burg‘u kallagi ochildi!',
     'newSkin': "Yangi bo'yoq ochildi!",
     'locked': "Qulflangan",
     'daily': "Kunlik",

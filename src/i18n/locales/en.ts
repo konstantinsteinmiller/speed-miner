@@ -3,8 +3,23 @@
 // this folder mirror the shape. Vite ships each non-English locale as its own
 // lazy chunk (see `src/i18n/index.ts`).
 export default {
+  'leaderboard': {
+    'title': 'Leaderboard',
+    'rank': '#',
+    'player': 'Player',
+    'score': 'Total depth',
+    'flair': 'Planet',
+    'empty': 'No one is on the board yet. Be the first!',
+    'failed': "Couldn't reach the leaderboard.",
+    'loading': 'Loading…',
+    'you': 'You',
+    'yourRank': 'You are #{n} of {total}',
+    'of': 'of {n} players',
+    'tabGlobal': 'Global'
+  },
   'miner': {
     'rushOffer': "Last dash!",
+    'free': "Free",
     'rushOn': "RUSH!",
     'dwarfShout1': "Vandal!",
     'dwarfShout2': "My house!",
@@ -23,6 +38,8 @@ export default {
     'tapToDrillTouch': "Tap to drill!",
     'steerHint': "Move the mouse or use A/D to steer",
     'steerHintTouch': "Hold and drag to steer",
+    'tapToDrillSpace': "Press Space to drill!",
+    'steerHintSpace': "Press Space to turn the drill: down, left, down, right",
     'oreHint': "Drill through ores to collect them!",
     'fuelHint': "When the fuel runs out, the winch pulls you back up",
     'fuel': "Fuel",
@@ -176,6 +193,7 @@ export default {
     'coreHint': "Reach the Earth Core and start a new drill site to earn Core Shards.",
     'equip': "Use",
     'equipped': "In use",
+    'newHead': 'New bore head unlocked!',
     'newSkin': "New paint job unlocked!",
     'locked': "Locked",
     'daily': "Daily",

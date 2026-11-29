@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Topplista',
+    'rank': '#',
+    'player': 'Spelare',
+    'score': 'Totalt djup',
+    'flair': 'Planet',
+    'empty': 'Ingen finns på listan än. Bli först!',
+    'failed': 'Kunde inte nå topplistan.',
+    'loading': 'Laddar…',
+    'you': 'Du',
+    'yourRank': 'Du är #{n} av {total}',
+    'of': 'av {n} spelare',
+    'tabGlobal': 'Världen'
+  },
   'miner': {
     'rushOffer': "Slutspurt!",
+    'free': "Gratis",
     'rushOn': "FULL FART!",
     'dwarfShout1': "Vandal!",
     'dwarfShout2': "Mitt hus!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tryck för att borra!",
     'steerHint': "Flytta musen eller använd A/D för att styra",
     'steerHintTouch': "Håll och dra för att styra",
+    'tapToDrillSpace': "Tryck på mellanslag för att borra!",
+    'steerHintSpace': "Tryck på mellanslag för att svänga borren: ner, vänster, ner, höger",
     'oreHint': "Borra genom malmen för att samla den!",
     'fuelHint': "När bränslet tar slut drar vinschen upp dig igen",
     'fuel': "Bränsle",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Nå Jordens kärna och starta en ny borrplats för att få Kärnskärvor.",
     'equip': "Använd",
     'equipped': "Används",
+    'newHead': 'Nytt borrhuvud upplåst!',
     'newSkin': "Ny lackering upplåst!",
     'locked': "Låst",
     'daily': "Dagligen",

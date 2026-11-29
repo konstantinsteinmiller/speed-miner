@@ -2,6 +2,10 @@
 //
 // The first AD_QUIET_MS of PLAY are ad-free: no rewarded break, no interstitial, no first-load ad, no welcome-back x2.
 //
+// Two portals' review asks for the opposite, so the rule is per build:
+//   • GameMonetize ("Ads should be shown the first time after the game loads"): no quiet period at all (EARLY_ADS);
+//   • GamePix: the one first-load ad is let through (useFirstLoadInterstitial), every later ad keeps the period.
+//
 // WHY IT COUNTS PLAY, NOT PAGE AGE. The first version measured `performance.now()` — the age of the document. A portal that loads the
 // game iframe before the tester starts (Poki's playtest recorder, a preloaded tab, a slow device parked on the splash, a hidden tab)
 // burns that clock with nobody playing, and the very first thing a recording then shows is an ad. So the clock here advances only
@@ -25,8 +29,11 @@ export const AD_QUIET_MS = 120_000
 const TICK_MS = 500
 const MAX_STEP_MS = 1500
 
+/** GameMonetize review wants ads from the start. An env literal, so other builds fold it away. */
+export const EARLY_ADS = import.meta.env.VITE_APP_GAME_MONETIZE === 'true'
+
 // the unit-test runner starts every module seconds after page start and never plays: the quiet period is off there unless a test asks
-const quietOff = (): boolean => !!import.meta.env.VITEST && !(globalThis as { __AD_QUIET_TEST__?: boolean }).__AD_QUIET_TEST__
+const quietOff = (): boolean => EARLY_ADS || (!!import.meta.env.VITEST && !(globalThis as { __AD_QUIET_TEST__?: boolean }).__AD_QUIET_TEST__)
 
 let playedMs = 0
 let gestured = false

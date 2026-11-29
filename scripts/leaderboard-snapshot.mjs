@@ -5,14 +5,12 @@
  * `data/leaderboard-snapshot.json`, which `vite.config.ts` then ships as the
  * virtual module `virtual:leaderboard-snapshot`.
  *
- * WHY A BUILD-TIME COPY EXISTS AT ALL. On every build WITH a live endpoint it
- * is the bottom rung of `useLeaderboard`'s offline ladder: what a first-session
- * player is ranked against when the fetch fails and the device has no cache of
- * its own yet — the badge still shows a real rank instead of disappearing.
- *
- * (The builds that may make NO runtime request at all — Poki, Yandex, and
- * Playgama/YouTube Playables — do not use this file: they can never post a
- * score either, so they bake the modelled board from `leaderboard-seed.mjs`.)
+ * WHY A BUILD-TIME COPY EXISTS AT ALL. Two of the portals forbid the runtime
+ * request the board is normally made of — Poki bans every external runtime
+ * request outright, and Yandex's moderators reject third-party storage URLs —
+ * so both builds ship `VITE_LEADERBOARD_URL` empty and, until now, simply had
+ * no leaderboard. A snapshot is not a workaround for those rules: it is inside
+ * them. The bytes are part of the bundle, and the game makes no request.
  *
  * WHY THE HISTOGRAM AND NOT JUST THE TOP 100. `/top` publishes 100 rows, and on
  * a board of a few thousand that cut sits far above where a first-session
@@ -44,8 +42,7 @@ import { fileURLToPath } from 'node:url'
  * Deliberately NOT read from `VITE_LEADERBOARD_URL`: the builds that need this
  * are precisely the builds that set that variable to empty.
  */
-// Speed Miner has no leaderboard worker yet (the donor game's worker must never be read): set LEADERBOARD_SNAPSHOT_URL to opt in.
-export const DEFAULT_SOURCE = ''
+export const DEFAULT_SOURCE = 'https://speed-miner-leaderboard.hyperg8.workers.dev'
 
 export const SNAPSHOT_FILE = resolve(
   fileURLToPath(new URL('../data/leaderboard-snapshot.json', import.meta.url))
@@ -122,7 +119,6 @@ export const buildSnapshot = (top, source) => {
 /** Fetch the board and write the file. Throws on any failure — the CLI wants to
  *  know, the build wraps it. */
 export const refreshSnapshot = async (source = process.env.LEADERBOARD_SNAPSHOT_URL || DEFAULT_SOURCE) => {
-  if (!source) throw new Error('no leaderboard worker configured (set LEADERBOARD_SNAPSHOT_URL)')
   const origin = source.replace(/\/+$/, '')
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)

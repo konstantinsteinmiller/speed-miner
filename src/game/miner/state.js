@@ -2,7 +2,8 @@
 import { UPGRADES, upgradeCost, RELICS, SETS, RELIC_BONUS, SET_BONUS, PRESTIGE_BONUS, MILESTONE_STEP,
   CORE_UPGRADES, SKINS, ORES, ZONES, DAILY_MULT, QUEST_TYPES, CORE_DEPTH, coreDepth, MACHINES, PLANETS, planetFor, zoneIndexAt } from './config.js';
 
-import { newBoost, sanitizeBoost } from './boost.js';
+import { newBoost, sanitizeBoost, FAST_SECONDS } from './boost.js';
+import { newStats, sanitizeStats } from './telemetry.js';
 
 export function newState() {
   return {
@@ -11,6 +12,7 @@ export function newState() {
     levels: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
     best: 0,
     bestEver: 0,        // Rekord über alle Bohrstellen (für Lackierungen)
+    metres: 0,          // the records of the planets left behind, added up (see lifetimeMetres)
     runs: 0,
     relics: [],
     prestige: 0,
@@ -22,6 +24,8 @@ export function newState() {
     music: true,
     townIntro: false,   // the scripted dwarf town has been found
     moonSeen: false,    // the four-second look at the Moon has been shown
+    freeRushUsed: false, // the first last dash is on the house
+    rushTokens: 0,      // free last dashes earned from daily missions
     introT: 0,          // seconds since the first dive began, until then
     tut: 0,             // Tutorial-Bits: 1 = erster Lauf vorbei, 2 = Hinweis hartes Gestein
     lang: null,
@@ -35,6 +39,7 @@ export function newState() {
     machines: ['driller'],   // dauerhaft gekaufte Bergbau-Geräte
     machine: 'driller',
     boost: newBoost(),   // Tagesgeschenk und 1,5x-Schalter (boost.js)
+    stats: newStats(),   // what the player does, for later personalised offers (telemetry.js)
   };
 }
 
@@ -54,14 +59,22 @@ export function sanitize(s) {
   if (!out.machines.includes('driller')) out.machines.unshift('driller');
   if (!out.machines.includes(out.machine)) out.machine = 'driller';
   out.money = Number.isFinite(out.money) ? Math.max(0, out.money) : 0;
+  out.rushTokens = Math.max(0, Math.min(9, out.rushTokens | 0));
   out.shards = Number.isFinite(out.shards) ? Math.max(0, out.shards | 0) : 0;
   out.bestEver = Math.max(out.bestEver || 0, out.best || 0);
+  // saves from before the sum existed: every planet left behind was dug at least to its goal
+  if (!Number.isFinite(s.metres)) {
+    let sum = 0;
+    for (let i = 0; i < Math.min(500, out.prestige | 0); i++) sum += coreDepth(i);
+    out.metres = sum;
+  } else out.metres = Math.max(0, s.metres);
   // a save that already dug past the goal gets its journey without another dive
   if ((out.best || 0) >= coreDepth(out.prestige)) out.coreReached = true;
   out.daily = { ...d.daily, ...(s.daily || {}) };
   if (!Array.isArray(out.daily.quests)) out.daily.quests = [];
   // Spielstände von vor dem Umbau der Zonen: Meilensteine bleiben, der Rest passt automatisch
   out.boost = sanitizeBoost(s.boost);
+  out.stats = sanitizeStats(s.stats);
   // saves from before the record existed start from their average run
   out.bestIncome = Number.isFinite(s.bestIncome) ? Math.max(0, s.bestIncome) : Math.max(0, out.avgIncome || 0);
   // players from before the scripted find keep their game as it was
@@ -99,6 +112,13 @@ export function buyMachine(s, id) {
   s.machines.push(id);
   s.machine = id;
   return true;
+}
+
+/** Heads without a price are earned by depth alone: hand over every one the player has dug far enough for. */
+export function grantMachines(s) {
+  const fresh = MACHINES.filter(m => m.price === 0 && !s.machines.includes(m.id) && Math.max(s.best, s.bestEver || 0) >= m.depth).map(m => m.id);
+  s.machines.push(...fresh);
+  return fresh;
 }
 
 export function stats(s) {
@@ -144,11 +164,17 @@ export function buy(s, id) {
   return true;
 }
 
+/** The very first core upgrade costs one shard, so the first shard a player ever finds already buys something. */
+export function coreCost(s, u) {
+  const L = (s.core && s.core[u.id]) || 0;
+  return CORE_UPGRADES.every(k => !((s.core && s.core[k.id]) || 0)) ? 1 : u.cost(L);
+}
+
 export function buyCore(s, id) {
   const u = CORE_UPGRADES.find(u => u.id === id);
   const L = s.core[id] || 0;
   if (L >= u.max) return false;
-  const c = u.cost(L);
+  const c = coreCost(s, u);
   if (s.shards < c) return false;
   s.shards -= c;
   s.core[id] = L + 1;
@@ -182,8 +208,12 @@ export function shardGain(s) {
   return 10 + Math.floor(s.best / 100) + Math.floor(s.relics.length / 2);
 }
 
+/** The leaderboard's score: the depth record of every planet, the present one included, added up. */
+export const lifetimeMetres = (s) => Math.floor((s?.metres || 0) + (s?.best || 0));
+
 export function prestige(s) {
   s.shards += shardGain(s);
+  s.metres = (s.metres || 0) + s.best;
   s.prestige += 1;
   s.money = coreVal(s, 'pStart');
   for (const k in s.levels) s.levels[k] = 0;
@@ -260,7 +290,7 @@ function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++)
 
 // Drei Aufträge pro Tag, passend zum Fortschritt (nur erreichbare Erze und Tiefen)
 export function ensureQuests(s, today = dayKey()) {
-  if (s.daily.qdate === today && s.daily.quests.length) return false;
+  if (s.daily.qdate === today && s.daily.quests.length) { givePrizes(s.daily.quests); return false; }
   let h = hashStr(today + ':' + s.prestige);
   const R = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296);
   const maxZone = zoneIndexAt(Math.max(30, s.best));
@@ -283,8 +313,16 @@ export function ensureQuests(s, today = dayKey()) {
     if (type === 'gas' && target === 0) { type = 'combo'; target = 3; }
     return { type, target, extra, progress: 0, reward: Math.round(base * mult), claimed: false };
   });
+  givePrizes(s.daily.quests);
   s.daily.qdate = today;
   return true;
+}
+
+// Two of the day's three missions carry a prize on top of their coins: one a free 1.5x boost, one a free last dash.
+export const QUEST_PRIZES = [null, 'fast', 'rush'];
+function givePrizes(quests) {
+  if (quests.some(q => q.prize)) return;
+  quests.forEach((q, i) => { if (QUEST_PRIZES[i]) q.prize = QUEST_PRIZES[i]; });
 }
 
 // Fortschritt melden: kind = Auftragstyp; value = Menge (bei depth/combo: erreichter Wert)
@@ -310,5 +348,8 @@ export function claimQuest(s, i) {
   if (!q || q.claimed || q.progress < q.target) return 0;
   q.claimed = true;
   earn(s, q.reward);
+  // a boost is banked as time on the 1.5x switch (switched on by the player), a dash as a free token
+  if (q.prize === 'fast') s.boost.fastLeft = Math.min(FAST_SECONDS * 3, s.boost.fastLeft + FAST_SECONDS);
+  if (q.prize === 'rush') s.rushTokens = (s.rushTokens || 0) + 1;
   return q.reward;
 }

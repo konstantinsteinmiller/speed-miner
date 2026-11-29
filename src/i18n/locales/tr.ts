@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Liderlik Tablosu',
+    'rank': '#',
+    'player': 'Oyuncu',
+    'score': 'Toplam derinlik',
+    'flair': 'Gezegen',
+    'empty': 'Sıralamada henüz kimse yok. İlk sen ol!',
+    'failed': 'Liderlik tablosuna ulaşılamadı.',
+    'loading': 'Yükleniyor…',
+    'you': 'Sen',
+    'yourRank': '{total} oyuncu içinde #{n}. sıradasın',
+    'of': '/ {n} oyuncu',
+    'tabGlobal': 'Dünya'
+  },
   'miner': {
     'rushOffer': "Son atak!",
+    'free': "Bedava",
     'rushOn': "TAM GAZ!",
     'dwarfShout1': "Barbar!",
     'dwarfShout2': "Evim!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Kazmak için dokun!",
     'steerHint': "Yönlendirmek için fareyi oynat veya A/D kullan",
     'steerHintTouch': "Yönlendirmek için basılı tut ve sürükle",
+    'tapToDrillSpace': "Kazmak için Boşluk tuşuna bas!",
+    'steerHintSpace': "Matkabı döndürmek için Boşluk tuşuna bas: aşağı, sol, aşağı, sağ",
     'oreHint': "Toplamak için madenleri del!",
     'fuelHint': "Yakıt bitince vinç seni yukarı çeker",
     'fuel': "Yakıt",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Dünyanın çekirdeğine ulaş ve çekirdek parçaları kazanmak için yeni bir alan başlat.",
     'equip': "Kullan",
     'equipped': "Kullanımda",
+    'newHead': 'Yeni matkap başlığı açıldı!',
     'newSkin': "Yeni boya açıldı!",
     'locked': "Kilitli",
     'daily': "Günlük",

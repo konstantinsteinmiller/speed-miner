@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Ljestvica',
+    'rank': '#',
+    'player': 'Igrač',
+    'score': 'Ukupna dubina',
+    'flair': 'Planet',
+    'empty': 'Na ljestvici još nema nikoga. Budi prvi!',
+    'failed': 'Ljestvica nije dostupna.',
+    'loading': 'Učitavanje…',
+    'you': 'Ti',
+    'yourRank': 'Ti si #{n} od {total}',
+    'of': 'od {n} igrača',
+    'tabGlobal': 'Svjetska'
+  },
   'miner': {
     'rushOffer': "Zadnji sprint!",
+    'free': "Gratis",
     'rushOn': "PUNI GAS!",
     'dwarfShout1': "Vandale!",
     'dwarfShout2': "Moja kuća!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Dodirni za bušenje!",
     'steerHint': "Miči miš ili koristi A/D za upravljanje",
     'steerHintTouch': "Drži i povuci za upravljanje",
+    'tapToDrillSpace': "Pritisni razmaknicu za bušenje!",
+    'steerHintSpace': "Razmaknicom okrećeš svrdlo: dolje, lijevo, dolje, desno",
     'oreHint': "Buši kroz rude da ih skupiš!",
     'fuelHint': "Kad ponestane goriva, vitlo te povlači natrag",
     'fuel': "Gorivo",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Dosegni jezgru Zemlje i započni novo mjesto bušenja da dobiješ Krhotine jezgre.",
     'equip': "Koristi",
     'equipped': "U upotrebi",
+    'newHead': 'Otključana nova bušaća glava!',
     'newSkin': "Nova boja otključana!",
     'locked': "Zaključano",
     'daily': "Dnevno",

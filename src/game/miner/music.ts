@@ -15,8 +15,8 @@ export const MUSIC_PICK = { play: 'play-b', deep: 'deep-c' } as const
 
 /** The deep track takes over from this depth (the magma layer, ZONES[5].start in config.js) and hands back on the surface. */
 export const DEEP_FROM_M = 500
-/** Music bus level under the effects: the loops are mastered to −16 LUFS; measured in Chrome this puts the music about 10 dB under the loud effects (pickup + break, ~−19 dB RMS / −8 dB peak). */
-export const MUSIC_GAIN = 0.6
+/** The loops' own bus stays at unity: how loud the music is, is the player's slider (audio.js, default 0.12). */
+export const MUSIC_GAIN = 1
 /** Equal-power cross-fade between the two loops, seconds. */
 export const CROSSFADE_S = 2.4
 

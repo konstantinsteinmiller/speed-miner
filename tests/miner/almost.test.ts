@@ -11,7 +11,8 @@ describe('the "so close" treasure', () => {
     const d = teaseDistance(at)!
     expect(d).toBeGreaterThan(at.fuel * at.rate)
     expect(d).toBeLessThan(at.fuel * at.rate + REFILL * at.fuelMax * at.rate)
-    expect(d).toBeLessThanOrEqual(at.visible + 1.5)
+    expect(d).toBeGreaterThan(at.visible) // below the bottom edge
+    expect(d).toBeLessThanOrEqual(at.visible + 2.5)
   })
   it('waits while the spot would still be far out of sight', () => {
     expect(teaseDistance({ fuel: 9, fuelMax: 22, rate: 3, visible: 8 })).toBeNull()

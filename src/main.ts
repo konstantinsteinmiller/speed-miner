@@ -20,6 +20,7 @@ import {
 } from '@/i18n'
 import { toShippedLocale } from '@/i18n/languages'
 import { initAds } from '@/use/useAds'
+import { setSdkNameSource } from '@/use/usePlayerIdentity'
 import { installGamePauseAudio } from '@/use/useGamePauseAudio'
 import { onGameSuspended, USES_PAGE_VISIBILITY } from '@/use/useGamePause'
 import useUser, { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygama, isGamepix, isGameMonetize, isYandex, isPoki } from '@/use/useUser'
@@ -155,6 +156,8 @@ const bootstrap = async () => {
   if (isCrazyWeb) {
     const cg = await import('@/use/useCrazyGames')
     await cg.initCrazyGames()
+    // the CrazyGames username is the leaderboard name, pushed in so other builds never resolve the CG module
+    setSdkNameSource(() => cg.crazyPlayerName.value)
     // Explicit `loadingStart` immediately after SDK init. The SDK
     // technically auto-enters the "loading" state on init, but CG QA's
     // tooling does NOT register the load window unless we fire the

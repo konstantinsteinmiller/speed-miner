@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Classifica',
+    'rank': '#',
+    'player': 'Giocatore',
+    'score': 'Profondità totale',
+    'flair': 'Pianeta',
+    'empty': 'Ancora nessuno in classifica. Sii il primo!',
+    'failed': 'Classifica non raggiungibile.',
+    'loading': 'Caricamento…',
+    'you': 'Tu',
+    'yourRank': 'Sei #{n} su {total}',
+    'of': 'su {n} giocatori',
+    'tabGlobal': 'Globale'
+  },
   'miner': {
     'rushOffer': "Ultimo scatto!",
+    'free': "Gratis",
     'rushOn': "A TUTTA!",
     'dwarfShout1': "Vandalo!",
     'dwarfShout2': "La mia casa!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tocca per trivellare!",
     'steerHint': "Muovi il mouse o usa A/D per sterzare",
     'steerHintTouch': "Tieni premuto e trascina per sterzare",
+    'tapToDrillSpace': "Premi Spazio per trivellare!",
+    'steerHintSpace': "Premi Spazio per girare la trivella: giù, sinistra, giù, destra",
     'oreHint': "Trivella i minerali per raccoglierli!",
     'fuelHint': "Quando finisce il carburante, l’argano ti riporta su",
     'fuel': "Carburante",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Raggiungi il nucleo terrestre e inizia un nuovo sito per ottenere frammenti del nucleo.",
     'equip': "Usa",
     'equipped': "In uso",
+    'newHead': 'Nuova testa di trivella sbloccata!',
     'newSkin': "Nuova verniciatura sbloccata!",
     'locked': "Bloccato",
     'daily': "Giornaliero",

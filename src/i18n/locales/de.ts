@@ -1,6 +1,21 @@
 export default {
+  'leaderboard': {
+    'title': 'Bestenliste',
+    'rank': '#',
+    'player': 'Spieler',
+    'score': 'Gesamttiefe',
+    'flair': 'Planet',
+    'empty': 'Noch niemand auf der Bestenliste. Sei der Erste!',
+    'failed': 'Bestenliste nicht erreichbar.',
+    'loading': 'Wird geladen…',
+    'you': 'Du',
+    'yourRank': 'Du bist #{n} von {total}',
+    'of': 'von {n} Spielern',
+    'tabGlobal': 'Global'
+  },
   'miner': {
     'rushOffer': "Endspurt!",
+    'free': "Gratis",
     'rushOn': "VOLLGAS!",
     'dwarfShout1': "Rüpel!",
     'dwarfShout2': "Mein Haus!",
@@ -19,6 +34,8 @@ export default {
     'tapToDrillTouch': "Tippen zum Bohren!",
     'steerHint': "Maus bewegen oder A/D zum Lenken",
     'steerHintTouch': "Gedrückt halten und ziehen zum Lenken",
+    'tapToDrillSpace': "Leertaste drücken zum Bohren!",
+    'steerHintSpace': "Leertaste lenkt den Bohrer: unten, links, unten, rechts",
     'oreHint': "Bohr durch Erze, um sie einzusammeln!",
     'fuelHint': "Ist der Sprit leer, zieht dich die Winde nach oben",
     'fuel': "Sprit",
@@ -172,6 +189,7 @@ export default {
     'coreHint': "Erreiche den Erdkern und starte eine neue Bohrstelle, um Kernsplitter zu bekommen.",
     'equip': "Nutzen",
     'equipped': "Aktiv",
+    'newHead': 'Neuer Bohrkopf freigeschaltet!',
     'newSkin': "Neue Lackierung freigeschaltet!",
     'locked': "Gesperrt",
     'daily': "Täglich",
