@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speed Miner Music</title>
+<style>
+:root{--bg:#f6efe3;--panel:#fffaf1;--ink:#2a2118;--muted:#7a6a58;--line:#e3d5bf;--accent:#c8641e;--accent2:#2e7d6b;--wave:#d9a25e;--wave2:#8a5a2b;--pick:#fbe3c4}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1611;--panel:#251e17;--ink:#f3e7d4;--muted:#b3a08a;--line:#3b3026;--accent:#f08a3c;--accent2:#5cc2a8;--wave:#b07a3e;--wave2:#f0b46a;--pick:#3d2a17}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 120px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:34px 0 4px}.sub,.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.card.sel{outline:3px solid var(--accent);background:linear-gradient(0deg,var(--panel),var(--pick))}
+.card header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.card h3{margin:0;font-size:18px}
+.tag{display:inline-block;min-width:24px;text-align:center;background:var(--accent);color:#fff;border-radius:6px;padding:0 6px;margin-right:4px}
+.meta{color:var(--accent2);font-size:13px}.note{margin:6px 0 10px}
+canvas{width:100%;height:70px;display:block;border-radius:8px;background:rgba(0,0,0,.04);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.pick{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+.chk{display:flex;gap:4px;align-items:center;color:var(--muted)}.state{color:var(--accent2);font-size:13px;min-width:120px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;margin:12px 0 0;font-size:13px}
+.nums div{display:flex;gap:6px}.nums dt{color:var(--muted);min-width:86px}.nums dd{margin:0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px}
+#bar .in{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px}
+.how{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:14px;color:var(--muted);font-size:14px}
+.how b{color:var(--ink)}
+@media (max-width:600px){.nums{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Speed Miner — pick the music</h1>
+<p class="lead">Six original 60-second loops in the Mega Man X band line-up (drums, finger bass, double-tracked rhythm guitars, a singing lead guitar, a real brass section, strings, marimba and glockenspiel for the toy-workshop sparkle). Three for normal digging, three for the deep layers (from the magma layer at 500 m down). All are loudness-matched (−16 LUFS) and loop with no seam.</p>
+<div class="how"><b>How to listen:</b> one track plays at a time. <b>Hear the seam</b> jumps to 6 s before the end and plays across the loop point exactly as the game does (gapless). <b>Crossfade audition</b> plays the same join with a crossfade instead — if the hard wrap and the crossfade sound the same, the loop is seamless. Click the waveform to jump. <b>Game preview</b> (bottom bar) plays your two picks and cross-fades between them like the game does when you dig past 500 m and come back up.</div>
+<section><h2>Gameplay loops</h2><p class="sub">Surface and the first five layers (topsoil → frozen layer). Bright, adventurous, driving.</p><article class="card" data-id="play-a" data-slot="play">
+  <header><h3><span class="tag">A</span> Drill Day</h3><span class="meta">A mixolydian · 152 BPM · 38 bars · 60.0 s</span></header>
+  <p class="note">Bright and heroic: singing lead-guitar theme, brass doubles it on the repeat, lyrical brass bridge, 3-3-2 band hits into the loop.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.09 LUFS · LRA 2.03</dd></div>
+    <div><dt>True peak</dt><dd>-1.28 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>32.02th pct of all steps (0.68× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -18.2 dB (other downbeats up to +7.5 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-4.86 dB/oct (1→8 kHz), -29.4 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.98 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article>
+<article class="card" data-id="play-b" data-slot="play">
+  <header><h3><span class="tag">B</span> Copper Rush</h3><span class="meta">E dorian · 144 BPM · 36 bars · 60.0 s</span></header>
+  <p class="note">Funky and bouncy: syncopated finger-bass riff, punchy brass theme, guitar joins on the repeat, dreamy Cmaj7 guitar bridge.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.09 LUFS · LRA 1.6</dd></div>
+    <div><dt>True peak</dt><dd>-1.3 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>92.28th pct of all steps (2.63× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -6.4 dB (other downbeats up to +8.1 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-4.69 dB/oct (1→8 kHz), -28.8 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.99 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article>
+<article class="card" data-id="play-c" data-slot="play">
+  <header><h3><span class="tag">C</span> Lantern Run</h3><span class="meta">E minor · 160 BPM · 40 bars · 60.0 s</span></header>
+  <p class="note">Soaring and melodic: marimba ostinato intro, lyrical lead-guitar theme, G-major brass refrain with glockenspiel, galloping finale.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.1 LUFS · LRA 2.22</dd></div>
+    <div><dt>True peak</dt><dd>-1.22 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>60.11th pct of all steps (1.21× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -7.6 dB (other downbeats up to +5.2 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-4.98 dB/oct (1→8 kHz), -29.9 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.98 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article></section>
+<section><h2>Deep loops</h2><p class="sub">From the magma layer (500 m) down. Heavier and tenser; the game cross-fades here and back on the surface.</p><article class="card" data-id="deep-a" data-slot="deep">
+  <header><h3><span class="tag">A</span> Magma Heart</h3><span class="meta">E harmonic minor · 160 BPM · 40 bars · 60.0 s</span></header>
+  <p class="note">Heavy and driving: chromatic palm-muted riff, galloping kick, half-time brass over the dark F chord with timpani, unison guitar+brass climax.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.11 LUFS · LRA 2.19</dd></div>
+    <div><dt>True peak</dt><dd>-1.25 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>66.24th pct of all steps (1.34× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -10.7 dB (other downbeats up to +7.1 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-5.11 dB/oct (1→8 kHz), -31.7 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.95 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article>
+<article class="card" data-id="deep-b" data-slot="deep">
+  <header><h3><span class="tag">B</span> Core Pressure</h3><span class="meta">G harmonic minor · 152 BPM · 38 bars · 60.0 s</span></header>
+  <p class="note">Heavy and broad: 3-3-2 riff, big brass theme over a half-time groove with timpani, singing guitar bridge, falling lament with guitar descant.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.09 LUFS · LRA 1.96</dd></div>
+    <div><dt>True peak</dt><dd>-1.44 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>63.59th pct of all steps (1.27× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -0.5 dB (other downbeats up to +11.2 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-4.96 dB/oct (1→8 kHz), -30 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.96 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article>
+<article class="card" data-id="deep-c" data-slot="deep">
+  <header><h3><span class="tag">C</span> Ember Engine</h3><span class="meta">F# harmonic minor · 168 BPM · 42 bars · 60.0 s</span></header>
+  <p class="note">Fast and relentless: galloping riff, quick lead-guitar theme, brass march over spiccato strings and timpani, double-kick repeat, half-time breakdown.</p>
+  <canvas width="1200" height="70" aria-label="waveform"></canvas>
+  <div class="row">
+    <button class="play">▶ Play</button>
+    <label class="chk"><input type="checkbox" class="loop" checked> loop</label>
+    <button class="seam" title="Starts 6 s before the end and plays across the loop point">⟲ Hear the seam</button>
+    <button class="xfade" title="Plays the end into the start with a crossfade instead of the hard wrap, for comparison">⤫ Crossfade audition</button>
+    <select class="xf" aria-label="crossfade length"><option value="0">hard wrap (as in game)</option><option value="0.05">50 ms crossfade</option><option value="0.5" selected>0.5 s crossfade</option><option value="2">2 s crossfade</option></select>
+    <button class="pick">★ Pick this</button>
+    <span class="state"></span>
+  </div>
+  <dl class="nums">
+    <div><dt>Loudness</dt><dd>-16.1 LUFS · LRA 2.11</dd></div>
+    <div><dt>True peak</dt><dd>-1.33 dBTP</dd></div>
+    <div><dt>Seam step</dt><dd>35.98th pct of all steps (0.77× median)</dd></div>
+    <div><dt>Click test</dt><dd>&gt;8 kHz at the wrap -7.7 dB (other downbeats up to +4.4 dB)</dd></div>
+    <div><dt>Top end</dt><dd>-5.2 dB/oct (1→8 kHz), -32 dB above 10 kHz</dd></div>
+    <div><dt>File</dt><dd>0.95 MB OGG, decodes to exactly 2880000 samples</dd></div>
+  </dl>
+</article></section>
+</main>
+<div id="bar"><div class="in"><span id="picked">Picks: gameplay <b id="pp">A (default)</b>, deep <b id="pd">A (default)</b></span><button id="preview">▶ Game preview</button><button id="dig" disabled>⬇ Dig below 500 m</button><code id="cmd">node scripts/music/miner/install.mjs play-a deep-a</code><button id="copy">Copy</button></div></div>
+<script src="audio-data.js"></script>
+<script>
+const ctx = new (window.AudioContext || window.webkitAudioContext)()
+const bufs = {}
+const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer }
+const load = async (id) => bufs[id] || (bufs[id] = await ctx.decodeAudioData(b64(window.MINER_TRACKS[id])))
+let cur = null // { stop(), card, t0, from, len, loop }
+const picks = { play: 'play-a', deep: 'deep-a' }
+function stopAll () { if (cur) { cur.stop(); const c = cur.card; if (c) { c.querySelector('.play').textContent = '▶ Play'; c.querySelector('.state').textContent = '' } cur = null } stopPreview() }
+function out (g = 0.9) { const gn = ctx.createGain(); gn.gain.value = g; gn.connect(ctx.destination); return gn }
+function drawWave (card, buf, pos) {
+  const cv = card.querySelector('canvas'); const g = cv.getContext('2d'); const W = cv.width, H = cv.height
+  if (!card._peaks) { const d0 = buf.getChannelData(0), d1 = buf.getChannelData(1), n = W, st = Math.floor(d0.length / n); card._peaks = new Float32Array(n); for (let x = 0; x < n; x++) { let m = 0; for (let i = x * st; i < (x + 1) * st; i += 16) m = Math.max(m, Math.abs(d0[i]), Math.abs(d1[i])); card._peaks[x] = m } }
+  const css = getComputedStyle(document.documentElement); g.clearRect(0, 0, W, H)
+  for (let x = 0; x < W; x++) { const h = card._peaks[x] * H * 0.95; g.fillStyle = pos != null && x / W < pos ? css.getPropertyValue('--wave2') : css.getPropertyValue('--wave'); g.fillRect(x, (H - h) / 2, 1, Math.max(1, h)) }
+  if (pos != null) { g.fillStyle = css.getPropertyValue('--accent'); g.fillRect(Math.floor(pos * W), 0, 2, H) }
+}
+async function play (card, from = 0, opts = {}) {
+  await ctx.resume(); stopAll()
+  const id = card.dataset.id; const buf = await load(id); const loop = opts.loop ?? card.querySelector('.loop').checked
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = loop; src.connect(out()); src.start(0, from)
+  cur = { card, t0: ctx.currentTime, from, len: buf.duration, loop, stop: () => { try { src.stop() } catch (e) {} } }
+  src.onended = () => { if (cur && cur.card === card && !loop) stopAll() }
+  card.querySelector('.play').textContent = '■ Stop'
+}
+async function xfade (card) {
+  await ctx.resume(); stopAll()
+  const id = card.dataset.id; const buf = await load(id); const xf = Number(card.querySelector('.xf').value)
+  const pre = 6, D = buf.duration, now = ctx.currentTime + 0.05
+  const A = ctx.createBufferSource(); A.buffer = buf; const ga = out(0.9); A.connect(ga)
+  const B = ctx.createBufferSource(); B.buffer = buf; const gb = out(0.9); B.connect(gb)
+  if (xf === 0) { A.loop = true; A.start(now, D - pre); B.disconnect() } else {
+    // A: the last 6 s up to the loop end; B: the loop start, overlapping A's last xf seconds; equal-power fades there
+    const end = now + pre
+    A.start(now, D - pre); B.start(end - xf, 0)
+    const n = 64, fo = new Float32Array(n), fi = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * Math.PI / 2; fo[i] = Math.cos(x) * 0.9; fi[i] = Math.sin(x) * 0.9 }
+    ga.gain.setValueCurveAtTime(fo, end - xf, xf); gb.gain.setValueAtTime(0, now); gb.gain.setValueCurveAtTime(fi, end - xf, xf)
+  }
+  cur = { card, t0: now, from: D - pre, len: D, loop: true, stop: () => { for (const s of [A, B]) try { s.stop() } catch (e) {} } }
+  card.querySelector('.play').textContent = '■ Stop'
+  card.querySelector('.state').textContent = xf ? 'crossfade ' + (xf * 1000) + ' ms at the loop point' : 'hard wrap'
+}
+for (const card of document.querySelectorAll('.card')) {
+  card.querySelector('.play').onclick = () => (cur && cur.card === card ? stopAll() : play(card))
+  card.querySelector('.seam').onclick = async () => { const b = await load(card.dataset.id); play(card, Math.max(0, b.duration - 6), { loop: true }) }
+  card.querySelector('.xfade').onclick = () => xfade(card)
+  card.querySelector('canvas').onclick = async (e) => { const b = await load(card.dataset.id); const r = e.target.getBoundingClientRect(); play(card, ((e.clientX - r.left) / r.width) * b.duration) }
+  card.querySelector('.pick').onclick = () => { picks[card.dataset.slot] = card.dataset.id; refreshPicks() }
+  load(card.dataset.id).then((b) => drawWave(card, b, null))
+}
+function refreshPicks () {
+  for (const c of document.querySelectorAll('.card')) c.classList.toggle('sel', picks[c.dataset.slot] === c.dataset.id)
+  const L = (id) => id.slice(-1).toUpperCase()
+  document.getElementById('pp').textContent = L(picks.play); document.getElementById('pd').textContent = L(picks.deep)
+  document.getElementById('cmd').textContent = 'node scripts/music/miner/install.mjs ' + picks.play + ' ' + picks.deep
+}
+document.getElementById('copy').onclick = () => navigator.clipboard?.writeText(document.getElementById('cmd').textContent)
+// game preview: both picks running, cross-fade 2.4 s equal-power (the game's CROSSFADE_S)
+let pv = null
+function stopPreview () { if (pv) { for (const v of pv.v) try { v.s.stop() } catch (e) {} pv = null; document.getElementById('preview').textContent = '▶ Game preview'; document.getElementById('dig').disabled = true } }
+document.getElementById('preview').onclick = async () => {
+  if (pv) return stopPreview()
+  stopAll(); await ctx.resume()
+  const v = await Promise.all([picks.play, picks.deep].map(async (id, k) => { const s = ctx.createBufferSource(); s.buffer = await load(id); s.loop = true; const g = out(k ? 0 : 0.9); s.connect(g); s.start(); return { s, g } }))
+  pv = { v, deep: false }; document.getElementById('preview').textContent = '■ Stop preview'; const dig = document.getElementById('dig'); dig.disabled = false; dig.textContent = '⬇ Dig below 500 m'
+}
+document.getElementById('dig').onclick = () => {
+  if (!pv) return
+  pv.deep = !pv.deep; const now = ctx.currentTime, X = 2.4, n = 64
+  const up = new Float32Array(n), dn = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * Math.PI / 2; up[i] = Math.sin(x) * 0.9; dn[i] = Math.cos(x) * 0.9 }
+  const [a, b] = pv.deep ? [pv.v[1], pv.v[0]] : [pv.v[0], pv.v[1]]
+  a.g.gain.cancelScheduledValues(now); b.g.gain.cancelScheduledValues(now); a.g.gain.setValueCurveAtTime(up, now, X); b.g.gain.setValueCurveAtTime(dn, now, X)
+  document.getElementById('dig').textContent = pv.deep ? '⬆ Back to the surface' : '⬇ Dig below 500 m'
+}
+function tick () {
+  if (cur && cur.card) { const p = (cur.from + (ctx.currentTime - cur.t0)); const pos = cur.loop ? (p % cur.len) / cur.len : Math.min(1, p / cur.len); drawWave(cur.card, bufs[cur.card.dataset.id], pos); if (!cur.card.querySelector('.state').textContent.startsWith('cross')) cur.card.querySelector('.state').textContent = (p % cur.len).toFixed(1) + ' / ' + cur.len.toFixed(0) + ' s' + (cur.loop ? ' · looping' : '') }
+  requestAnimationFrame(tick)
+}
+tick(); refreshPicks()
+</script></body></html>

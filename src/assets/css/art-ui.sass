@@ -1,0 +1,446 @@
+// ─── The painted toy-wood UI (style A) over the tech plates ─────────────────
+//
+// Active only while <html> carries `miner-art` (artUi.ts: the painted kit shipped). Without it every component keeps its
+// tech plate, so this file is a skin, never a dependency. The pieces arrive as custom properties (--art-<piece>) holding
+// ABSOLUTE urls, so no path is hard-coded here and a `--base=./` build cannot break them. Pieces stretch as 9-slices.
+
+// A stretched 9-slice piece: `$slice` in source pixels, `$w` the drawn frame width.
+=nine($piece, $slice, $w)
+  clip-path: none
+  background: none
+  box-shadow: none
+  border: 0
+  border-style: solid
+  border-color: transparent
+  border-width: $w
+  border-image: var(--art-#{$piece}) #{$slice} fill / #{$w} stretch
+
+// text on parchment
+=ink
+  --ui-text: #3b2416
+  --ui-dim: #7d5b3b
+  --ui-gold-hi: #9a5a00
+  --ui-gold: #8a5200
+  --ui-ok: #1d7a3c
+  --ui-cyan-hi: #7a3a12
+  --ui-text-outline: none
+  color: var(--ui-text)
+  text-shadow: none
+
+// text on painted wood
+=on-wood
+  --ui-text: #fff6e2
+  --ui-dim: #f0d9b0
+  --ui-text-outline: 0.06em 0.08em 0 #3b2416, -0.04em -0.04em 0 #3b2416, 0.04em -0.04em 0 #3b2416, -0.04em 0.04em 0 #3b2416
+  color: var(--ui-text)
+  text-shadow: var(--ui-text-outline)
+
+html.miner-art
+  // ── windows ──
+  .f-modal__frame
+    +nine(panel, 66, clamp(1rem, 4vw, 1.7rem))
+    +ink
+    .f-modal__content
+      +ink
+  .f-modal__ribbon
+    filter: drop-shadow(0 0.2em 0 rgba(40, 20, 8, 0.45))
+    .f-modal__ribbon-body
+      clip-path: none
+      box-shadow: none
+      background: none
+      // the painted ends keep their shape, the plain middle stretches to any title (3-slice)
+      border: 0 solid transparent
+      border-width: 0 3.6rem
+      border-image: var(--art-ribbon) 0 232 fill / 0 3.6rem stretch
+      padding: 0.55rem 0.4rem 0.7rem
+      min-height: 4rem
+      min-width: min(19rem, 80vw)
+    .f-modal__ribbon-text
+      +on-wood
+      letter-spacing: 0.06em
+      line-height: 1.1
+      filter: drop-shadow(0 0.1em 0 rgba(60, 10, 4, 0.7))
+  .f-modal__close
+    filter: drop-shadow(0 0.16em 0 rgba(40, 20, 8, 0.5))
+    .f-modal__close-body
+      clip-path: none
+      border: 0
+      box-shadow: none
+      background: var(--art-close) center / contain no-repeat
+      .f-modal__close-icon
+        visibility: hidden
+
+  // ── buttons (shared component) ──
+  .f-button
+    filter: drop-shadow(0 0.16em 0 rgba(40, 20, 8, 0.45))
+    .f-button__body
+      +nine(btn-blue, 44, 0.8rem)
+      +on-wood
+    &.is-primary .f-button__body, &.is-warning .f-button__body
+      border-image-source: var(--art-btn-gold)
+    &.is-success .f-button__body
+      border-image-source: var(--art-btn-green)
+
+  // ── workshop ──
+  .shop-panel
+    +nine(panel, 66, 1.5rem)
+    +ink
+    padding: 0.2rem
+    filter: drop-shadow(0 0.4rem 0.6rem rgba(40, 20, 8, 0.4))
+  .shop-panel .row, .shop-panel .machine, .shop-panel .skin
+    +nine(card, 30, 0.6rem)
+    padding: 0.1rem 0.2rem
+  .shop-panel .row.can
+    filter: drop-shadow(0 0 0.35rem rgba(60, 170, 60, 0.75))
+  .shop-panel .row.nudge, .shop-panel .machine.active, .shop-panel .skin.active
+    filter: drop-shadow(0 0 0.5rem #ffb100)
+  .shop-panel .arrow
+    color: var(--ui-ok)
+  .shop-panel .pips i
+    background: rgba(60, 36, 16, 0.2)
+    &.on
+      background: #e59400
+  .shop-panel .chip, .shop-panel .tab
+    +nine(btn-blue, 44, 0.6rem)
+    +on-wood
+  .shop-panel .tab.active
+    border-image-source: var(--art-btn-green)
+  .shop-panel .buy
+    +nine(btn-green, 44, 0.55rem)
+    +on-wood
+    --ui-text-outline: 0.08em 0.1em 0 #123d17, -0.06em -0.06em 0 #123d17, 0.06em -0.06em 0 #123d17, -0.06em 0.06em 0 #123d17, 0 0.16em 0 rgba(0, 0, 0, 0.4)
+    color: #fff
+    .coin
+      filter: drop-shadow(1px 0 0 #3b2416) drop-shadow(-1px 0 0 #3b2416) drop-shadow(0 1px 0 #3b2416) drop-shadow(0 -1px 0 #3b2416) drop-shadow(0 0.12rem 0 rgba(0, 0, 0, 0.45))
+    &.go
+      border-image-source: var(--art-btn-blue)
+    &.ghost, &:disabled
+      filter: grayscale(1) brightness(0.62)
+  .f-button.is-disabled .f-button__body
+    filter: grayscale(1) brightness(0.62)
+  @media (max-width: 520px)
+    .f-modal__ribbon .f-modal__ribbon-body
+      border-width: 0 2.4rem
+      border-image-width: 0 2.4rem
+  .shop-panel .drill
+    +nine(btn-green, 44, 1rem)
+    +on-wood
+  .shop-panel .prestige
+    +nine(btn-blue, 44, 0.8rem)
+    +on-wood
+
+  // ── bars and tracks ──
+  .shop-panel .track, .f-modal .track, .bar .track
+    +nine(track, 34, 0.28rem)
+    height: 0.95rem
+    overflow: visible
+    .fill
+      clip-path: none
+      border-radius: 99px
+
+  // ── HUD ──
+  .pill, .bar, .cargo-value
+    +nine(pill, "40 62", 0.55rem 0.9rem)
+    +on-wood
+    --ui-dim: #e6cfa6
+  .pill.money, .cargo-value
+    --ui-gold: #ffd95c
+    color: var(--ui-gold)
+  .icon-btn
+    +nine(btn-blue, 44, 0.45rem)
+    +on-wood
+  .boosts .boost
+    +nine(btn-blue, 44, 0.7rem)
+    +on-wood
+    &.gift
+      border-image-source: var(--art-btn-green)
+    &.gift.offer
+      border-image-source: var(--art-btn-gold)
+  .boosts .speed
+    +nine(pill, "40 62", 0.55rem 0.8rem)
+    +on-wood
+  .speed .pillbox
+    background: rgba(30, 16, 8, 0.45)
+    border-radius: 0.8rem
+    gap: 0.25rem
+  .speed .seg, .speed .seg.active, .speed .seg.fast.active
+    +nine(btn-blue, 44, 0.5rem)
+    +on-wood
+    border-radius: 0
+    padding-block: 0
+  // the chosen side is lit paint, the other the same wood left in the shade
+  .speed .seg:not(.active)
+    filter: grayscale(0.55) brightness(0.72)
+  .speed .seg.active
+    border-image-source: var(--art-btn-gold)
+    filter: drop-shadow(0 0 0.3rem rgba(255, 207, 46, 0.8))
+  .speed .seg.fast.active
+    border-image-source: var(--art-btn-green)
+    filter: drop-shadow(0 0 0.3rem rgba(120, 255, 120, 0.8))
+  .rush
+    +nine(btn-red, 44, 0.8rem)
+    +on-wood
+  .btn-surface
+    +nine(btn-gold, 44, 0.8rem)
+    +on-wood
+  .toast, .hint
+    +nine(pill, "40 62", 0.6rem 1.2rem)
+    +on-wood
+  .start-prompt > span
+    +nine(btn-green, 44, 0.9rem)
+    +on-wood
+  .run-hud
+    top: calc(6.2rem + env(safe-area-inset-top, 0px))
+  .combo, .badge
+    +nine(btn-gold, 44, 0.45rem)
+    +on-wood
+  .relic-pop
+    +nine(panel, 66, 1rem)
+    +ink
+
+  // ── other windows' cards ──
+  .f-modal .day, .f-modal .quest, .f-modal .relic, .f-modal .chip
+    +nine(card, 30, 0.5rem)
+    +ink
+  .f-modal .day.today
+    filter: drop-shadow(0 0 0.45rem #ffb100)
+  .f-modal .quest.ready
+    filter: drop-shadow(0 0 0.45rem rgba(60, 170, 60, 0.85))
+
+// ── phones: thinner frames, so the HUD fits its row and the sheet shows two upgrades ──
+@media (max-width: 520px)
+  html.miner-art
+    .toast, .hint
+      border-width: 0.4rem 0.7rem
+      border-image-width: 0.4rem 0.7rem
+    .pill, .bar, .cargo-value
+      border-width: 0.35rem 0.55rem
+      border-image-width: 0.35rem 0.55rem
+    .hud-top
+      gap: 0.25rem
+    .pill
+      padding: 0.15rem 0.2rem
+    .pill.depth
+      padding-right: 0.1rem
+    .icon-btn
+      width: 2.5rem
+      height: 2.5rem
+      border-width: 0.3rem
+      border-image-width: 0.3rem
+    .bar
+      padding: 0.1rem 0.3rem
+    .run-hud
+      top: calc(4.6rem + env(safe-area-inset-top, 0px))
+      width: 13rem
+    .shop-panel
+      border-width: 1rem
+      border-image-width: 1rem
+      height: min(58vh, 36rem)
+      gap: 0.35rem
+      padding: 0
+    .shop-panel .chip, .shop-panel .tab
+      min-height: 2.1rem
+      padding: 0
+      border-width: 0.4rem
+      border-image-width: 0.4rem
+    .shop-panel .goal img
+      width: 2rem
+      height: 2rem
+    .shop-panel .drill
+      min-height: 2.8rem
+      padding: 0
+      border-width: 0.6rem
+      border-image-width: 0.6rem
+
+// ── scrollbars ──
+html.miner-art
+  *::-webkit-scrollbar
+    width: 0.85rem
+    height: 0.85rem
+  *::-webkit-scrollbar-button
+    display: none
+  *::-webkit-scrollbar-track
+    margin-block: 0.15rem
+    border-radius: 999px
+    background: #5a3518
+    border: 2px solid #3b2416
+    box-shadow: inset 0 0.1rem 0.25rem rgba(0, 0, 0, 0.6)
+  *::-webkit-scrollbar-thumb
+    border-radius: 999px
+    border: 2px solid #3b2416
+    background: linear-gradient(90deg, #ffe08a, #f2a91e 55%, #c97a06)
+    box-shadow: inset 0 0.12rem 0 rgba(255, 255, 255, 0.65)
+  *::-webkit-scrollbar-thumb:hover
+    background: linear-gradient(90deg, #fff0ae, #ffbe3a 55%, #de8c10)
+  *::-webkit-scrollbar-corner
+    background: transparent
+  // Firefox has no pseudo-elements: the two colours only (Chrome would drop the above if it saw these)
+  @supports not selector(::-webkit-scrollbar)
+    *
+      scrollbar-width: thin
+      scrollbar-color: #f2a91e #5a3518
+
+// ── the options window's controls, in painted wood ──
+html.miner-art
+  .f-button.is-danger .f-button__body
+    border-image-source: var(--art-btn-red, var(--art-btn-gold))
+  .f-modal
+    .slider-label, .label-text, .f-switch .brawl-text
+      color: #3b2416
+      text-shadow: none
+      font-size: 1.1rem
+      font-weight: 900
+      text-align: center
+    .f-slider-container
+      --fsl-tone: #e59400
+    .f-slider__track
+      +nine(track, 34, 0.3rem)
+    .f-slider__fill
+      clip-path: none
+      border-radius: 999px
+      background: var(--art-bar-gold) center / 100% 100% no-repeat
+    .thumb-visual
+      filter: drop-shadow(0 0.15rem 0 rgba(40, 20, 8, 0.6))
+      .thumb-hex
+        clip-path: none
+        border: 3px solid #3b2416
+        border-radius: 50%
+        background: radial-gradient(circle at 34% 28%, #fff3c0 0 14%, #ffc12e 38%, #c97a06 100%)
+      .thumb-grip
+        display: none
+    .f-switch__track
+      border-color: #3b2416 !important
+      background: #6b4426 !important
+      box-shadow: inset 0 0.15rem 0.3rem rgba(0, 0, 0, 0.55)
+      &.is-on
+        background: #4caf3c !important
+    .f-switch__shade
+      display: none
+    .f-switch__knob
+      border-color: #3b2416 !important
+      background: radial-gradient(circle at 34% 28%, #fff 0 18%, #f6e2b8 55%, #d9b97c 100%) !important
+    .f-select__trigger
+      filter: drop-shadow(0 0.16rem 0 rgba(40, 20, 8, 0.45))
+    .f-select__body
+      +nine(btn-blue, 44, 0.6rem)
+      +on-wood
+    .f-select__value
+      font-size: 1.15rem
+      font-weight: 900
+    .f-select__caret-wrap
+      color: #fff6e2
+    .f-select__menu
+      +nine(panel, 66, 0.9rem)
+      +ink
+    .f-select__item
+      color: #3b2416
+      font-size: 1.05rem
+      font-weight: 800
+      text-shadow: none
+      &.is-selected
+        background: #ffd45c
+        border-radius: 0.5rem
+
+  // ── goal and task bars: painted liquid in the painted trough ──
+  .goals-hud .gbar, .f-modal .quest .track
+    +nine(track, 34, 0.26rem)
+    height: 1.15rem
+    padding: 0
+    overflow: visible
+  .goals-hud .gfill, .goals-hud .planet .gfill, .f-modal .quest .track .fill, .shop-panel .track .fill, .bar .track .fill
+    animation: none
+    border-radius: 999px
+    border: 0 solid transparent
+    border-width: 0 0.35rem
+    background: none
+    border-image: var(--art-bar-gold) 0 60 fill / 0 0.35rem stretch
+    &::after
+      display: none
+  .goals-hud .planet .gfill, .bar.cargo .track .fill
+    border-image-source: var(--art-bar-blue)
+  .goals-hud .goal
+    border-color: #8a5a22
+
+@media (max-width: 520px)
+  html.miner-art
+    .boosts .boost, .boosts .speed
+      border-width: 0.35rem 0.5rem
+      border-image-width: 0.35rem 0.5rem
+    .pill .rate
+      display: none
+
+// ── readability: empty bars stay empty, locked buttons stay legible, option labels fill their window ──
+html.miner-art
+  .f-modal .quest .track .fill[style*="width: 0%"]
+    visibility: hidden
+  .f-modal .f-button.is-disabled, .f-modal .f-button:disabled
+    opacity: 1
+    .f-button__body
+      filter: grayscale(0.9) brightness(0.55)
+      opacity: 1
+  @media (min-width: 521px)
+    .f-modal
+      .slider-label, .label-text, .f-switch .brawl-text
+        font-size: 1.45rem
+      .f-select__value
+        font-size: 1.4rem
+      .opt-actions .f-button__text
+        font-size: 1.2rem
+      .opt-actions
+        width: min(30rem, 100%)
+        margin-inline: auto
+
+// run bars: the fill is a plain stretched painting, so it is always visible at any width
+html.miner-art
+  .run-hud .bar .track
+    height: 1.3rem
+    padding: 0
+  .run-hud .bar .track .fill
+    height: 100%
+    min-width: 0
+    border: 0
+    border-image: none
+    clip-path: none
+    border-radius: 999px
+    background: var(--art-bar-gold) center / 100% 100% no-repeat
+    animation: none
+  .run-hud .bar.cargo .track .fill
+    background-image: var(--art-bar-blue)
+  .run-hud .bar.fuel.low .track .fill
+    filter: hue-rotate(-38deg) saturate(1.7)
+    animation: blink 0.5s steps(2) infinite
+
+@keyframes blink
+  50%
+    opacity: 0.45
+
+// long words wrap inside the painted button instead of running over its edge
+html.miner-art .f-modal
+  .f-button
+    max-width: 100%
+  .f-button__body
+    min-width: 0
+    max-width: 100%
+  .f-button__text
+    min-width: 0
+    white-space: normal
+    text-wrap: balance
+    overflow-wrap: anywhere
+    hyphens: auto
+    line-height: 1.12
+  .opt-actions .f-button__text
+    font-size: 1.05rem
+
+  // the dropdown's arrow: gold on a dark round socket, readable on any wood
+  .f-select__caret-wrap
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 2.1rem
+    height: 2.1rem
+    margin-block: -0.35rem
+    border-radius: 50%
+    background: #3b2416
+    border: 2px solid #ffd45c
+    box-shadow: 0 0.12rem 0 rgba(30, 16, 8, 0.6)
+    color: #ffd45c

@@ -1,0 +1,788 @@
+{
+ "rig/hull": {
+  "w": 246,
+  "h": 376
+ },
+ "rig/window": {
+  "w": 239,
+  "h": 238
+ },
+ "rig/vent": {
+  "w": 229,
+  "h": 187
+ },
+ "rig/deck": {
+  "w": 318,
+  "h": 90
+ },
+ "head/driller": {
+  "w": 197,
+  "h": 320
+ },
+ "head/tunnel": {
+  "w": 370,
+  "h": 299
+ },
+ "head/magnet": {
+  "w": 201,
+  "h": 320
+ },
+ "head/laser": {
+  "w": 199,
+  "h": 315
+ },
+ "head/blaster": {
+  "w": 234,
+  "h": 312
+ },
+ "head/crusher": {
+  "w": 359,
+  "h": 320
+ },
+ "ore/coal": {
+  "w": 285,
+  "h": 235
+ },
+ "ore/copper": {
+  "w": 284,
+  "h": 220
+ },
+ "ore/iron": {
+  "w": 286,
+  "h": 231
+ },
+ "ore/silver": {
+  "w": 281,
+  "h": 231
+ },
+ "ore/jade": {
+  "w": 302,
+  "h": 220
+ },
+ "ore/gold": {
+  "w": 298,
+  "h": 212
+ },
+ "ore/amethyst": {
+  "w": 215,
+  "h": 256
+ },
+ "ore/sapphire": {
+  "w": 262,
+  "h": 204
+ },
+ "ore/ruby": {
+  "w": 300,
+  "h": 197
+ },
+ "ore/emerald": {
+  "w": 199,
+  "h": 256
+ },
+ "ore/opal": {
+  "w": 276,
+  "h": 232
+ },
+ "ore/platinum": {
+  "w": 293,
+  "h": 220
+ },
+ "ore/diamond": {
+  "w": 288,
+  "h": 238
+ },
+ "ore/corestone": {
+  "w": 250,
+  "h": 256
+ },
+ "ore/moonstone": {
+  "w": 271,
+  "h": 215
+ },
+ "ore/helium": {
+  "w": 262,
+  "h": 256
+ },
+ "ore/marsice": {
+  "w": 300,
+  "h": 256
+ },
+ "ore/marscrystal": {
+  "w": 232,
+  "h": 256
+ },
+ "ore/icepearl": {
+  "w": 291,
+  "h": 233
+ },
+ "ore/frostite": {
+  "w": 238,
+  "h": 256
+ },
+ "ore/sunstone": {
+  "w": 280,
+  "h": 256
+ },
+ "ore/firegem": {
+  "w": 282,
+  "h": 256
+ },
+ "block/boulder": {
+  "w": 275,
+  "h": 256
+ },
+ "block/fuel": {
+  "w": 205,
+  "h": 256
+ },
+ "block/gas": {
+  "w": 259,
+  "h": 256
+ },
+ "block/magma": {
+  "w": 288,
+  "h": 256
+ },
+ "block/chest": {
+  "w": 280,
+  "h": 256
+ },
+ "block/bedrock": {
+  "w": 270,
+  "h": 256
+ },
+ "surface/sign": {
+  "w": 181,
+  "h": 285
+ },
+ "surface/barrels": {
+  "w": 229,
+  "h": 156
+ },
+ "surface/cloud": {
+  "w": 315,
+  "h": 178
+ },
+ "surface/bush": {
+  "w": 266,
+  "h": 197
+ },
+ "ground/topsoil": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/rock": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/mushroom": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/crystal": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/ice": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/magma": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/fossil": {
+  "w": 1024,
+  "h": 1024
+ },
+ "ground/meteorrock": {
+  "w": 1024,
+  "h": 1024
+ },
+ "relic/ammonite": {
+  "w": 241,
+  "h": 222
+ },
+ "relic/coin": {
+  "w": 233,
+  "h": 237
+ },
+ "relic/gear": {
+  "w": 232,
+  "h": 232
+ },
+ "relic/fern": {
+  "w": 229,
+  "h": 241
+ },
+ "relic/ring": {
+  "w": 202,
+  "h": 220
+ },
+ "relic/pickaxe": {
+  "w": 234,
+  "h": 210
+ },
+ "relic/trilobite": {
+  "w": 210,
+  "h": 247
+ },
+ "relic/key": {
+  "w": 139,
+  "h": 256
+ },
+ "relic/amber": {
+  "w": 181,
+  "h": 243
+ },
+ "relic/compass": {
+  "w": 208,
+  "h": 245
+ },
+ "relic/geode": {
+  "w": 240,
+  "h": 234
+ },
+ "relic/sharktooth": {
+  "w": 217,
+  "h": 235
+ },
+ "relic/goblet": {
+  "w": 149,
+  "h": 216
+ },
+ "relic/lantern": {
+  "w": 136,
+  "h": 243
+ },
+ "relic/tooth": {
+  "w": 153,
+  "h": 195
+ },
+ "relic/meteor": {
+  "w": 156,
+  "h": 151
+ },
+ "relic/watch": {
+  "w": 175,
+  "h": 225
+ },
+ "relic/radio": {
+  "w": 220,
+  "h": 201
+ },
+ "relic/moonrock": {
+  "w": 222,
+  "h": 216
+ },
+ "relic/tusk": {
+  "w": 244,
+  "h": 197
+ },
+ "relic/robot": {
+  "w": 151,
+  "h": 233
+ },
+ "relic/crown": {
+  "w": 221,
+  "h": 183
+ },
+ "relic/starshard": {
+  "w": 192,
+  "h": 203
+ },
+ "relic/heart": {
+  "w": 206,
+  "h": 190
+ },
+ "relic/flag": {
+  "w": 191,
+  "h": 198
+ },
+ "relic/probe": {
+  "w": 202,
+  "h": 162
+ },
+ "relic/helmet": {
+  "w": 198,
+  "h": 183
+ },
+ "relic/rover": {
+  "w": 183,
+  "h": 176
+ },
+ "relic/marsfossil": {
+  "w": 191,
+  "h": 192
+ },
+ "relic/redgeode": {
+  "w": 192,
+  "h": 191
+ },
+ "relic/shell": {
+  "w": 186,
+  "h": 177
+ },
+ "relic/fishfossil": {
+  "w": 217,
+  "h": 184
+ },
+ "relic/aurora": {
+  "w": 181,
+  "h": 184
+ },
+ "relic/emberorb": {
+  "w": 160,
+  "h": 190
+ },
+ "relic/obsidian": {
+  "w": 138,
+  "h": 196
+ },
+ "relic/planetcore": {
+  "w": 189,
+  "h": 187
+ },
+ "icon/drill": {
+  "w": 166,
+  "h": 219
+ },
+ "icon/engine": {
+  "w": 243,
+  "h": 184
+ },
+ "icon/tank": {
+  "w": 190,
+  "h": 210
+ },
+ "icon/cargo": {
+  "w": 210,
+  "h": 229
+ },
+ "icon/rig": {
+  "w": 203,
+  "h": 194
+ },
+ "icon/shard": {
+  "w": 131,
+  "h": 179
+ },
+ "icon/gift": {
+  "w": 193,
+  "h": 202
+ },
+ "icon/book": {
+  "w": 210,
+  "h": 204
+ },
+ "ui/panel": {
+  "w": 303,
+  "h": 312
+ },
+ "ui/card": {
+  "w": 246,
+  "h": 256
+ },
+ "ui/ribbon": {
+  "w": 1826,
+  "h": 220
+ },
+ "ui/btn-gold": {
+  "w": 270,
+  "h": 149
+ },
+ "ui/btn-green": {
+  "w": 271,
+  "h": 149
+ },
+ "ui/btn-blue": {
+  "w": 270,
+  "h": 149
+ },
+ "ui/pill": {
+  "w": 273,
+  "h": 131
+ },
+ "ui/track": {
+  "w": 400,
+  "h": 83
+ },
+ "ui/close": {
+  "w": 118,
+  "h": 124
+ },
+ "brand/logo": {
+  "w": 603,
+  "h": 400
+ },
+ "ground/core": {
+  "w": 1024,
+  "h": 1024
+ },
+ "surface/derrick2": {
+  "w": 1016,
+  "h": 1948
+ },
+ "surface/workshop2": {
+  "w": 1455,
+  "h": 1049
+ },
+ "surface/wheel": {
+  "w": 255,
+  "h": 254
+ },
+ "surface/barrel": {
+  "w": 245,
+  "h": 387
+ },
+ "surface/pumpframe": {
+  "w": 456,
+  "h": 393
+ },
+ "surface/pumpbeam": {
+  "w": 509,
+  "h": 215
+ },
+ "surface/crank": {
+  "w": 364,
+  "h": 364
+ },
+ "surface/boost": {
+  "w": 209,
+  "h": 250
+ },
+ "surface/turbo": {
+  "w": 277,
+  "h": 195
+ },
+ "surface/flag": {
+  "w": 228,
+  "h": 216
+ },
+ "surface/hills-far": {
+  "w": 2408,
+  "h": 852
+ },
+ "surface/hills-near": {
+  "w": 2408,
+  "h": 879
+ },
+ "surface/grass": {
+  "w": 2752,
+  "h": 130
+ },
+ "surface/sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "btn/drill": {
+  "w": 189,
+  "h": 232
+ },
+ "btn/surface": {
+  "w": 169,
+  "h": 234
+ },
+ "btn/upgrade": {
+  "w": 209,
+  "h": 209
+ },
+ "btn/paint": {
+  "w": 226,
+  "h": 219
+ },
+ "btn/core": {
+  "w": 209,
+  "h": 219
+ },
+ "btn/collect": {
+  "w": 221,
+  "h": 165
+ },
+ "btn/video": {
+  "w": 200,
+  "h": 221
+ },
+ "btn/rocket": {
+  "w": 211,
+  "h": 220
+ },
+ "btn/later": {
+  "w": 180,
+  "h": 236
+ },
+ "btn/reset": {
+  "w": 191,
+  "h": 236
+ },
+ "btn/close": {
+  "w": 256,
+  "h": 256
+ },
+ "btn/claim": {
+  "w": 197,
+  "h": 228
+ },
+ "ui/btn-red": {
+  "w": 223,
+  "h": 160
+ },
+ "ui/bar-gold": {
+  "w": 431,
+  "h": 96
+ },
+ "ui/bar-blue": {
+  "w": 431,
+  "h": 96
+ },
+ "planet/earth": {
+  "w": 257,
+  "h": 256
+ },
+ "planet/moon": {
+  "w": 257,
+  "h": 256
+ },
+ "planet/mars": {
+  "w": 285,
+  "h": 256
+ },
+ "planet/europa": {
+  "w": 259,
+  "h": 256
+ },
+ "planet/pyra": {
+  "w": 259,
+  "h": 256
+ },
+ "ui/reset": {
+  "w": 401,
+  "h": 360
+ },
+ "headanim/driller": {
+  "w": 1576,
+  "h": 320,
+  "frames": 8
+ },
+ "headanim/tunnel": {
+  "w": 2960,
+  "h": 299,
+  "frames": 8
+ },
+ "headanim/magnet": {
+  "w": 1608,
+  "h": 320,
+  "frames": 8
+ },
+ "headanim/laser": {
+  "w": 1592,
+  "h": 315,
+  "frames": 8
+ },
+ "headanim/blaster": {
+  "w": 1872,
+  "h": 312,
+  "frames": 8
+ },
+ "headanim/crusher": {
+  "w": 2872,
+  "h": 320,
+  "frames": 8
+ },
+ "block/timemachine": {
+  "w": 334,
+  "h": 384
+ },
+ "block/combo": {
+  "w": 379,
+  "h": 384
+ },
+ "dwarf/house-a": {
+  "w": 241,
+  "h": 298
+ },
+ "dwarf/house-b": {
+  "w": 186,
+  "h": 388
+ },
+ "dwarf/forge": {
+  "w": 329,
+  "h": 289
+ },
+ "dwarf/hall": {
+  "w": 334,
+  "h": 325
+ },
+ "dwarf/cart": {
+  "w": 272,
+  "h": 242
+ },
+ "dwarf/lamp": {
+  "w": 143,
+  "h": 329
+ },
+ "dwarf/walk-1": {
+  "w": 184,
+  "h": 256
+ },
+ "dwarf/walk-2": {
+  "w": 186,
+  "h": 256
+ },
+ "dwarf/pick-1": {
+  "w": 177,
+  "h": 256
+ },
+ "dwarf/pick-2": {
+  "w": 165,
+  "h": 256
+ },
+ "dwarf/panic-1": {
+  "w": 213,
+  "h": 242
+ },
+ "dwarf/panic-2": {
+  "w": 232,
+  "h": 237
+ },
+ "dwarf/cheer": {
+  "w": 228,
+  "h": 223
+ },
+ "dwarf/elder": {
+  "w": 207,
+  "h": 251
+ },
+ "dwarf/cave": {
+  "w": 2048,
+  "h": 1143
+ },
+ "fx/star": {
+  "w": 170,
+  "h": 160
+ },
+ "fx/puff": {
+  "w": 173,
+  "h": 160
+ },
+ "surface/bolt": {
+  "w": 160,
+  "h": 160
+ },
+ "fx/spark-a": {
+  "w": 605,
+  "h": 115
+ },
+ "fx/spark-b": {
+  "w": 496,
+  "h": 125
+ },
+ "fx/spark-c": {
+  "w": 96,
+  "h": 107
+ },
+ "fx/glint": {
+  "w": 109,
+  "h": 128
+ },
+ "dwarf/red-1": {
+  "w": 251,
+  "h": 244
+ },
+ "dwarf/red-2": {
+  "w": 234,
+  "h": 224
+ },
+ "dwarf/red-3": {
+  "w": 264,
+  "h": 257
+ },
+ "dwarf/red-4": {
+  "w": 238,
+  "h": 243
+ },
+ "dwarf/blue-1": {
+  "w": 263,
+  "h": 287
+ },
+ "dwarf/blue-2": {
+  "w": 263,
+  "h": 273
+ },
+ "dwarf/blue-3": {
+  "w": 244,
+  "h": 264
+ },
+ "dwarf/blue-4": {
+  "w": 278,
+  "h": 254
+ },
+ "ui/pointer-down": {
+  "w": 162,
+  "h": 220
+ },
+ "ui/keycap": {
+  "w": 244,
+  "h": 220
+ },
+ "ui/keycap-wide": {
+  "w": 711,
+  "h": 220
+ },
+ "ui/mouse": {
+  "w": 202,
+  "h": 320
+ },
+ "ui/swipe": {
+  "w": 323,
+  "h": 161
+ },
+ "ui/hand-up": {
+  "w": 236,
+  "h": 253
+ },
+ "ui/hand-tap": {
+  "w": 256,
+  "h": 280
+ },
+ "planet/moonpeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/moon-hills-far": {
+  "w": 2408,
+  "h": 938
+ },
+ "surface/moon-hills-near": {
+  "w": 2408,
+  "h": 956
+ },
+ "surface/moon-grass": {
+  "w": 2408,
+  "h": 186
+ },
+ "surface/moon-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "load/frame": {
+  "w": 760,
+  "h": 198
+ },
+ "load/stone": {
+  "w": 761,
+  "h": 160
+ },
+ "load/gem": {
+  "w": 304,
+  "h": 297
+ },
+ "load/track": {
+  "w": 528,
+  "h": 220
+ },
+ "load/cog": {
+  "w": 217,
+  "h": 220
+ }
+}

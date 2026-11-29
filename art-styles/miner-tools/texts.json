@@ -1,0 +1,17 @@
+{
+ "date": "29 Nov 2026",
+ "blocked": "Not painted.",
+ "intro": "Gemini painted the same brief three ways: logo, drill rigs, surface base, ground tiles, ores, relics and a Moon globe, UI and cover, each style from one shared style block. All 21 boards are here. Eight of them broke part of the brief and say so under the image. Pick the direction before any production asset is painted.",
+ "rec_title": "Pick C, Neon Gem Cavern",
+ "rec_lead": "C leads A by a small margin on the scorecard. A is the safe choice if the bright surface scene matters more to you than the underground.",
+ "rec_reasons": ["<b>Readability at 390 px.</b> C separates every ore and gem by value and glow, and its UI has the strongest contrast. A holds up too, but its paper grain turns into noise at that size.","<b>The drill is animated by code.</b> C is flat facets plus a rim light, so the bit can spin, squash and recolour per skin. B bakes volume lighting into every sprite.","<b>Where the game is played.</b> Most of a run is underground, where C is at its best. The surface is its weak spot and needs the cave frame the sheet shows. A has the better surface.","<b>Cover.</b> The C cover has the highest contrast of the three: a warm rig on a dark cave, a big laughing face and glowing gems. B's cover is charming but washes out into pale sky on the right, and A's is busy. Only a CrazyGames cover experiment can settle this.","<b>One fix to brief in production.</b> Always ask for the cyan rim light on the rig. The re-rolled rig sheet lost it, and its violet drill bit sinks into the dark ground."],
+ "scorecard": [
+  {"name":"Readability at 390 px","scores":{"gouache":4,"clay":3,"neon":5},"why":{"gouache":"Outline holds, grain turns to noise.","clay":"Soft value shifts, no outline.","neon":"Facets and glow read at once."}},
+  {"name":"Animation-friendly (code-driven drill)","scores":{"gouache":4,"clay":2,"neon":5},"why":{"gouache":"Outlined flat parts split into layers.","clay":"Baked lighting breaks when it rotates or squashes.","neon":"Flat facets, glow as its own layer."}},
+  {"name":"Fit with the first planet scenes","scores":{"gouache":5,"clay":4,"neon":3},"why":{"gouache":"Meadow, desert and glacier are native.","clay":"Charming diorama, heavy for tiles.","neon":"Meadow needs a cave frame, space planets are ideal."}},
+  {"name":"Cover CTR on CrazyGames (estimate)","scores":{"gouache":4,"clay":3,"neon":5},"why":{"gouache":"Lively and clear, but busy.","clay":"Premium hero, low contrast on one side.","neon":"One bright hero on dark."}},
+  {"name":"Production consistency","scores":{"gouache":4,"clay":2,"neon":4},"why":{"gouache":"2 of 7 boards off-brief.","clay":"4 of 7 boards off-brief.","neon":"2 of 7 boards off-brief."}}
+ ],
+ "phone": [["brand","logo and rigs"],["ores","ore icons"],["ui","UI kit"],["cover","cover"]],
+ "log": ["Text-only prompts (this Google account setup refuses attachments), 16:9 at 1376 x 768 JPEG.","26 generations in total: gouache 9, clay 9, neon 8. Daily cap 150.","13 on the first account (crane.branston88): 8 of the boards shown are from it (A logo, surface, ores; B logo, ores; C surface, ground, ores).","13 on the second painting account: the other 13 boards (all relics, UI and covers; C logo; B surface; A and B ground).","Six optional re-rolls are still open (B ores, three relic boards, B and C UI). The second account hit its limit until 02:59.","Prompts for every sheet are in art-styles/<style>/PROMPTS.md."]
+}

@@ -1,0 +1,131 @@
+22:25:28 queue (21): gouache-brand clay-brand neon-brand gouache-surface clay-surface neon-surface gouache-ground clay-ground neon-ground gouache-ores clay-ores neon-ores gouache-relics clay-relics neon-relics gouache-ui clay-ui neon-ui gouache-cover clay-cover neon-cover; used today 1/150
+22:25:28 >>> gouache-brand attempt 1
+22:25:29     opening a new chat
+22:25:35     selecting the Create image tool
+22:25:46 ! could not find the Create image tool in the menu
+22:25:46     pasting the prompt
+22:25:48     sending
+22:26:15     downloading the image
+22:26:22 got 1376x768 jpg, 570 kB
+22:26:22 done gouache-brand: 1376x768 jpg
+22:26:22 throttle: 32 s
+22:26:54 >>> clay-brand attempt 1
+22:26:54     opening a new chat
+22:26:58     selecting the Create image tool
+22:27:08 ! could not find the Create image tool in the menu
+22:27:09     pasting the prompt
+22:27:13     sending
+22:27:59     downloading the image
+22:28:05 got 1376x768 jpg, 553 kB
+22:28:05 done clay-brand: 1376x768 jpg
+22:28:05 throttle: 21 s
+22:28:26 >>> neon-brand attempt 1
+22:28:27     opening a new chat
+22:28:30     selecting the Create image tool
+22:28:41 ! could not find the Create image tool in the menu
+22:28:41     pasting the prompt
+22:28:43     sending
+22:29:15     downloading the image
+22:29:29 got 1376x768 jpg, 547 kB
+22:29:29 done neon-brand: 1376x768 jpg
+22:29:29 throttle: 21 s
+22:29:50 >>> gouache-surface attempt 1
+22:29:50     opening a new chat
+22:29:53     selecting the Create image tool
+22:30:03 ! could not find the Create image tool in the menu
+22:30:03     pasting the prompt
+22:30:05     sending
+22:30:22     downloading the image
+22:30:25 got 1376x768 jpg, 781 kB
+22:30:25 done gouache-surface: 1376x768 jpg
+22:30:25 throttle: 34 s
+22:30:59 >>> clay-surface attempt 1
+22:30:59     opening a new chat
+22:31:03     selecting the Create image tool
+22:31:12 ! could not find the Create image tool in the menu
+22:31:13     pasting the prompt
+22:31:14     sending
+22:31:36     downloading the image
+22:31:39 got 1376x768 jpg, 566 kB
+22:31:39 done clay-surface: 1376x768 jpg
+22:31:39 throttle: 37 s
+22:32:16 >>> neon-surface attempt 1
+22:32:16     opening a new chat
+22:32:20     selecting the Create image tool
+22:32:29 ! could not find the Create image tool in the menu
+22:32:30     pasting the prompt
+22:32:31     sending
+22:32:50     downloading the image
+22:32:53 got 1376x768 jpg, 578 kB
+22:32:53 done neon-surface: 1376x768 jpg
+22:32:53 throttle: 25 s
+22:33:18 >>> gouache-ground attempt 1
+22:33:18     opening a new chat
+22:33:21     selecting the Create image tool
+22:33:30 ! could not find the Create image tool in the menu
+22:33:31     pasting the prompt
+22:33:32     sending
+22:33:50     downloading the image
+22:33:53 got 1376x768 jpg, 718 kB
+22:33:53 done gouache-ground: 1376x768 jpg
+22:33:53 throttle: 23 s
+22:34:16 >>> clay-ground attempt 1
+22:34:16     opening a new chat
+22:34:19     selecting the Create image tool
+22:34:27 ! could not find the Create image tool in the menu
+22:34:28     pasting the prompt
+22:34:29     sending
+22:35:02     downloading the image
+22:35:04 got 1376x768 jpg, 626 kB
+22:35:04 done clay-ground: 1376x768 jpg
+22:35:05 throttle: 22 s
+22:35:27 >>> neon-ground attempt 1
+22:35:27     opening a new chat
+22:35:31     selecting the Create image tool
+22:35:40 ! could not find the Create image tool in the menu
+22:35:41     pasting the prompt
+22:35:42     sending
+22:36:39     downloading the image
+22:36:41 got 1376x768 jpg, 411 kB
+22:36:41 done neon-ground: 1376x768 jpg
+22:36:41 throttle: 21 s
+22:37:02 >>> gouache-ores attempt 1
+22:37:02     opening a new chat
+22:37:06     selecting the Create image tool
+22:37:14 ! could not find the Create image tool in the menu
+22:37:15     pasting the prompt
+22:37:16     sending
+22:39:10     downloading the image
+22:39:14 got 1376x768 jpg, 577 kB
+22:39:14 done gouache-ores: 1376x768 jpg
+22:39:14 throttle: 24 s
+22:39:38 >>> clay-ores attempt 1
+22:39:38     opening a new chat
+22:39:42     selecting the Create image tool
+22:39:51 ! could not find the Create image tool in the menu
+22:39:52     pasting the prompt
+22:39:53     sending
+22:41:08     downloading the image
+22:41:10 got 1376x768 jpg, 430 kB
+22:41:10 done clay-ores: 1376x768 jpg
+22:41:10 throttle: 29 s
+22:41:39 >>> neon-ores attempt 1
+22:41:39     opening a new chat
+22:41:45     selecting the Create image tool
+22:41:54 ! could not find the Create image tool in the menu
+22:41:54     pasting the prompt
+22:41:56     sending
+22:42:16     downloading the image
+22:42:19 got 1376x768 jpg, 427 kB
+22:42:19 done neon-ores: 1376x768 jpg
+22:42:19 throttle: 34 s
+22:42:53 >>> gouache-relics attempt 1
+22:42:53     opening a new chat
+22:42:56     selecting the Create image tool
+22:43:05 ! could not find the Create image tool in the menu
+22:43:06     pasting the prompt
+22:43:07     sending
+22:43:17 ! FAILED gouache-relics: [QUOTA] Gemini says: Gemini hat gesagt
+
+I can create more images as soon as your limit resets. Check your usage in Settings.
+22:43:17 ! stopping: a problem the next job would hit too

@@ -1,0 +1,20 @@
+// Faces are bundled through @fontsource (see main.ts) — no runtime font CDN,
+// which Poki / Playables forbid. Baloo 2 covers Latin, Vietnamese and Devanagari, Nunito covers Cyrillic; every
+// other script falls through to a NAMED system face before the generic, so
+// CJK / Thai / Devanagari / Arabic never render as tofu.
+:root
+  --font-ui: 'Baloo 2', 'Nunito', 'Segoe UI', 'Noto Sans', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', 'Noto Sans Thai', 'Leelawadee UI', 'Noto Sans Devanagari', 'Nirmala UI', 'Noto Naskh Arabic', 'Segoe UI Arabic', system-ui, sans-serif
+  // The pixel face is Latin-only; the UI stack behind it names the system
+  // faces for every other script, so a translated label never falls to a
+  // generic monospace.
+  --font-pixel: 'Press Start 2P', var(--font-ui)
+
+// Greek: neither bundled face has Greek, so a Greek word would mix two faces.
+// Greek sets wholly in a system sans instead.
+html:lang(el)
+  --font-ui: 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, system-ui, sans-serif
+
+// Traditional Chinese: the Traditional faces before the Simplified ones, or
+// shared characters take the mainland glyph shapes.
+html:lang(zh-Hant)
+  --font-ui: 'Baloo 2', 'Nunito', 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', 'Hiragino Sans', system-ui, sans-serif

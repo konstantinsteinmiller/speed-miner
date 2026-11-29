@@ -1,0 +1,11 @@
+23:01:30 queue (14): neon-brand clay-surface gouache-ground clay-ground clay-ores gouache-relics clay-relics neon-relics gouache-ui clay-ui neon-ui gouache-cover clay-cover neon-cover; used today 13/150
+23:01:30 >>> neon-brand attempt 1
+23:01:30     opening a new chat
+23:01:34     selecting the Create image tool
+23:01:43 ! could not find the Create image tool in the menu
+23:01:44     pasting the prompt
+23:01:44     sending
+23:01:55 ! FAILED neon-brand: [QUOTA] Gemini says: Gemini hat gesagt
+
+I can create more images as soon as your limit resets. Check your usage in Settings.
+23:01:55 ! stopping: a problem the next job would hit too

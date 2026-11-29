@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+  <meta charset="UTF-8">
+  <!-- Forced-dark prevention (see src/use/useForcedDarkModeGuard.ts). Both stay
+       above every script and ship on EVERY build, Poki included (Poki only
+       forbids the CSP meta). "dark only" makes Chromium auto-dark leave the
+       page alone on a dark OS; darkreader-lock makes Dark Reader's default
+       (Dynamic) mode back off. What they cannot stop, the guard detects. -->
+  <meta name="color-scheme" content="dark only">
+  <meta name="darkreader-lock">
+  <link rel="icon" type="image/png" href="/images/brand/icon-192.png">
+  <!--
+    YouTube Playables SDK. Kept ONLY on the Playgama build — that archive is
+    also the Playables submission — and stripped from every other build by
+    vite.config.ts. Load-bearing there: the Playgama Bridge's `youtube`
+    adapter waits for `window.ytgame` with a 100ms poll that has NO timeout,
+    so without this tag `bridge.initialize()` never settles and the game
+    "does not start". YouTube requires it before any game code, hence the
+    position.
+  -->
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <!--
+    Web Storage shim. MUST stay the first of OUR scripts and MUST stay a
+    classic (non-module) tag: module scripts are deferred, so a shim installed
+    from inside the module graph runs AFTER the entry chunk's static imports
+    have already evaluated — and several of those read `localStorage` at
+    module scope (`useMatch.ts`). On YouTube Playables `window.localStorage`
+    is **null**, not absent, so those reads throw before `bootstrap()` gets a
+    chance to defend itself. Ships on every build: sandboxed iframes and
+    blocked-storage embeds fail identically.
+  -->
+  <script src="/js/storage-shim.js"></script>
+  <!-- CSP meta tag injected by vite.config.ts at build time -->
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0e101c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Speed Miner">
+  <link rel="manifest" href="/manifest.json">
+  <!-- the logo both splashes show (this static one, then FLogoProgress): requested with the page, high priority -->
+  <link rel="preload" as="image" href="/images/brand/speed-miner-logo.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/brand/loader-bg.webp" type="image/webp">
+  <!-- the painted loading bar: small, and it is what the player watches -->
+  <link rel="preload" as="image" href="/images/brand/load-frame.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/brand/load-head.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/brand/load-tank.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/brand/load-cog.webp" type="image/webp">
+  <link rel="preload" as="image" href="/images/brand/load-stone.webp" type="image/webp">
+  <link rel="preload" as="image" href="/images/brand/load-gem.webp" type="image/webp">
+  <title>Speed Miner</title>
+  <style>
+      /* The page backdrop sits on <html>, not <body>: Poki's playtest recorder lays a snapshot of <body> (canvases left out,
+         background colour cleared, but NOT its background image) over the canvas it films (src/utils/pokiRecording.ts). */
+      body { margin: 0; outline: none; }
+      html {
+          background-color: #2a170c;
+          background-image: radial-gradient(ellipse at 50% 40%, #6a4326 0%, #3d2414 50%, #1c0f07 100%);
+          outline: none;
+      }
+      #static-splash {
+          position: fixed; inset: 0; z-index: 9999;
+          display: flex; align-items: center; justify-content: center;
+          background: transparent;
+          transition: opacity 0.4s ease-out;
+      }
+      #static-splash.hidden { opacity: 0; pointer-events: none; }
+      #static-splash .splash-logo-img { width: min(70vmin, 384px); height: auto; animation: splash-breathe 1.6s ease-in-out infinite; }
+      /* What a player sees first, and on a slow machine for seconds: the logo, a bar and a percentage. Every moving part is a
+         transform / opacity animation, which the compositor keeps running while the main thread parses the bundle. The bar
+         slides (.indet) until the loader reports its first real number, then fills. */
+      #static-splash .splash-stack { position: relative; display: flex; justify-content: center; }
+      #static-splash .splash-meter {
+          position: absolute; top: 100%; left: 50%; width: min(86vmin, 400px); margin-top: 14px; transform: translateX(-50%);
+          display: flex; flex-direction: column; align-items: center; gap: 4px;
+      }
+      /* the bar: a painted wooden frame; the player's bit bores through the rock in it, towards a diamond */
+      #static-splash .splash-bar { position: relative; width: 100%; aspect-ratio: 560 / 146; background: url(/images/brand/load-frame.webp) center / 100% 100% no-repeat; }
+      #static-splash .splash-trough { position: absolute; left: 6.6%; right: 6.8%; top: 28.8%; bottom: 32.2%; overflow: hidden; border-radius: 999px; background: #7a6656 url(/images/brand/load-stone.webp) center / 100% 135% no-repeat; }
+      #static-splash .splash-bar-fill { position: absolute; inset: 0; background: linear-gradient(180deg, #120804, #2e180c 60%, #4a2a14); transform-origin: left center; transform: scaleX(calc(0.339 + var(--p, 0) * 0.00543)); transition: transform var(--d, .3s) linear; }
+      /* the drill rides a little crawler: the miner's capsule on a platform, wheels turning, the bit boring ahead.
+         Positions are in the vehicle picture's own units (190 x 112). */
+      /* The drive itself is a transform on a bar-wide layer: the compositor keeps it gliding while the main thread is busy
+         starting the game. --d is how long this stretch takes (set with --p by the loader). */
+      #static-splash .splash-drive { position: absolute; inset: 0; transform: translateX(calc(var(--p, 0) * 0.47%)); transition: transform var(--d, .3s) linear; will-change: transform; }
+      #static-splash .splash-rig {
+          position: absolute; bottom: 24%; height: 80%; aspect-ratio: 190 / 112; left: 36%; transform: translateX(-80%);
+          animation: splash-rumble .16s linear infinite; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55));
+      }
+      #static-splash .splash-body { position: absolute; inset: 0; background: url(/images/brand/load-tank.webp) center / 100% 100% no-repeat; }
+      #static-splash .splash-cog { position: absolute; aspect-ratio: 1; width: 16.3%; background: url(/images/brand/load-cog.webp) center / contain no-repeat; translate: -50% -50%; animation: splash-roll .7s linear infinite; }
+      #static-splash .splash-cog:nth-of-type(2) { left: 16.7%; top: 73%; }
+      #static-splash .splash-cog:nth-of-type(3) { left: 45.7%; top: 78.6%; width: 12.6%; }
+      #static-splash .splash-cog:nth-of-type(4) { left: 63.5%; top: 73%; }
+      #static-splash .splash-bit { position: absolute; left: 41%; top: 26%; width: 39%; aspect-ratio: 91 / 56; background: url(/images/brand/load-head.webp) 0 0 / 800% 100% no-repeat; animation: splash-bore .4s steps(8) infinite; }
+      #static-splash .splash-bit::before, #static-splash .splash-bit::after {
+          content: ''; position: absolute; right: 2%; top: 45%; width: 11%; aspect-ratio: 1; border-radius: 30%; background: #ffd23f; border: 1.5px solid #3b2416; animation: splash-chip .45s ease-out infinite;
+      }
+      #static-splash .splash-bit::after { background: #c9a583; animation-delay: -.22s; --y: 260%; }
+      #static-splash .splash-gem { position: absolute; right: 2.5%; top: 18%; height: 62%; aspect-ratio: 96 / 94; background: url(/images/brand/load-gem.webp) center / contain no-repeat; filter: grayscale(.55) brightness(.8); transition: filter .2s; }
+      #static-splash.full .splash-gem { filter: drop-shadow(0 0 8px #bfefff) brightness(1.15); animation: splash-gem .5s cubic-bezier(.3,1.7,.5,1) both; }
+      /* the loading screen underneath has its own percentage: while the logos cross-fade, only one number may show */
+      #static-splash.hidden .splash-meter { opacity: 0; transition: none; }
+      #static-splash .splash-pct { min-height: 22px; font: 800 20px/22px 'Baloo 2', ui-rounded, system-ui, sans-serif; color: #ffd23a; text-shadow: 0 0 3px #3b2416, 0 2px 0 #3b2416; }
+      #static-splash .splash-quote {
+          min-height: 2.6em; max-width: 92vw; text-align: center; font: 800 clamp(15px, 4.4vmin, 22px)/1.25 'Baloo 2', ui-rounded, 'Comic Sans MS', system-ui, sans-serif;
+          color: #fff3c9; -webkit-text-stroke: 5px #3b2416; paint-order: stroke fill; text-shadow: 0 3px 0 #3b2416; rotate: -2deg; animation: splash-wobble 1.8s ease-in-out infinite;
+      }
+      /* before the first number: creep forward once, never back (the loader takes over from wherever this got to) */
+      #static-splash.indet .splash-bar-fill { animation: splash-dig 2.5s linear forwards; }
+      #static-splash.indet .splash-drive { animation: splash-go 2.5s linear forwards; }
+      @keyframes splash-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes splash-bore { to { background-position: 114.2857% 0; } }
+      @keyframes splash-chip { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-180%, var(--y, -280%)) rotate(160deg); opacity: 0; } }
+      @keyframes splash-dig { from { transform: scaleX(0.339); } to { transform: scaleX(0.4476); } }
+      @keyframes splash-roll { to { rotate: 360deg; } }
+      @keyframes splash-rumble { 50% { translate: 0 1px; } }
+      @keyframes splash-go { from { transform: translateX(0); } to { transform: translateX(9.4%); } }
+      @keyframes splash-gem { 0% { transform: scale(1); } 55% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(1.15); } }
+      @keyframes splash-wobble { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05) rotate(1.5deg); } }
+      @media (prefers-reduced-motion: reduce) {
+          #static-splash .splash-logo-img, #static-splash .splash-rig, #static-splash .splash-cog, #static-splash .splash-bit, #static-splash .splash-bit::before, #static-splash .splash-bit::after, #static-splash .splash-quote, #static-splash.indet .splash-bar-fill, #static-splash.indet .splash-drive { animation: none; }
+      }
+
+      /* ── the loading screen's world: the painted cave and three little miners digging down through it ── */
+      #loader-scene { position: fixed; inset: 0; z-index: 140; overflow: hidden; background-size: cover; background-position: center; transition: opacity .45s ease-out; }
+      #loader-scene.hidden { opacity: 0; pointer-events: none; }
+      #loader-scene .ls-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ls-sink 14s ease-in-out infinite alternate; }
+      #loader-scene .ls-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 45% at 50% 48%, rgba(20,9,4,.55) 0%, rgba(20,9,4,.2) 60%, rgba(20,9,4,.55) 100%); }
+      #loader-scene .ls-miner { position: absolute; top: 0; width: var(--w); transform: translateY(-45vh); animation: ls-dig var(--t) linear var(--d) infinite; }
+      #loader-scene .ls-m1 { left: 11%; --w: clamp(56px, 9vmin, 104px); --t: 7.5s; --d: -2.2s; }
+      #loader-scene .ls-m2 { right: 12%; --w: clamp(46px, 7.5vmin, 86px); --t: 9.5s; --d: -6s; }
+      #loader-scene .ls-m3 { right: 27%; --w: clamp(30px, 5vmin, 56px); --t: 12s; --d: -3.5s; opacity: .8; }
+      #loader-scene .ls-rig { width: 100%; animation: ls-shake .11s linear infinite; filter: drop-shadow(0 6px 5px rgba(0,0,0,.55)); }
+      #loader-scene .ls-shaft { position: absolute; left: 18%; right: 18%; bottom: 45%; height: 120vh; border-radius: 40% 40% 0 0; background: linear-gradient(180deg, rgba(25,12,5,0), rgba(25,12,5,.75) 45%, rgba(25,12,5,.92)); }
+      #loader-scene .ls-chip { position: absolute; left: 50%; bottom: 4%; width: 11%; aspect-ratio: 1; border-radius: 30%; background: #c58a4e; border: 2px solid #3b2416; animation: ls-chip .55s ease-out infinite; }
+      #loader-scene .ls-chip:nth-of-type(3) { animation-delay: -.18s; --x: -220%; background: #ffd23f; }
+      #loader-scene .ls-chip:nth-of-type(4) { animation-delay: -.36s; --x: 90%; }
+      @keyframes ls-dig { from { transform: translateY(-45vh); } to { transform: translateY(118vh); } }
+      @keyframes ls-shake { 0%, 100% { transform: translate(0, 0) rotate(-1.4deg); } 50% { transform: translate(1px, 1px) rotate(1.4deg); } }
+      @keyframes ls-chip { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--x, 220%), -320%) scale(.4) rotate(200deg); opacity: 0; } }
+      @keyframes ls-sink { from { transform: scale(1.04) translateY(0); } to { transform: scale(1.1) translateY(-2%); } }
+      @media (prefers-reduced-motion: reduce) { #loader-scene .ls-bg, #loader-scene .ls-rig, #loader-scene .ls-chip { animation: none; } #loader-scene .ls-miner { animation: none; transform: translateY(30vh); } }
+  </style>
+</head>
+<body>
+<!-- loader:start (written by scripts/art/miner/loader.mjs) -->
+<style>#loader-scene .ls-rig{display:block;position:relative;aspect-ratio:126/210;background:url(data:image/webp;base64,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) center/contain no-repeat}</style>
+<div id="loader-scene" aria-hidden="true" style="background-image:url(data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAADQBgCdASooABYAPslSoUunpKMhsBqtUPAZCWgAnTlBVHLgAELPJetxbGs231DPIQFMf1SjsykCBFRJbNrZTXgA/upGPO6SliygQuyHQh7A4raW1x3uWVB6dWRpWjhNIhsi2Po5jp17rqy1SOuY2+DJQeSa4MrcjIPKlYfisBbXHWnslweoau8DR2fg4OZsW4lLeGKaFRmgokPWzONtUK/yeI5mf+bLIElC0DyEhNtbrio7oMoY7hOyaUMChgzJ1TEref6Qmdt5DIAAAAA=)">
+  <img class="ls-bg" src="/images/brand/loader-bg.webp" alt="" fetchpriority="high">
+  <div class="ls-miner ls-m1"><i class="ls-shaft"></i><i class="ls-chip"></i><i class="ls-chip"></i><i class="ls-chip"></i><b class="ls-rig"></b></div><div class="ls-miner ls-m2"><i class="ls-shaft"></i><i class="ls-chip"></i><i class="ls-chip"></i><i class="ls-chip"></i><b class="ls-rig"></b></div><div class="ls-miner ls-m3"><i class="ls-shaft"></i><i class="ls-chip"></i><i class="ls-chip"></i><i class="ls-chip"></i><b class="ls-rig"></b></div>
+  <div class="ls-shade"></div>
+</div>
+<!-- loader:end -->
+<div id="static-splash" class="indet">
+  <div class="splash-stack">
+  <img class="splash-logo-img" alt="Speed Miner" draggable="false" src="/images/brand/speed-miner-logo.webp" width="603" height="400">
+  <div class="splash-meter">
+    <div class="splash-bar"><div class="splash-trough"><div class="splash-bar-fill"></div></div><div class="splash-drive"><div class="splash-rig"><i class="splash-body"></i><i class="splash-cog"></i><i class="splash-cog"></i><i class="splash-cog"></i><i class="splash-bit"></i></div></div><i class="splash-gem"></i></div>
+    <div class="splash-pct"></div>
+    <div class="splash-quote"></div>
+  </div>
+  </div>
+</div>
+<!-- Load the SDK before your game code -->
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<!-- No Playgama Bridge tag: v2 is bundled from the @playgama/bridge npm
+     package (see src/utils/playgamaBridgeLoader.ts). The CDN build fetches
+     adapter chunks at runtime and posts to api.playgama.com, neither of which
+     YouTube Playables permits — and the Playgama archive IS the Playables
+     submission. -->
+<!-- Load the SDK before your game code -->
+<script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>
+<!-- Poki SDK - stripped for non-Poki builds by vite.config.ts -->
+<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+<div id="app"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

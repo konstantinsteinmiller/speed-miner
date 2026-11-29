@@ -1,0 +1,148 @@
+<meta charset="utf-8">
+<title>Speed Miner Art Styles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout concept: a studio review wall. Style cards first, then one row per game element with the three styles side by side, then the verdict. */
+:root{
+  --bg:#f3f1ee; --surface:#ffffff; --surface2:#ebe8e3; --fg:#1d1a17; --muted:#6a645d; --line:#d9d4cc;
+  --accent:#c2410c; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --pad:#d9d5ce; --pad2:#cfcac2;
+  --a:#b9692f; --b:#e08a1e; --c:#0e9fb8;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14120f; --surface:#1d1a16; --surface2:#26221d; --fg:#f1ede6; --muted:#a29a8e; --line:#38332c;
+  --accent:#ff8a4c; --good:#4ade80; --warn:#f2a64b; --bad:#f87171; --pad:#2d2924; --pad2:#272320;
+  --a:#d9894a; --b:#f2a93a; --c:#35d0e8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14120f; --surface:#1d1a16; --surface2:#26221d; --fg:#f1ede6; --muted:#a29a8e; --line:#38332c;
+  --accent:#ff8a4c; --good:#4ade80; --warn:#f2a64b; --bad:#f87171; --pad:#2d2924; --pad2:#272320;
+  --a:#d9894a; --b:#f2a93a; --c:#35d0e8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--body);margin:0;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px}
+p{margin:0}
+.lead{color:var(--muted);max-width:72ch;margin-top:12px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.sub{color:var(--muted);max-width:72ch}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.rec h2{margin:0}
+.rec ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:78ch}
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.style{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.style header{display:flex;gap:12px;align-items:center}
+.letter{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:700 18px var(--display);color:#fff;flex:none}
+.s-gouache .letter{background:var(--a)} .s-clay .letter{background:var(--b)} .s-neon .letter{background:#0a0816;color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.tag{color:var(--muted);font-size:13px}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 10px}
+.chips li{display:flex;align-items:center;gap:6px;font-size:12px}
+.chips i{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);flex:none}
+.chips small{display:block;color:var(--muted);font-size:10.5px;line-height:1.1}
+.style dl{margin:0;display:grid;grid-template-columns:62px 1fr;gap:6px 10px;font-size:13px}
+.style dt{color:var(--muted);font-weight:600}.style dd{margin:0}
+.pro,.con{font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--surface2)}
+.pro b{color:var(--good)}.con b{color:var(--bad)}
+.pro b,.con b{margin-right:6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.group{display:flex;flex-direction:column;gap:12px}
+.ghead p{color:var(--muted);font-size:14px;margin-top:2px;max-width:80ch}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+.fig{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fig .zoom{all:unset;display:block;cursor:zoom-in;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface2);aspect-ratio:16/9;max-width:100%}
+.fig .zoom:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fig.keyed .zoom{background:repeating-conic-gradient(var(--pad) 0 25%,var(--pad2) 0 50%) 0 0/22px 22px}
+.fig img{width:100%;height:100%;object-fit:contain;display:block}
+.fig figcaption{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.fig figcaption b{color:var(--fg);margin-right:4px}
+.v{font-size:11px;font-variant-numeric:tabular-nums;text-align:right}
+.ph{aspect-ratio:16/9;border:1px dashed var(--line);border-radius:10px;display:grid;place-content:center;text-align:center;gap:4px;color:var(--muted);padding:12px}
+.ph small{font-size:12px}
+.phone{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.ph390{margin:0;flex:0 0 auto;max-width:100%}
+.ph390 .frame{width:390px;max-width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
+.ph390 img{display:block;width:100%;height:auto}
+.ph390 figcaption{font-size:13px;color:var(--muted);margin-top:5px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tbody th{width:19%;font-weight:600}
+tr:last-child>*{border-bottom:0}
+.score{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 13px var(--display);margin-right:8px;float:left;color:#fff;font-variant-numeric:tabular-nums}
+.sc1,.sc2{background:var(--bad)}.sc3{background:var(--warn)}.sc4,.sc5{background:var(--good)}
+.why{display:block;overflow:hidden;color:var(--fg)}
+.tot{font-size:15px}
+.small{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box table{min-width:0}
+.vd{font-weight:600}.vd-sharp{color:var(--good)}.vd-soft{color:var(--warn)}.vd-blurry{color:var(--bad)}
+ul.log{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.lb{position:fixed;inset:0;background:rgba(8,7,6,.92);display:none;place-items:center;z-index:50;padding:16px;cursor:zoom-out}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#3a3631 0 25%,#2c2925 0 50%) 0 0/22px 22px}
+@media(prefers-reduced-motion:no-preference){.fig .zoom img{transition:transform .25s}.fig .zoom:hover img{transform:scale(1.02)}}
+</style>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Phase 2 · Art direction</div>
+  <h1>Speed Miner: three painted styles</h1>
+  <p class="lead">{{INTRO}}</p>
+</header>
+
+<section class="rec">
+  <div class="eyebrow">Recommendation</div>
+  <h2>{{REC_TITLE}}</h2>
+  <p>{{REC_LEAD}}</p>
+  <ol>{{REC_REASONS}}</ol>
+</section>
+
+<section>
+  <h2>The three styles</h2>
+  <p class="sub" style="margin-bottom:16px">Each style has one shared block that every sheet was painted from. Palette, line, light, texture and what it forbids.</p>
+  <div class="styles">{{CARDS}}</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:34px">
+  <div><h2>Every element, side by side</h2><p class="sub">Tap any image for full size. Isolated-object sheets of styles A and B were painted on a magenta key and cut out; they sit on a grey checker so edges and halos are visible. Style C was painted on its own dark ground.</p></div>
+  {{GROUPS}}
+</section>
+
+<section>
+  <h2>At phone size (390 px wide)</h2>
+  <p class="sub" style="margin-bottom:16px">The same sheets shrunk to the width of a phone. Look for what survives: outline weight, the face in the dome, the gem silhouettes, the button labels.</p>
+  <div class="phone">{{PHONE}}</div>
+</section>
+
+<section>
+  <h2>Scorecard for this game</h2>
+  <p class="sub" style="margin-bottom:16px">1 to 5 per criterion, judged from the sheets above. These are design judgements, not playtest data.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>A · Toy Diorama Gouache</th><th>B · Clay Gloss 3D</th><th>C · Neon Gem Cavern</th></tr></thead>
+    <tbody>{{SCORE_ROWS}}<tr><th scope="row">Total</th>{{SCORE_TOTALS}}</tr></tbody>
+  </table></div>
+</section>
+
+<section class="small">
+  <div class="box"><h3>Sharpness probe</h3><p class="sub">render-sharpness-guard image check on each returned sheet (1376 x 768, as delivered by Gemini).</p><table><tbody>{{SHARP}}</tbody></table></div>
+  <div class="box"><h3>How it was made</h3><ul class="log">{{LOG}}</ul></div>
+</section>
+<p class="sub">Generated {{DATE}} with Art Desk (Gemini web app). Style exploration only: no production asset was painted and no game code changed.</p>
+</div>
+<div class="lb" id="lb" role="dialog" aria-label="Full size image"><img alt=""></div>
+<script>
+(function(){
+  var lb=document.getElementById('lb'),im=lb.querySelector('img');
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.zoom');
+    if(b){im.src=b.getAttribute('data-src');lb.classList.add('on');return}
+    if(lb.classList.contains('on'))lb.classList.remove('on');
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+})();
+</script>
+</body>

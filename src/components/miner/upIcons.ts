@@ -1,0 +1,10 @@
+// Inline SVG icons of the five upgrades (shop rows).
+export const UP_ICONS: Record<string, string> = {
+  drill: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 3h12v5H6z' fill='#ffc12e' stroke='#2a1c00' stroke-width='1.4'/><path d='M6 8h12l-6 14z' fill='#d7dee8' stroke='#2a1c00' stroke-width='1.4'/><path d='M8 11l8 2M9.5 15l5 1.5' stroke='#7a8492' stroke-width='1.6'/></svg>",
+  engine: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='7' width='15' height='11' rx='2' fill='#ff8a1f' stroke='#2a1c00' stroke-width='1.4'/><rect x='6' y='4' width='6' height='3' fill='#555' stroke='#2a1c00' stroke-width='1.2'/><path d='M18 10h3v5h-3' fill='#888' stroke='#2a1c00' stroke-width='1.2'/><path d='M11 9l-3 4h3l-2 4 5-5h-3l2-3z' fill='#fff3a0'/></svg>",
+  tank: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='5' y='5' width='14' height='17' rx='3' fill='#ff5a4a' stroke='#400' stroke-width='1.4'/><rect x='9.5' y='1.8' width='5' height='3.4' fill='#ffd23f' stroke='#400' stroke-width='1.2'/><rect x='7' y='8' width='3' height='11' rx='1.4' fill='#ffb0a0'/></svg>",
+  cargo: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 8l9-5 9 5v9l-9 5-9-5z' fill='#c9884a' stroke='#402010' stroke-width='1.4'/><path d='M3 8l9 5 9-5M12 13v9' stroke='#402010' stroke-width='1.4' fill='none'/><circle cx='16' cy='7' r='2.2' fill='#9fefff' stroke='#123' stroke-width='1'/></svg>",
+  rig: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 21h20' stroke='#2a1c00' stroke-width='1.6'/><path d='M8 21l4-11 4 11' stroke='#4a4d5c' stroke-width='1.8' fill='none'/><rect x='3' y='7' width='16' height='3' rx='1.4' fill='#ff8a1f' stroke='#2a1c00' stroke-width='1.2' transform='rotate(-12 11 8.5)'/><circle cx='19' cy='17' r='3' fill='#33c3ff' stroke='#123' stroke-width='1.2'/><text x='19' y='19' font-size='5' text-anchor='middle' fill='#04263d' font-weight='bold'>$</text></svg>",
+}
+
+export const svgUrl = (s: string): string => `url("data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, '%27')}")`

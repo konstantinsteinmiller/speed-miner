@@ -1,0 +1,5 @@
+@import "tailwindcss";
+/* never scan the art workbench or the archived games for class names (a write there would reload the page) */
+@source not "../../../art-styles";
+@source not "../../../_volt-donor";
+@source not "../../../old-tech-game-root";

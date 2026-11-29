@@ -1,0 +1,43 @@
+## clay-brand
+OVERALL SHARP (mean acutance drop 0.182; sharp ≥ 0.18, blurry < 0.12)
+## clay-cover
+OVERALL SOFT (mean acutance drop 0.168; sharp ≥ 0.18, blurry < 0.12)
+## clay-ground
+OVERALL SOFT (mean acutance drop 0.163; sharp ≥ 0.18, blurry < 0.12)
+## clay-ores
+OVERALL SOFT (mean acutance drop 0.158; sharp ≥ 0.18, blurry < 0.12)
+## clay-relics
+OVERALL SOFT (mean acutance drop 0.168; sharp ≥ 0.18, blurry < 0.12)
+## clay-surface
+OVERALL SHARP (mean acutance drop 0.190; sharp ≥ 0.18, blurry < 0.12)
+## clay-ui
+OVERALL SHARP (mean acutance drop 0.223; sharp ≥ 0.18, blurry < 0.12)
+## gouache-brand
+OVERALL SHARP (mean acutance drop 0.191; sharp ≥ 0.18, blurry < 0.12)
+## gouache-cover
+OVERALL SHARP (mean acutance drop 0.220; sharp ≥ 0.18, blurry < 0.12)
+## gouache-ground
+OVERALL SHARP (mean acutance drop 0.186; sharp ≥ 0.18, blurry < 0.12)
+## gouache-ores
+OVERALL SHARP (mean acutance drop 0.187; sharp ≥ 0.18, blurry < 0.12)
+## gouache-relics
+OVERALL SHARP (mean acutance drop 0.212; sharp ≥ 0.18, blurry < 0.12)
+## gouache-surface
+OVERALL SHARP (mean acutance drop 0.205; sharp ≥ 0.18, blurry < 0.12)
+## gouache-ui
+OVERALL SHARP (mean acutance drop 0.193; sharp ≥ 0.18, blurry < 0.12)
+## neon-brand
+OVERALL SHARP (mean acutance drop 0.213; sharp ≥ 0.18, blurry < 0.12)
+## neon-cover
+OVERALL SHARP (mean acutance drop 0.216; sharp ≥ 0.18, blurry < 0.12)
+## neon-ground
+OVERALL SHARP (mean acutance drop 0.200; sharp ≥ 0.18, blurry < 0.12)
+## neon-ores
+OVERALL SHARP (mean acutance drop 0.212; sharp ≥ 0.18, blurry < 0.12)
+## neon-relics
+OVERALL SHARP (mean acutance drop 0.222; sharp ≥ 0.18, blurry < 0.12)
+## neon-surface
+OVERALL SHARP (mean acutance drop 0.235; sharp ≥ 0.18, blurry < 0.12)
+## neon-ui
+OVERALL SHARP (mean acutance drop 0.217; sharp ≥ 0.18, blurry < 0.12)
+DONE

@@ -1,0 +1,395 @@
+/**
+ * The Speed Miner production art manifest: every sheet, its prompt, and the sprite name of every drawing on it.
+ * Style A "Toy Diorama Gouache" (owner's pick, 2026-11-29). Prompts are text-only (the account refuses attachments).
+ *
+ *   node scripts/art/miner/paint.mjs            # paint what is missing
+ *   node scripts/art/miner/slice.mjs            # cut every painted sheet into public/images/art/<kind>/<name>.webp
+ */
+import { STYLES } from '../../../art-styles/miner-tools/styles.mjs'
+
+export const OUT_DIR = 'public/images/art'
+export const INDEX_FILE = 'src/game/miner/art-index.json'
+export const PAINTED_DIR = 'art-sheets/painted'
+
+const STYLE = STYLES.gouache.block
+
+const BG = `BACKGROUND - read this first. Fill every pixel that is not part of a drawing with solid, flat, pure magenta #FF00FF (red 255, green 0, blue 255), edge to edge, like a green screen. Not pink, not mauve. Never transparent or a checkerboard, never white, never a card or rectangle behind a drawing. No ground shadow, no vignette, no gradient, no glow spreading into the magenta. The artwork itself contains NO magenta, hot pink or purple-pink.`
+
+const NO_TEXT = `NO TEXT anywhere: no captions, labels, numbers, names, watermark, frames, borders or divider lines.`
+
+// a leading "TITLE:" invites the painter to letter it above the drawing
+const plain = (d) => d.replace(/^[A-Z0-9' -]+:\s*/, '').replace(/^./, (c) => c.toLowerCase())
+
+const grid = (cols, rows, items) => `WHAT COMES BACK: ONE picture holding exactly ${items.length} separate drawings in a strict ${cols} x ${rows} grid (${cols} columns, ${rows} rows), read left to right, top to bottom. Every drawing is centred in its own cell, roughly the same size, with a wide magenta gap to its neighbours; nothing touches or overlaps another drawing or the picture edge.
+
+THE ${items.length} DRAWINGS, in reading order:
+${items.map(([, d], i) => `${i + 1}. ${plain(d)}`).join('\n')}
+
+The numbered list only tells you WHAT to paint and in which order. Never write those words, titles or numbers into the picture.`
+
+const sheet = ({ id, kind, cols, rows, items, intro, aspect = 'landscape 16:9, 1376 x 768 pixels', maxH = 256, extra = '', keepText = false, upscale = 0 }) => ({
+  id, kind, maxH, keepText, upscale, mode: 'grid',
+  rows: Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => items[r * cols + c]?.[0] ?? null)),
+  captions: false,
+  prompt: [intro, grid(cols, rows, items), STYLE, extra, BG, NO_TEXT,
+    `BEFORE YOU CALL IT DONE: count the drawings (exactly ${items.length}), check there is no text, check nothing is cut off. OUTPUT: one image, ${aspect}.`].filter(Boolean).join('\n\n')
+})
+
+const texture = (id, name, what) => ({
+  id, kind: 'ground', mode: 'texture', name, maxW: 1024,
+  prompt: [
+    `WHAT COMES BACK: ONE square 1024 x 1024 SEAMLESS GAME TEXTURE that fills the ENTIRE picture edge to edge: the cross-section of solid underground material seen flat from the front, as in a 2D digging game: ${what}`,
+    `It must tile: the detail is spread EVENLY over the whole square, no centre of interest, no large single object, no border, no vignette, no frame, no lighting gradient from one side to the other, no sky, no surface, no characters, no ore crystals bigger than a pebble (collectibles are drawn separately on top).`,
+    `It is a BACKGROUND that collectible gems are drawn on top of: keep contrast LOW and calm, soft brush mottling and a FEW small pebbles, details about 3 to 8 percent of the picture width.`,
+    `STRICTLY ONE COLOUR FAMILY: every pebble, crack and fleck is only a slightly lighter or darker shade of the base material. NO blue, green, yellow, orange or red coloured stones, NO gems, nothing that looks collectable (unless the description above names it).`,
+    `COMPLETELY EVEN LIGHT: the same brightness in every corner; no light spot, no sun glow, no bright or dark corner, no gradient.`,
+    STYLE.replace(/- Line:.*\n/, '- Line: only the small pebbles and cracks carry a thin soft dark outline; the base material has none.\n'),
+    NO_TEXT
+  ].join('\n\n')
+})
+
+const PLAYER = `GAME CONTEXT: "Speed Miner", a cheerful digging game. The player is a small chunky DRILL CAPSULE that drills straight DOWN. It is built from separate toy-like parts that the game assembles and animates, so each part is drawn alone. Flat FRONT view, perfectly upright and left-right symmetrical, no perspective.`
+
+export const SHEETS = [
+  sheet({
+    id: 'rig', kind: 'rig', cols: 4, rows: 1, maxH: 384,
+    intro: PLAYER,
+    items: [
+      ['hull', 'THE CAPSULE HULL: a chubby upright rounded capsule body, slightly wider at the bottom, sunny orange-yellow painted metal with a few big rivets, a short stubby antenna on top, and in its middle one LARGE EMPTY round porthole opening: just a thick metal ring with a flat dark navy inside. No miner, no vents, no drill.'],
+      ['window', 'THE PORTHOLE WINDOW alone, a perfect circle: a thick riveted brass ring with light blue glass, and behind the glass a cute smiling miner face with a yellow hard-hat with a lamp, one glass highlight.'],
+      ['vent', 'ONE PNEUMATIC SIDE THRUSTER VENT alone, for the LEFT side of the capsule: a short chunky grey steel nozzle pointing to the LEFT, with a round mounting flange on its right side, two ribbed bellows rings and a dark opening on the left end. No steam or smoke.'],
+      ['deck', 'THE DRILL PLATFORM alone: a wide, flat, sturdy steel deck seen from the front, much wider than tall (about 3 to 1), with a yellow-and-black hazard stripe along its front, two small round gears at the ends and a round mounting socket under its middle. No drill bit, no capsule.']
+    ]
+  }),
+  sheet({
+    id: 'heads', kind: 'head', cols: 3, rows: 2, maxH: 320, aspect: 'landscape 3:2, 1264 x 843 pixels',
+    intro: `${PLAYER}\nThis sheet holds the SIX interchangeable DRILL HEADS that mount under the platform. Every head has a short flat round mounting collar at its TOP and points STRAIGHT DOWN.`,
+    items: [
+      ['driller', 'STANDARD DRILL: one big silver-steel spiral cone, tip pointing down.'],
+      ['tunnel', 'TUNNEL BORER: two fat orange-and-steel spiral cones side by side under one wide collar, noticeably wider than the standard drill.'],
+      ['magnet', 'MAGNET DRILL: a spiral cone with a big red horseshoe magnet with silver pole tips wrapped around its collar.'],
+      ['laser', 'LASER DRILL: a slim steel cone ending in a bright turquoise crystal lens at the tip, with two coils around it.'],
+      ['blaster', 'BLAST DRILL: a stout cone with a ring of red dynamite sticks and short fuses strapped around the collar.'],
+      ['crusher', 'CORE CRUSHER: a very wide, heavy triple-cone drill of dark steel with gold bands, three spiral cones side by side, the middle one largest.']
+    ]
+  }),
+  sheet({
+    id: 'ores-a', kind: 'ore', cols: 4, rows: 2,
+    intro: 'ORE AND GEM CLUSTERS for a 2D digging game: each is one compact cluster of three chunks that touch each other, readable at 48 pixels, each with its own unmistakable colour and shape. ONLY the chunks themselves: absolutely NO stone slab, rock base, plate, disc or shadow behind or under them. EXACTLY EIGHT clusters in TWO rows of FOUR, not twelve.',
+    items: [['coal', 'COAL: three matte black-blue angular lumps.'], ['copper', 'COPPER: rounded warm orange-brown nuggets.'], ['iron', 'IRON: grey-beige rough nuggets with rusty spots.'], ['silver', 'SILVER: bright cool white-grey nuggets.'],
+      ['jade', 'JADE: smooth sea-green stone chunks.'], ['gold', 'GOLD: fat shiny yellow nuggets.'], ['amethyst', 'AMETHYST: a cluster of violet-blue pointed crystal prisms (blue-violet, never pink).'], ['sapphire', 'SAPPHIRE: a cut deep-blue gem with two small ones.']]
+  }),
+  sheet({
+    id: 'ores-b', kind: 'ore', cols: 4, rows: 2,
+    intro: 'ORE AND GEM CLUSTERS for a 2D digging game: each is one compact cluster, readable at 48 pixels, each with its own unmistakable colour and shape.',
+    items: [['ruby', 'RUBY: a cut crimson-red gem with two small ones.'], ['emerald', 'EMERALD: tall rich-green crystal prisms.'], ['opal', 'OPAL: smooth cream pebbles with soft blue, green and orange flecks.'], ['platinum', 'PLATINUM: very pale silvery-blue polished nuggets.'],
+      ['diamond', 'DIAMOND: a big brilliant-cut icy white-cyan diamond with two small ones.'], ['corestone', 'CORE CRYSTAL: a glowing golden crystal star cluster.'], ['moonstone', 'MOONSTONE: pale blue-white pearly round stones.'], ['helium', 'HELIUM CRYSTAL: bright turquoise-cyan hexagonal prisms.']]
+  }),
+  sheet({
+    id: 'ores-c', kind: 'ore', cols: 3, rows: 2, aspect: 'landscape 3:2, 1264 x 843 pixels',
+    intro: 'ALIEN-PLANET ORE CLUSTERS for a 2D digging game: each is one compact cluster, readable at 48 pixels.',
+    items: [['marsice', 'MARS ICE: chunky white ice blocks with pale blue shadows.'], ['marscrystal', 'MARS CRYSTAL: orange-red cut crystals.'], ['icepearl', 'ICE PEARL: round pale sky-blue pearls.'],
+      ['frostite', 'FROSTITE: sharp mid-blue frosty crystal spikes.'], ['sunstone', 'SUNSTONE: warm amber-orange glowing nuggets.'], ['firegem', 'FIRE GEM: a cut red-orange gem with a yellow core.']]
+  }),
+  sheet({
+    id: 'blocks', kind: 'block', cols: 3, rows: 2, aspect: 'landscape 3:2, 1264 x 843 pixels',
+    intro: 'SPECIAL BLOCKS for a 2D digging game, each one square-ish and compact, readable at 48 pixels.',
+    items: [['boulder', 'HARD ROCK: one big grey faceted boulder, heavy and tough, with a few cracks.'], ['fuel', 'FUEL CAN: a red jerry can with a yellow cap.'], ['gas', 'GAS POCKET: a bulging bubble cluster of sickly yellow-green gas with a few small bubbles (warning feel).'],
+      ['magma', 'MAGMA BLOB: a glowing orange-yellow lava lump with a dark crust.'], ['chest', 'TREASURE CHEST: a closed wooden chest with gold bands.'], ['bedrock', 'BEDROCK BLOCK: a very dark, dense charcoal rock block.']]
+  }),
+  sheet({
+    id: 'surface', kind: 'surface', cols: 3, rows: 2, maxH: 512, aspect: 'landscape 3:2, 1264 x 843 pixels',
+    intro: 'SURFACE SCENERY for the mining base of a 2D digging game, flat side view, each object complete and standing on a flat bottom edge (no ground drawn under it).',
+    items: [[null, 'THE WORKSHOP: a cosy barn-red mining workshop with a dark pitched roof, a rolling garage door, one window and an EMPTY plain yellow sign board above the door (no letters).'],
+      [null, 'THE DERRICK: a tall narrow wooden-and-steel winch tower, open lattice you can see through, with a pulley wheel and a small red flag on top, about twice as tall as wide.'],
+      ['sign', 'A yellow triangular warning sign with a black exclamation mark on a wooden post.'],
+      ['barrels', 'Two small steel barrels, one blue and one red, side by side.'],
+      ['cloud', 'One fluffy soft white cloud.'],
+      ['bush', 'One round leafy green bush with a few tiny flowers.']]
+  }),
+  texture('ground-topsoil', 'topsoil', 'warm brown garden soil (#8b5a33) with small tan pebbles and a few thin root hairs.'),
+  texture('ground-rock', 'rock', 'grey-brown layered stone (#6e6863) with flat strata lines and small rounded stones.'),
+  texture('ground-mushroom', 'mushroom', 'dark teal damp cave ROCK (#2f4a4a) deep underground: wet soft sheen patches, fine cracks and a few small teal-grey pebbles. Absolutely NO mushrooms, NO plants, NO grass, NO roots, nothing that grows.'),
+  texture('ground-crystal', 'crystal', 'deep indigo-violet cave rock (#3d3460) with tiny glinting crystal slivers (no pink).'),
+  texture('ground-ice', 'ice', 'frozen steel-blue ground (#5a7f9c) with thin white frost cracks and ice chips.'),
+  texture('ground-magma', 'magma', 'dark red-brown volcanic rock (#5a2e26) with thin glowing orange veins.'),
+  texture('ground-fossil', 'fossil', 'sandy ochre-grey sediment (#8a7a5e) with small pale shell and bone fragments.'),
+  texture('ground-meteorrock', 'meteorrock', 'very dark blue-slate meteor stone (#2e3242) with small dimples and a few pale blue flecks.'),
+  texture('ground-core', 'core', 'burnished golden-bronze deep-earth metal rock (#8a6a2c) with bright gold veins.'),
+  sheet({
+    id: 'relics-a', kind: 'relic', cols: 4, rows: 3, aspect: 'landscape 4:3, 1200 x 896 pixels',
+    intro: 'COLLECTIBLE RELIC ICONS for a 2D digging game, one object each, readable at 48 pixels.',
+    items: [['ammonite', 'a spiral ammonite fossil'], ['coin', 'an ancient bronze coin with a square hole, decorated only with simple dots and rings, absolutely no letters or writing'], ['gear', 'a rusty gear wheel'], ['fern', 'a fern leaf fossil in a stone slab'], ['ring', 'a golden ring with a green stone'], ['pickaxe', 'an old pickaxe'], ['trilobite', 'a trilobite fossil'], ['key', 'an ornate old key'], ['amber', 'an amber drop with an insect inside'], ['compass', 'a brass compass'], ['geode', 'a cracked-open geode with violet-blue crystals'], ['sharktooth', 'a large shark tooth']]
+  }),
+  sheet({
+    id: 'relics-b', kind: 'relic', cols: 4, rows: 3, aspect: 'landscape 4:3, 1200 x 896 pixels',
+    intro: 'COLLECTIBLE RELIC ICONS for a 2D digging game, one object each, readable at 48 pixels.',
+    items: [['goblet', 'a golden goblet'], ['lantern', 'an old mining lantern'], ['tooth', 'a curved dinosaur tooth'], ['meteor', 'a small dark meteorite with glowing cracks'], ['watch', 'a golden pocket watch'], ['radio', 'a vintage radio'], ['moonrock', 'a pale cratered moon rock'], ['tusk', 'a curved mammoth tusk'], ['robot', 'a small tin toy robot'], ['crown', 'a golden crown with red gems'], ['starshard', 'a glowing yellow star shard'], ['heart', 'a heart-shaped red crystal']]
+  }),
+  sheet({
+    id: 'relics-c', kind: 'relic', cols: 4, rows: 3, aspect: 'landscape 4:3, 1200 x 896 pixels',
+    intro: 'SPACE RELIC ICONS for a 2D digging game, one object each, readable at 48 pixels.',
+    items: [['flag', 'an old tattered flag on a short pole (plain stripes, no letters)'], ['probe', 'a small space probe with solar panels'], ['helmet', 'an astronaut helmet'], ['rover', 'a rover wheel'], ['marsfossil', 'a reddish alien fossil'], ['redgeode', 'a red geode cut open'], ['shell', 'a blue alien sea shell'], ['fishfossil', 'a fish skeleton fossil in ice-blue stone'], ['aurora', 'a stone shimmering green and blue'], ['emberorb', 'a glowing ember orb'], ['obsidian', 'a black obsidian shard'], ['planetcore', 'a small glowing planet core sphere with golden cracks']]
+  }),
+  // the painter returned a 4 x 3 board with extras; the cells we use are named, the rest are skipped
+  sheet({
+    id: 'icons', kind: 'icon', cols: 4, rows: 3,
+    intro: 'UI ICONS for the upgrade shop of a digging game, one object each, bold and simple, readable at 40 pixels.',
+    items: [['drill', 'a drill head cone'], ['engine', 'a chunky orange engine block with a lightning bolt'], ['tank', 'a red fuel tank canister'], ['cargo', 'a wooden cargo crate with a blue gem on top'], [null, 'a green rock'], ['rig', 'a small oil pumpjack'], [null, 'a pale pumpjack'], ['shard', 'a bright turquoise core shard crystal'], [null, 'a blue crystal'], ['gift', 'a wrapped yellow gift box with a red ribbon'], [null, 'a gift box'], ['book', 'a brown collector album with a gem on its cover']]
+  }),
+  sheet({
+    id: 'ui', kind: 'ui', cols: 3, rows: 3, maxH: 320, aspect: 'square, 1024 x 1024 pixels',
+    intro: 'A GAME UI KIT in the same toy-wood style: BLANK interface pieces that the game stretches and writes on. Every piece is flat front view, perfectly straight and left-right symmetrical, its middle completely PLAIN (no text, no icons, no ornaments in the middle) so it can be stretched; decoration only near the corners.',
+    items: [['panel', 'A large SQUARE window panel: a warm cream paper-wood centre with a thick chunky brown wooden frame and four round brass corner bolts.'],
+      ['card', 'A SQUARE row card: light tan parchment with a thin darker wooden edge and rounded corners.'],
+      [null, 'A WIDE title banner (3 to 1): a barn-red cloth ribbon with folded ends and a gold trim.'],
+      ['btn-gold', 'A WIDE button (3 to 1) of sunny-yellow painted wood, rounded, with a darker orange lower edge.'],
+      ['btn-green', 'A WIDE button (3 to 1) of meadow-green painted wood, rounded, with a darker green lower edge.'],
+      ['btn-blue', 'A WIDE button (3 to 1) of sky-blue painted wood, rounded, with a darker blue lower edge.'],
+      ['pill', 'A WIDE pill-shaped counter plate (3 to 1) of dark brown wood with a brass rim.'],
+      ['track', 'A VERY WIDE thin empty progress bar trough (7 to 1): dark inset wood with a brass rim.'],
+      ['close', 'A small SQUARE barn-red round button with a cream X on it.']]
+  }),
+  sheet({
+    id: 'logo', kind: 'brand', cols: 1, rows: 1, maxH: 400, keepText: true,
+    intro: 'THE GAME LOGO.',
+    items: [['logo', 'the words "SPEED MINER" as a bold chunky game-title lockup, stacked in two lines, spelled exactly S-P-E-E-D M-I-N-E-R, sunny yellow and cream letters with a thick dark-brown outline, a small spiral drill-bit emblem and a few speed lines integrated']],
+    extra: 'The lettering SPEED MINER is the ONLY text in the picture (this overrides the no-text rule below for these two words only).'
+  })
+]
+
+// ── store art: full-bleed paintings, no text (the painted logo is composited by covers.mjs) ──
+const HERO = 'THE HERO (the same character everywhere): a chubby upright orange-yellow drill capsule with brass rivets and a short antenna, a round brass porthole showing a cute smiling miner in a yellow hard-hat with a lamp, one short grey pneumatic vent on each side, a flat steel platform with a yellow-black hazard stripe under it, and a big silver spiral drill bit pointing down.'
+const plate = (id, aspect, layout) => ({
+  id, kind: 'promo', mode: 'plate', rows: [],
+  prompt: [
+    `WHAT COMES BACK: ONE full-bleed painted game cover illustration, ${aspect}, edge to edge, no frame.`,
+    HERO,
+    `THE SCENE: a thrilling underground cut-away. The hero drills DOWN at full speed through colourful rock layers, rocks and dirt bursting outward, steam from its side vents, the miner laughing. Around it big glowing gems and gold nuggets (ruby, sapphire, emerald, diamond, gold) fly toward the viewer, a treasure chest half uncovered. Warm light from the gems, high contrast, one clear focal point.`,
+    layout,
+    STYLE,
+    'NO TEXT of any kind: no title, no letters, no numbers, no watermark, no UI.'
+  ].join('\n\n')
+})
+SHEETS.push(
+  plate('cover-landscape', 'landscape 16:9, 1376 x 768 pixels', 'LAYOUT: the hero large, right of centre, seen slightly from below; the LEFT THIRD stays calmer (darker rock, few details) so a logo can be placed there.'),
+  plate('cover-portrait', 'portrait 2:3, 848 x 1264 pixels', 'LAYOUT: the hero large in the lower two thirds, centred; the TOP QUARTER stays calmer (sky-lit soil, few details) so a logo can be placed there.'),
+  plate('cover-square', 'square 1:1, 1024 x 1024 pixels', 'LAYOUT: the hero large and centred, filling most of the picture; the top fifth stays calmer so a logo can be placed there.'),
+  plate('app-icon', 'square 1:1, 1024 x 1024 pixels', 'LAYOUT: an APP ICON: a very close, very large view of just the hero (porthole face and drill), centred and filling the square, a simple warm radial background with a few gems. Bold and readable at 48 pixels.')
+)
+
+// ── surface at high resolution (2026-11-29: the first derrick was soft, the pumpjack / grass / background unpainted) ──
+const SURF = 'SURFACE SCENERY for the mining base of a cheerful 2D digging game, flat side view, square on, each object complete.'
+const strip = (id, what) => ({
+  id, kind: 'surface', mode: 'strip', name: id, rows: [],
+  prompt: [
+    `WHAT COMES BACK: ONE wide landscape picture, 1376 x 768 pixels (16:9), holding a single horizontal PARALLAX LAYER for a 2D side-scrolling game that runs across the WHOLE width from the left edge to the right edge: ${what}`,
+    'The layer is attached to the BOTTOM edge of the picture and fills it solidly there; everything ABOVE the layer silhouette is flat magenta. The left and right ends look alike (same height), no large single landmark.',
+    STYLE, BG, NO_TEXT
+  ].join('\n\n')
+})
+SHEETS.push(
+  sheet({ id: 'derrick', kind: 'surface', cols: 1, rows: 1, maxH: 1100, upscale: 2, aspect: 'portrait 2:3, 848 x 1264 pixels', intro: SURF,
+    items: [['derrick2', 'on the flat pure magenta ground itself (NO card, panel or rectangle of any other colour behind it, the magenta also shows through the gaps of the lattice): a tall narrow wooden-and-steel winch tower, open lattice you can see through, standing on a thick wooden base beam, with a flat wooden platform at the very top carrying two short iron bracket posts. NO wheel, NO pulley, NO rope, NO cable anywhere. About twice as tall as wide.']] }),
+  sheet({ id: 'workshop', kind: 'surface', cols: 1, rows: 1, maxH: 1000, upscale: 1.7, aspect: 'square 1:1, 1024 x 1024 pixels', intro: SURF,
+    items: [['workshop2', 'drawn VERY LARGE, filling 95 percent of the picture width and height, with crisp hard edges: a cosy barn-red mining workshop seen from the front with a dark pitched roof, a rolling garage door, one window, and an EMPTY plain yellow sign board above the door (no letters).']] }),
+  sheet({ id: 'machines', kind: 'surface', cols: 4, rows: 2, maxH: 480, intro: `${SURF} These are separate parts of machines that the game animates, plus two button icons.`,
+    items: [
+      ['wheel', 'one iron pulley wheel seen exactly face-on: perfectly circular, six spokes, a brass hub, a grooved rim. Nothing else.'],
+      [null, 'one plain blue steel oil barrel standing upright, no markings.'],
+      [null, 'the STAND of an oil pumpjack only: a steel A-frame with a pivot bolt at its tip on a flat dark base plate. NO beam, NO head.'],
+      [null, 'the WALKING BEAM of an oil pumpjack only: one long horizontal orange steel beam, perfectly level, with the curved yellow horse head at its LEFT end and a pivot hole in the middle. NO stand, NO legs.'],
+      [null, 'a dark round motor flywheel seen face-on with one orange crank spoke and a counterweight.'],
+      ['boost', 'a bold button icon: a wrapped gift box with a blazing yellow lightning bolt bursting out of it.'],
+      ['turbo', 'a bold button icon: two chunky orange fast-forward arrowheads pointing right with speed lines and a small flame.'],
+      ['flag', 'a small red pennant flag on a short pole, fluttering to the right.']
+    ] }),
+  strip('hills-far', 'soft, hazy, pale blue-green DISTANT mountain range with gentle snow-tipped peaks, low contrast, painted without outlines, filling the lower THREE QUARTERS of the picture with large, finely detailed peaks, forests and valleys down to the very bottom edge. ONLY far landscape: no foreground objects, no characters, no faces, no blobs, no buildings, nothing with a dark outline.'),
+  strip('hills-near', 'rounded meadow-green hills with bushes and small round trees, a few fence posts, warm light, filling the lower THREE QUARTERS of the picture with large, finely detailed shapes down to the very bottom edge. Greens, browns and cream only, no blue objects. NOTHING with a face or eyes, no characters, no buildings.'),
+  strip('grass', 'a thick strip of lush meadow grass seen from the side as the top edge of the soil: short grass blades and a few tiny flowers on top, a thick green turf lip, a thin scalloped brown soil edge underneath. The strip is about one quarter of the picture height and sits at the bottom.'),
+  { id: 'sky', kind: 'surface', mode: 'backdrop', name: 'sky', maxW: 1600, rows: [],
+    prompt: ['WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9), of ONLY a cheerful daytime SKY for a 2D game backdrop: a smooth vertical gradient from deeper sky blue at the top to pale warm blue at the bottom, soft visible brush strokes, one warm soft sun glow in the upper right. NO clouds, NO ground, NO hills, NO objects.', STYLE.replace(/- Line:.*\n/, ''), NO_TEXT].join('\n\n') }
+)
+
+// the stand alone: the first return painted a whole pumpjack
+SHEETS.push(sheet({ id: 'pumpstand', kind: 'surface', cols: 1, rows: 1, maxH: 420, aspect: 'square 1:1, 1024 x 1024 pixels', intro: SURF,
+  items: [[null, 'ONLY a simple steel A-FRAME SUPPORT, shaped like the capital letter A: two slanted grey steel legs with two cross braces, one round pivot bolt at the very top tip, standing on a flat dark base plate. It is the bare stand of a machine: ABSOLUTELY NO horizontal beam, NO arm, NO horse head, NO rod, NO rope, NO wheel on it. Nothing sticks out to either side at the top.']] }))
+
+// the pumpjack again: the flat first parts still read like the code drawing
+const RICH = 'Paint it RICHLY, like a premium hand-painted toy: clearly visible gouache brush strokes, wood grain or scratched paint, rows of round rivets and bolts, chipped edges, a lighter top edge and a darker underside. Never flat single colour fills.'
+SHEETS.push(sheet({ id: 'pump', kind: 'surface', cols: 2, rows: 2, maxH: 520, aspect: 'square 1:1, 1024 x 1024 pixels', intro: `${SURF} These are the four separate moving parts of a small oil pumpjack. ${RICH}`,
+  items: [
+    [null, 'ONLY the support stand: a sturdy A-shaped frame of dark weathered timber beams with steel corner plates and rivets and a brass pivot bolt at the top tip, on a thick wooden base plank. NO beam, NO arm, NO wheel.'],
+    [null, 'ONLY the walking beam, perfectly level and much wider than tall: a long thick red-orange painted wooden beam with steel bands and rivets, a rounded yellow horse head with a hazard stripe at its LEFT end, a small iron counterweight at its right end, a brass pivot hole slightly right of the middle. NO stand, NO legs.'],
+    [null, 'ONLY a heavy iron flywheel seen exactly face-on, perfectly circular, with four spokes, rivets around the rim, a brass hub and one orange crank arm.'],
+    ['barrel', 'ONLY one blue steel oil barrel standing upright with raised hoops, rivets, paint scratches and a brass cap, no markings or letters.']
+  ] }))
+
+// ── high-detail button icons and the loading screen ──
+SHEETS.push(sheet({ id: 'btnicons', kind: 'btn', cols: 4, rows: 3, maxH: 256, aspect: 'landscape 4:3, 1200 x 896 pixels',
+  intro: 'HIGH-DETAIL GAME BUTTON ICONS for a premium digging game, each one bold, glossy-painted, richly detailed and readable at 48 pixels, one object per cell.',
+  items: [
+    ['drill', 'a big silver drill head pointing down with a yellow-black collar, rock chips flying around its tip'],
+    ['surface', 'a thick bright arrow pointing straight UP made of rope-tied wood, with a small iron hook'],
+    ['upgrade', 'a steel wrench crossed with a bright green upward arrow'],
+    ['paint', 'a miniature orange drill capsule with a paint brush stroking it red'],
+    ['core', 'a glowing turquoise crystal core held in a bronze ring'],
+    ['collect', 'a small pile of fat gold coins with sparkles'],
+    ['video', 'a red film clapper board with a big white play triangle'],
+    ['rocket', 'a chunky toy rocket blasting off with flame'],
+    ['later', 'a brass pocket watch'],
+    ['reset', 'a steel trash bin with its lid popping open'],
+    [null, 'a thick cream check mark on a round green badge'],
+    ['claim', 'an open gift box bursting with coins and stars']
+  ] }))
+SHEETS.push({ id: 'loader-bg', kind: 'brand', mode: 'plate', rows: [], prompt: [
+  'WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9), a SUPER HIGH DETAIL loading-screen backdrop for a cheerful digging game, with strong DEPTH.',
+  'A cut-away view into a deep, inviting underground cavern world: a thin strip of sunny meadow and sky at the very top, below it layer after layer of rock receding into depth (warm soil, grey strata, a dark teal grotto, violet crystal caves, a glowing magma floor at the bottom), tunnels, wooden mine supports, hanging lanterns, half-buried fossils, chests and glowing gems at different distances, soft light shafts, atmospheric perspective (far things hazier and dimmer, near rock edges dark and crisp framing the left and right sides).',
+  'The CENTRE of the picture stays calmer and a bit darker (a wide open shaft going down) because a logo and little animated characters are placed there. NO characters, NO vehicles, NO drill machines.',
+  STYLE, 'NO text, no letters, no numbers, no UI.'
+].join('\n\n') })
+
+// ── a longer, richer title ribbon and a pumpjack that matches the winch tower ──
+SHEETS.push(sheet({ id: 'ribbon', kind: 'ui', cols: 1, rows: 1, maxH: 220, aspect: 'landscape 16:9, 1376 x 768 pixels',
+  intro: 'A PREMIUM TITLE BANNER for a game window, perfectly horizontal and left-right symmetrical, VERY WIDE (about 5 times as wide as tall), filling the whole picture width.',
+  items: [['ribbon', 'a rich deep-red cloth title ribbon with a double gold trim and small gold rivets: a broad, perfectly STRAIGHT and completely PLAIN flat middle band (same height along its whole length, so it can be stretched), and at each end a short folded swallow-tail with a darker fold behind it and one gold stud. No curve, no arch, no text, nothing in the middle.']] }))
+const TOWER = 'EXACTLY the same design family as the winch tower of this game: warm honey-brown wooden beams with rounded ends, painted yellow caps and red-orange bands at the joints, the same thick dark-brown outline.'
+SHEETS.push(sheet({ id: 'pumpwood', kind: 'surface', cols: 3, rows: 1, maxH: 520, intro: `${SURF} These are three separate moving parts of a small oil pumpjack. ${TOWER}`,
+  items: [
+    ['pumpframe', 'ONLY the support stand: a squat A-shaped wooden trestle with one yellow-banded cross beam, a brass pivot bolt at the very top tip, standing on a thick wooden base beam with yellow corner caps. NOTHING else on it: no beam across the top, no arm, no wheel.'],
+    ['pumpbeam', 'ONLY the walking beam: ONE straight, perfectly level wooden beam, about four times wider than tall, with yellow caps and red-orange bands, a rounded yellow horse head at its LEFT end, a small iron weight at its right end and one brass bolt right of the middle. Nothing hangs below it and nothing stands under it: no legs, no support, no triangle.'],
+    ['crank', 'ONLY a wooden flywheel seen exactly face-on, perfectly circular, with four spokes, yellow bands, a brass hub and one red-orange crank arm.']
+  ] }))
+
+// ── options, confirm dialog, goal bars, planets ──
+SHEETS.push(
+  sheet({ id: 'redbtn', kind: 'ui', cols: 1, rows: 1, maxH: 160, aspect: 'landscape 16:9, 1376 x 768 pixels', intro: 'ONE game UI button, flat front view, perfectly straight and left-right symmetrical, its middle completely PLAIN so it can be stretched.',
+    items: [['btn-red', 'a WIDE button (3 to 1) of cherry-red painted wood, rounded, with a darker red lower edge, exactly like a toy wooden button']] }),
+  sheet({ id: 'barfills', kind: 'ui', cols: 1, rows: 2, maxH: 96, aspect: 'landscape 16:9, 1376 x 768 pixels', intro: 'TWO PROGRESS-BAR FILLINGS for a game, each a VERY WIDE rounded horizontal capsule (about 8 to 1), painted in the same chunky gouache toy style, perfectly straight, even along the whole length so it can be stretched.',
+    items: [['bar-gold', 'molten golden honey with soft painted highlights, tiny gold flecks, a bright top edge and a warm orange underside'], ['bar-blue', 'glowing turquoise crystal liquid with soft painted highlights, tiny sparkle flecks, a bright top edge and a deep blue underside']] }),
+  sheet({ id: 'checkicon', kind: 'btn', cols: 1, rows: 1, maxH: 256, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE HIGH-DETAIL GAME BUTTON ICON.',
+    items: [['close', 'a single bold CREAM-WHITE check mark with a thick dark-brown outline on a perfectly round green wooden disc with a brass rim, neatly centred, simple and crisp (a smooth circle, no scalloped or wavy edge)']] }),
+  sheet({ id: 'planets', kind: 'planet', cols: 3, rows: 2, maxH: 256, aspect: 'landscape 3:2, 1264 x 843 pixels', intro: 'FIVE CUTE PAINTED PLANETS for a space-travel digging game, each a perfectly round globe seen face-on, richly detailed, soft light from the top left.',
+    items: [['earth', 'the Earth: blue oceans, green continents, white clouds'], ['moon', 'the Moon: pale cream-grey with big friendly craters'], ['mars', 'Mars: rusty orange-red with craters and a small white polar cap'], ['europa', 'Europa: icy pale blue with thin brownish crack lines'], ['pyra', 'a fiery lava planet: dark rock with glowing orange magma cracks']] }),
+  sheet({ id: 'resetart', kind: 'ui', cols: 1, rows: 1, maxH: 360, aspect: 'landscape 3:2, 1264 x 843 pixels', intro: 'ONE CUTE WARNING ILLUSTRATION for a "delete all progress?" game dialog, one compact vignette.',
+    items: [['reset', 'the little miner with the yellow hard-hat looking worried with big round eyes and a sweat drop, hugging a treasure chest with coins and gems, next to a big grey trash bin with its lid open']] })
+)
+
+// ── time machine find, combo icon, and the hidden dwarf town (easter egg) ──
+const DWARF = 'THE DWARF TOWN of this game, one consistent design family: tiny friendly gnome-like dwarf miners about knee-high to the player, with big round noses, long fluffy white or ginger beards, pointed RED or BLUE felt caps, brown leather aprons; their buildings are little houses of rounded grey cave stone with warm timber beams, round wooden doors, small glowing amber windows and mushroom-free slate roofs in deep teal with brass finials.'
+SHEETS.push(
+  sheet({ id: 'finds', kind: 'block', cols: 2, rows: 1, maxH: 384, intro: 'TWO RARE TREASURE ICONS for a 2D digging game, bold, richly detailed, readable at 64 pixels.',
+    items: [['timemachine', 'a compact retro TIME MACHINE: a brass and copper capsule with a big glowing turquoise clock face, spinning golden rings around it, little coils, rivets and sparks of blue energy'], ['combo', 'a blazing combo emblem: a golden star bursting through orange and red flames']] }),
+  sheet({ id: 'dwarfhouses', kind: 'dwarf', cols: 3, rows: 2, maxH: 420, aspect: 'landscape 3:2, 1264 x 843 pixels', intro: `${DWARF}\nSIX SEPARATE BUILDINGS AND PROPS of the town, flat front view, each standing on a flat bottom edge, no ground under it.`,
+    items: [['house-a', 'a small round-roofed dwarf cottage with one window and a chimney'], ['house-b', 'a tall narrow two-storey dwarf tower house'], ['forge', 'the dwarf forge: an open stone smithy with a glowing furnace and an anvil'], ['hall', 'the wide town hall with a big round door, two windows and a banner with a pickaxe emblem'], ['cart', 'a wooden mine cart heaped with gold and gems on a short bit of rail'], ['lamp', 'a tall iron street lamp with a hanging amber lantern']] }),
+  sheet({ id: 'dwarfs', kind: 'dwarf', cols: 4, rows: 2, maxH: 256, intro: `${DWARF}\nEIGHT FULL-BODY DWARFS, side view facing RIGHT, each standing on a flat baseline, same size.`,
+    items: [['walk-1', 'a red-capped dwarf walking, left foot forward'], ['walk-2', 'the same red-capped dwarf walking, right foot forward'], ['pick-1', 'a blue-capped dwarf raising a pickaxe high'], ['pick-2', 'the same blue-capped dwarf striking down with the pickaxe'], ['panic-1', 'the red-capped dwarf running in panic with both arms up and wide eyes'], ['panic-2', 'the blue-capped dwarf running in panic, cap flying off'], ['cheer', 'a ginger-bearded dwarf cheering with a mug'], ['elder', 'an old dwarf elder with a very long white beard and a lantern staff']] }),
+  { id: 'dwarfcave', kind: 'dwarf', mode: 'backdrop', name: 'cave', maxW: 2048, rows: [], prompt: [
+    'WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9): the BACK WALL of a huge hidden underground cavern where a dwarf town lives, seen flat from the front, for a 2D game backdrop.',
+    'Far away: tiny carved stone houses with warm amber windows, wooden walkways, rope bridges, hanging lanterns, a distant waterwheel, veins of gold in the rock, soft warm light, cool shadows. Everything is hazy and low in contrast because foreground buildings and characters are drawn on top. The bottom edge is a flat cave floor of grey stone. NO large foreground objects, NO characters.',
+    STYLE, 'NO text, no letters, no numbers.'].join('\n\n') }
+)
+
+// ── the star that bursts out of a pickup ──
+SHEETS.push(sheet({ id: 'fxstar', kind: 'fx', cols: 2, rows: 1, maxH: 160, aspect: 'landscape 16:9, 1376 x 768 pixels', intro: 'TWO COLLECTION-EFFECT SPRITES for a juicy cartoon pickup burst, bold and readable even at 24 pixels.',
+  items: [['star', 'one chubby five-pointed cartoon STAR with rounded tips, glossy warm gold with a bright cream highlight, a soft orange underside and a thick dark-brown outline'], ['puff', 'one round fluffy cartoon dust PUFF cloud, cream white with soft warm shading and a thin warm-brown outline']] }))
+
+Object.assign(SHEETS.find((s) => s.id === 'dwarfhouses'), { cardAt: [70, 70] })
+
+// ── the pumpjack's pivot bolt (the last code-drawn piece of it) ──
+SHEETS.push(sheet({ id: 'bolt', kind: 'surface', cols: 1, rows: 1, maxH: 160, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE MACHINE PART for a hand-painted game: seen exactly face-on.',
+  items: [['bolt', 'a big round brass axle bolt: a perfectly circular brass cap with a hexagonal screw head in the middle, a darker rim, a bright cream highlight at the top left and a thick dark-brown outline']] }))
+
+// ── sparks off the drill bit, and the small glint where it grinds ──
+SHEETS.push(sheet({ id: 'fxspark', kind: 'fx', cols: 4, rows: 1, maxH: 128, aspect: 'landscape 16:9, 1376 x 768 pixels', intro: 'FOUR TINY METAL-ON-STONE SPARK SPRITES for a hand-painted game, painted by hand in gouache like real grinding sparks: hot, thin and lively. No stars, no cartoon bursts, no glow halo, no soft fade into the background: crisp painted shapes with a very thin dark-amber edge.',
+  items: [
+    ['spark-a', 'one long thin flying SPARK streak lying exactly HORIZONTAL: a thick rounded white-yellow hot head at the RIGHT end, tapering through orange into a needle-thin red-orange tail at the LEFT end, about six times as long as it is high'],
+    ['spark-b', 'one shorter SPARK streak lying exactly HORIZONTAL, hot head at the RIGHT end, slightly curved tail to the LEFT that splits into two fine hairs, about four times as long as it is high'],
+    ['spark-c', 'one tiny glowing EMBER chip: an irregular little angular fleck of hot metal, yellow centre, orange rim'],
+    ['glint', 'one small thin four-pointed grinding GLINT: very slender needle-like points of unequal length around a tiny warm cream centre, pale yellow with orange tips']
+  ] }))
+// the painter laid them in two rows (and added a spare diamond, which is left out)
+Object.assign(SHEETS.find((s) => s.id === 'fxspark'), { rows: [['spark-a', null, 'spark-b'], [null, 'spark-c', 'glint']] })
+
+// ── dwarfs in full panic (run cycle), the tutorial pointer and blank keyboard keys ──
+SHEETS.push(
+  sheet({ id: 'dwarfrun', kind: 'dwarf', cols: 4, rows: 2, maxH: 288, aspect: 'landscape 16:9, 1376 x 768 pixels',
+    intro: `${DWARF}\nA RUN-CYCLE ANIMATION SHEET of two panicking dwarfs, full body, side view running to the RIGHT. Each ROW is ONE single character in four consecutive moments of a frantic sprint: exactly the same face, clothes, colours, size and proportions in all four, feet on the same baseline. Comic panic: eyes huge, mouth wide open screaming, beard and cap flapping backwards, arms flailing above the head, sweat drops flying.`,
+    items: [
+      ['red-1', 'TOP ROW, red-capped ginger-bearded dwarf: right leg reaching far forward, left leg stretched back, both arms thrown up'],
+      ['red-2', 'the same red-capped dwarf: right foot planted, body low and compressed, arms swinging forward'],
+      ['red-3', 'the same red-capped dwarf: left leg reaching far forward, right leg stretched back, arms flailing high'],
+      ['red-4', 'the same red-capped dwarf: both feet off the ground in a leap, knees tucked, arms up'],
+      ['blue-1', 'BOTTOM ROW, blue-capped white-bearded dwarf whose cap is flying off: right leg far forward, left leg back, arms up'],
+      ['blue-2', 'the same blue-capped dwarf: right foot planted, body low and compressed, arms swinging forward'],
+      ['blue-3', 'the same blue-capped dwarf: left leg far forward, right leg back, arms flailing high'],
+      ['blue-4', 'the same blue-capped dwarf: both feet off the ground in a leap, knees tucked, arms up']
+    ] }),
+  sheet({ id: 'tutkeys', kind: 'ui', cols: 3, rows: 1, maxH: 220, aspect: 'landscape 16:9, 1376 x 768 pixels',
+    intro: 'THREE SMALL INTERFACE PIECES for a game tutorial and keyboard hints, flat front view, crisp, richly painted, readable very small.',
+    items: [
+      ['pointer-down', 'a chunky glossy TUTORIAL ARROW pointing straight DOWN: bright golden yellow with an orange lower side, a cream highlight, rounded corners, a short thick shaft and a broad head, thick dark-brown outline'],
+      ['keycap', 'ONE blank computer KEYBOARD KEY, square with rounded corners, seen from the front and slightly above: cream-white top face completely EMPTY, a visible darker beige lower edge giving it depth, thick dark-brown outline. Nothing written on it.'],
+      ['keycap-wide', 'ONE blank wide keyboard SPACE BAR key, about 2.4 times as wide as tall, same style as the square key: cream-white top face completely EMPTY, darker beige lower edge, thick dark-brown outline. Nothing written on it.']
+    ] })
+)
+
+Object.assign(SHEETS.find((s) => s.id === 'dwarfrun'), { noShadows: true })
+// the keys came back as: arrow left, square keys on top (two of them), the space bar below
+Object.assign(SHEETS.find((s) => s.id === 'tutkeys'), { rows: [['pointer-down', 'keycap', null], [null, 'keycap-wide', null]] })
+
+// ── the first dive's controls card: mouse, a gloved hand (up / pressing) and a swipe arrow ──
+SHEETS.push(sheet({ id: 'controls', kind: 'ui', cols: 4, rows: 1, maxH: 320, aspect: 'landscape 16:9, 1376 x 768 pixels',
+  intro: 'FOUR CUTE HAND-PAINTED PIECES for a "how to steer" card in a game, flat, friendly, rounded and toy-like, instantly readable when small.',
+  items: [
+    ['mouse', 'an adorably cute computer MOUSE seen from straight above: plump cream-white rounded body, two buttons divided by a line, a warm orange scroll wheel, a short curly brown cable at the top, two tiny rosy cheeks and a happy little face on its lower half'],
+    ['hand-up', 'a cute chubby cartoon HAND in a cream miner glove with an orange cuff, index finger pointing UP-LEFT, other fingers curled, seen from the back, hovering'],
+    ['hand-tap', 'the exact same gloved hand, same angle and size, index finger pressing down and slightly bent, with three small curved touch-ripple strokes around the fingertip'],
+    ['swipe', 'a WIDE horizontal double-headed arrow, pointing both LEFT and RIGHT, chunky glossy golden yellow with an orange underside and a thick dark-brown outline, gently curved like a smile']
+  ] }))
+// the painter made two rows of variants: the mouse and arrow from the top, the matching pair of hands from below
+Object.assign(SHEETS.find((s) => s.id === 'controls'), { rows: [['mouse', null, null, 'swipe'], [null, 'hand-up', 'hand-tap', null]] })
+
+// ── the look ahead: what waits on the Moon (roadmap #1) ──
+SHEETS.push({ id: 'moonpeek', kind: 'planet', mode: 'backdrop', name: 'moonpeek', maxW: 960, rows: [], prompt: [
+  'WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9): a dreamy, inviting POSTCARD from the Moon for a cheerful mining game, the reward the player is digging towards.',
+  'On the pale cream-grey lunar ground stands the same little mining rig as in the game: a chubby sunny orange-yellow drill capsule with a round brass porthole (a smiling miner with a yellow hard hat inside) over a silver spiral drill, next to a small wooden winch tower with a red flag. Around it big glowing pale-blue MOONSTONE crystals and a few violet crystals burst out of craters; a half-buried silver space probe and an astronaut helmet peek from the dust. In the deep navy sky: a large friendly Earth, soft stars, a tiny rocket trail.',
+  STYLE, 'NO text, no letters, no numbers, no frame, no border.'].join('\n\n') })
+
+// ── the Moon's own surface (roadmap #1: it goes into the jam build) ──
+SHEETS.push(
+  strip('moon-hills-far', 'a DISTANT lunar mountain range: soft pale lavender-grey rounded peaks and crater rims, hazy, low contrast, painted without outlines, filling the lower THREE QUARTERS of the picture down to the very bottom edge. No sky objects, no characters, no buildings.'),
+  strip('moon-hills-near', 'near lunar ridges of pale cream-grey dust with friendly round craters, boulders, a few glowing pale-blue and violet crystal clusters and one tiny half-buried antenna dish, warm rim light, filling the lower THREE QUARTERS of the picture with large, finely detailed shapes down to the very bottom edge. Nothing with a face, no characters.'),
+  strip('moon-grass', 'a thick strip of lunar ground seen from the side as the top edge of the soil: pale cream-grey powdery dust with small pebbles and tiny blue crystal chips on top, a rounded thick dusty lip, a thin scalloped darker grey edge underneath. The strip is about one quarter of the picture height and sits at the bottom. NO grass, NO plants.'),
+  { id: 'moon-sky', kind: 'surface', mode: 'backdrop', name: 'moon-sky', maxW: 1600, rows: [],
+    prompt: ['WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9), of ONLY the SKY seen from the Moon, for a 2D game backdrop: a deep navy-to-indigo gradient, soft painted stars of different sizes, a faint violet nebula wash, and one large friendly Earth (blue oceans, green land, white clouds, gentle glow) in the upper right. NO ground, NO hills, NO rockets, NO characters.', STYLE.replace(/- Line:.*\n/, ''), NO_TEXT].join('\n\n') }
+)
+
+// ── the "so close" treasure (roadmap #2) and the loading bar (roadmap #loading-1) ──
+SHEETS.push(sheet({ id: 'loadbar', kind: 'load', cols: 1, rows: 3, maxH: 360, aspect: 'portrait 3:4, 864 x 1184 pixels',
+  intro: 'THREE PIECES of a game LOADING BAR and treasure, stacked from top to bottom, each centred in its own third of the picture with clear magenta between them.',
+  items: [
+    ['frame', 'a VERY WIDE empty loading-bar FRAME (about 6 times as wide as tall), filling the picture width: a chunky honey-brown wooden border with brass corner caps and rivets, rounded ends, its INSIDE a plain flat very dark brown slot, perfectly straight and symmetrical, nothing inside it'],
+    ['stone', 'a VERY WIDE solid horizontal bar of ROCK (about 6 times as wide as tall), filling the picture width, rounded ends: packed warm grey-brown stones with a few cracks and tiny golden ore flecks, evenly detailed along its whole length'],
+    ['gem', 'a big magnificent sparkling DIAMOND, brilliant cut, icy white-blue with rainbow glints and four small sparkle points around it, thick dark outline']
+  ] }))
+
+// the first returns brought the meadow's browns and greens with them, and a ground strip with rounded ends
+const LUNAR = 'COLOUR RULE, stricter than the style above: this is the MOON. Use ONLY cream-grey, lavender-grey, pale blue-grey and a little pale-blue or violet crystal. Absolutely NO brown, NO orange, NO red, NO green and NO yellow anywhere. Every rock, hill and pebble is grey.'
+for (const s of SHEETS) if (['moon-hills-far', 'moon-hills-near', 'moon-grass'].includes(s.id)) s.prompt += `\n\n${LUNAR}`
+SHEETS.find((s) => s.id === 'moon-hills-far').prompt += '\n\nONLY ONE layer: the far mountains themselves fill the picture down to the bottom edge. NO row of smaller mounds or hills in front of them.'
+SHEETS.find((s) => s.id === 'moon-grass').prompt += '\n\nThe strip RUNS OFF the picture at BOTH the left and the right edge: it is cut straight by the picture borders, with NO rounded ends, NO end caps and no magenta gap at either side.'
+
+// ── what drives the loading bar's drill: tank tracks and a wheel that turns ──
+SHEETS.push(sheet({ id: 'loadtank', kind: 'load', cols: 2, rows: 1, maxH: 220, aspect: 'landscape 16:9, 1376 x 768 pixels',
+  intro: 'TWO PARTS of a little cartoon drilling TANK, seen exactly from the side, in the same toy style as the game.',
+  items: [
+    ['track', 'ONE low, long CATERPILLAR TRACK like a toy tank tread, side view, about 3 times as wide as tall, perfectly horizontal: a thick dark-grey rubber chain with chunky evenly spaced cleats running all around a rounded capsule shape, inside it a solid warm-orange metal side skirt with a few rivets and THREE evenly spaced round dark empty wheel sockets in a row'],
+    ['cog', 'ONE single track WHEEL seen exactly face-on, perfectly circular: a brass hub, five thick steel spokes and a toothed steel rim, thick dark outline']
+  ] }))
+// (the first wording drew a generator error twice)
+SHEETS.find((s) => s.id === 'loadtank').prompt = SHEETS.find((s) => s.id === 'loadtank').prompt
+  .replace('TWO PARTS of a little cartoon drilling TANK, seen exactly from the side', 'TWO PARTS of a toy crawler digger for children, seen exactly from the side')
+  .replace(/like a toy tank tread/g, 'like the tread of a toy excavator')
+// the diamond is pale: keep everything inside its outline opaque
+Object.assign(SHEETS.find((s) => s.id === 'loadbar'), { solid: ['gem'] })
