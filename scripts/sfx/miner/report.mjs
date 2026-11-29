@@ -21,7 +21,7 @@ export const reportHtml = (SFX, LETTERS) => {
   footer button { background: #7ac142; color: #14260a; }
 </style></head><body><main>
 <h1>Speed Miner SFX lab</h1>
-<p>Click a letter to hear it, then "pick" the one you want. A is what the game uses now. Your picks are kept in this browser.</p>
+<p>Click a letter to hear it, then "pick" the one you want. Your picks are kept in this browser; the ones in the game are recorded in scripts/sfx/miner/picks.json.</p>
 <div id="list"></div></main>
 <footer><div><textarea id="cmd" readonly aria-label="install command"></textarea><button id="copy">Copy</button><button id="stop">Stop loop</button></div></footer>
 <script>
