@@ -85,7 +85,12 @@ const { loadingProgress, preloadAssets } = useAssets()
 const progress = computed(() => loadingProgress.value)
 // what the player reads: the splash's own assets, then the first stage's paintings as they
 // land (the bar must keep moving while the loader waits for them)
-const shown = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
+// 100 only once the game is up: until then the shell's own assets are worth 10, the first screen's paintings the next 80
+const shown = computed(() => {
+  if (sceneReady.value) return progress.value
+  if (sceneProgress.value > 0) return Math.round(10 + sceneProgress.value * 0.8)
+  return progress.value >= 100 ? 10 : Math.min(90, progress.value)
+})
 // redrawn at most ten times a second: one redraw per arriving sprite cost real startup time
 let pctDue = false
 watch(shown, () => { if (pctDue) return; pctDue = true; setTimeout(() => { pctDue = false; drawPct() }, 100) })
@@ -95,6 +100,7 @@ watch(shown, () => { if (pctDue) return; pctDue = true; setTimeout(() => { pctDu
 // never allowed to jump: each new number is a stretch of its own that takes at least MS_PER_PERCENT per percent (a cached
 // load still crosses the bar in a little over a second), run by a CSS transition so a busy main thread does not stall it.
 const MS_PER_PERCENT = 11
+const FINISH_MS = 220
 const CREEP = { to: 20, ms: 2500 } // matches the `indet` animation in index.html
 let barFrom = 0, barTo = 0, barStart = 0, barMs = 0
 let labelTimer: number | null = null
@@ -124,7 +130,9 @@ const feedStaticSplash = (pct: number) => {
     el.classList.remove('indet')
     void el.offsetWidth
   }
-  barFrom = from; barTo = p; barStart = Date.now(); barMs = Math.max(150, (p - from) * MS_PER_PERCENT)
+  barFrom = from; barTo = p; barStart = Date.now()
+  // with the game ready the player waits only for the bar: the last stretch is quick
+  barMs = sceneReady.value ? FINISH_MS : Math.max(150, (p - from) * MS_PER_PERCENT)
   el.style.setProperty('--d', `${barMs / 1000}s`)
   el.style.setProperty('--p', String(p))
   if (labelTimer !== null) clearTimeout(labelTimer)

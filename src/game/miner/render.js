@@ -564,13 +564,15 @@ export class Renderer {
     const ox = this.ox, oy = this.oy;
 
     // 1) Tunnelwände (leere Kacheln) je Zone + Umgebungsverdeckung
-    const wallPaths = ZONES.map(() => new Path2D());
+    const wallPaths = []; // by zone, only for the zones with open tiles on screen
     const empties = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (solid(x, y)) continue;
       empties.push(x, y);
-      wallPaths[renderZone(x, y)].rect(Math.floor(tx(x)), Math.floor(ty(y)), Math.ceil(D) + 1, Math.ceil(D) + 1);
+      (wallPaths[renderZone(x, y)] ??= new Path2D()).rect(Math.floor(tx(x)), Math.floor(ty(y)), Math.ceil(D) + 1, Math.ceil(D) + 1);
     }
+    // (asking for a zone's texture is what makes it: asked for all nine, the first frame drew eight textures in code that
+    // nothing used, on a phone the longest freeze of the whole start)
     wallPaths.forEach((p, i) => { g.fillStyle = this.setPat(this.patWall[i], ox, oy); g.fill(p); });
     const sh = this.shadow;
     for (let i = 0; i < empties.length; i += 2) {

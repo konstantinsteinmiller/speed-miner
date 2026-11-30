@@ -4,6 +4,29 @@
 // tech plate, so this file is a skin, never a dependency. The pieces arrive as custom properties (--art-<piece>) holding
 // ABSOLUTE urls, so no path is hard-coded here and a `--base=./` build cannot break them. Pieces stretch as 9-slices.
 
+@use "sass:map"
+
+// Firefox draws a stretched frame wrongly on anything under CSS `zoom` (only its top and bottom strips): it shrinks the
+// picture and not the slices. Told that the picture's resolution IS the zoom, the two cancel. Whatever sets `zoom` on the
+// interface sets `--zx` with it.
+// A stretched frame is also drawn as nine pieces that, at some screen scales (2.625, common on Android), do not quite
+// meet: what lies behind shows through as thin lines across the button. A patch of the piece's own colour under it,
+// reaching just past the joins and so well inside the rounded rim, closes them. (top and bottom colour of each piece)
+$under: ("btn-gold": "#fbc84a, #f9b53c", "btn-green": "#90b756, #73a452", "btn-blue": "#73bfd8, #64afcd", "btn-red": "#ce2a2d, #c92528", "pill": "#5a341d, #59311f", "card": "#e9caa0, #e1be8d", "panel": "#fae9c6, #fbe9c4")
+
+=art-src($piece)
+  border-image-source: var(--art-#{$piece})
+  @supports (-moz-appearance: none)
+    // (no fallback inside var(): the build tool reads it as a file name; the root sets 1x below)
+    border-image-source: image-set(var(--art-#{$piece}) var(--zx))
+  @if map.has-key($under, "#{$piece}")
+    background-image: linear-gradient(180deg, #{map.get($under, "#{$piece}")})
+    background-origin: padding-box
+    background-clip: border-box
+    background-position: center
+    background-repeat: no-repeat
+    background-size: calc(100% + 3px) calc(100% + 3px)
+
 // A stretched 9-slice piece: `$slice` in source pixels, `$w` the drawn frame width.
 =nine($piece, $slice, $w)
   clip-path: none
@@ -14,6 +37,7 @@
   border-color: transparent
   border-width: $w
   border-image: var(--art-#{$piece}) #{$slice} fill / #{$w} stretch
+  +art-src(#{$piece})
 
 // text on parchment
 =ink
@@ -36,6 +60,7 @@
   text-shadow: var(--ui-text-outline)
 
 html.miner-art
+  --zx: 1x
   // ── windows ──
   .f-modal__frame
     +nine(panel, 66, clamp(1rem, 4vw, 1.7rem))
@@ -52,6 +77,7 @@ html.miner-art
       border: 0 solid transparent
       border-width: 0 3.6rem
       border-image: var(--art-ribbon) 0 232 fill / 0 3.6rem stretch
+      +art-src(ribbon)
       padding: 0.55rem 0.4rem 0.7rem
       min-height: 4rem
       min-width: min(19rem, 80vw)
@@ -77,9 +103,9 @@ html.miner-art
       +nine(btn-blue, 44, 0.8rem)
       +on-wood
     &.is-primary .f-button__body, &.is-warning .f-button__body
-      border-image-source: var(--art-btn-gold)
+      +art-src(btn-gold)
     &.is-success .f-button__body
-      border-image-source: var(--art-btn-green)
+      +art-src(btn-green)
 
   // ── workshop ──
   .shop-panel
@@ -104,7 +130,7 @@ html.miner-art
     +nine(btn-blue, 44, 0.6rem)
     +on-wood
   .shop-panel .tab.active
-    border-image-source: var(--art-btn-green)
+    +art-src(btn-green)
   .shop-panel .buy
     +nine(btn-green, 44, 0.55rem)
     +on-wood
@@ -113,7 +139,7 @@ html.miner-art
     .coin
       filter: drop-shadow(1px 0 0 #3b2416) drop-shadow(-1px 0 0 #3b2416) drop-shadow(0 1px 0 #3b2416) drop-shadow(0 -1px 0 #3b2416) drop-shadow(0 0.12rem 0 rgba(0, 0, 0, 0.45))
     &.go
-      border-image-source: var(--art-btn-blue)
+      +art-src(btn-blue)
     &.ghost, &:disabled
       filter: grayscale(1) brightness(0.62)
   .f-button.is-disabled .f-button__body
@@ -139,7 +165,7 @@ html.miner-art
       border-radius: 99px
 
   // ── HUD ──
-  .pill, .bar, .cargo-value, .rank-badge, .rank-chip
+  .pill, .gauges, .cargo-value, .rank-badge, .rank-chip
     +nine(pill, "40 62", 0.55rem 0.9rem)
     +on-wood
     --ui-dim: #e6cfa6
@@ -153,9 +179,9 @@ html.miner-art
     +nine(btn-blue, 44, 0.7rem)
     +on-wood
     &.gift
-      border-image-source: var(--art-btn-green)
+      +art-src(btn-green)
     &.gift.offer
-      border-image-source: var(--art-btn-gold)
+      +art-src(btn-gold)
   .boosts .speed
     +nine(pill, "40 62", 0.55rem 0.8rem)
     +on-wood
@@ -172,10 +198,10 @@ html.miner-art
   .speed .seg:not(.active)
     filter: grayscale(0.55) brightness(0.72)
   .speed .seg.active
-    border-image-source: var(--art-btn-gold)
+    +art-src(btn-gold)
     filter: drop-shadow(0 0 0.3rem rgba(255, 207, 46, 0.8))
   .speed .seg.fast.active
-    border-image-source: var(--art-btn-green)
+    +art-src(btn-green)
     filter: drop-shadow(0 0 0.3rem rgba(120, 255, 120, 0.8))
   .rush
     +nine(btn-red, 44, 0.8rem)
@@ -186,6 +212,10 @@ html.miner-art
   .toast, .hint
     +nine(pill, "40 62", 0.6rem 1.2rem)
     +on-wood
+  .speed .hint
+    border-width: 0.3rem 0.45rem
+    border-image-width: 0.3rem 0.45rem
+    padding: 0 0.1rem
   .start-prompt > span
     +nine(btn-green, 44, 0.9rem)
     +on-wood
@@ -213,7 +243,7 @@ html.miner-art
     .toast, .hint
       border-width: 0.4rem 0.7rem
       border-image-width: 0.4rem 0.7rem
-    .pill, .bar, .cargo-value
+    .pill, .gauges, .cargo-value
       border-width: 0.35rem 0.55rem
       border-image-width: 0.35rem 0.55rem
     .hud-top
@@ -227,8 +257,8 @@ html.miner-art
       height: 2.5rem
       border-width: 0.3rem
       border-image-width: 0.3rem
-    .bar
-      padding: 0.1rem 0.3rem
+    .gauges
+      padding: 0.05rem 0.25rem
     .run-hud
       top: calc(4.6rem + env(safe-area-inset-top, 0px))
       width: 13rem
@@ -283,7 +313,7 @@ html.miner-art
 // ── the options window's controls, in painted wood ──
 html.miner-art
   .f-button.is-danger .f-button__body
-    border-image-source: var(--art-btn-red, var(--art-btn-gold))
+    +art-src(btn-red)
   .f-modal
     .slider-label, .label-text, .f-switch .brawl-text
       color: #3b2416
@@ -360,10 +390,11 @@ html.miner-art
     border-width: 0 0.35rem
     background: none
     border-image: var(--art-bar-gold) 0 60 fill / 0 0.35rem stretch
+    +art-src(bar-gold)
     &::after
       display: none
   .goals-hud .planet .gfill, .bar.cargo .track .fill
-    border-image-source: var(--art-bar-blue)
+    +art-src(bar-blue)
   .goals-hud .goal
     border-color: #8a5a22
 
@@ -476,6 +507,11 @@ html.miner-art
   html.miner-art
     .hud-top .pill, .run-hud > *, .goals-hud > .goal, .boosts > *, .controls-hint > *
       zoom: 0.7
+      --zx: 0.7x
+    // (at the sides, away from the thumb, the boost buttons can be a little bigger and stay easy to hit)
+    .boosts:not(.shop) > *
+      zoom: 0.85
+      --zx: 0.85x
     .goals-hud
       top: calc(3.5rem + env(safe-area-inset-top, 0px))
       width: 8.05rem
@@ -489,12 +525,15 @@ html.miner-art
   html.miner-art
     .hud-top .pill, .goals-hud > .goal, .toast
       zoom: 0.6
+      --zx: 0.6x
     .pill.depth .best
       white-space: nowrap
     .boosts > *, .run-hud > *, .controls-hint > *
       zoom: 0.65
+      --zx: 0.65x
     .hud-btns > *, .btn-surface, .rush
       zoom: 0.75
+      --zx: 0.75x
     // news stands in the free strip below the goals, over the scene
     .toast
       top: auto
@@ -517,6 +556,7 @@ html.miner-art
       border-image-width: 0.6rem
     .shop-panel > *
       zoom: 0.72
+      --zx: 0.72x
 
 // the badge is a plate, not a button of the blue row: only its height follows theirs
 html.miner-art .rank-chip
@@ -535,3 +575,4 @@ html.miner-art .rank-chip
 @media (max-width: 900px) and (min-height: 501px) and (min-aspect-ratio: 1/1)
   html.miner-art .boosts > *
     zoom: 0.8
+    --zx: 0.8x

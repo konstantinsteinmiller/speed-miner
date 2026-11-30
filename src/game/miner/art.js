@@ -33,7 +33,11 @@ const load = (key) => {
   return p
 }
 
-export const loadArt = (keys) => Promise.all(keys.map(load))
+/** Load these paintings; `onEach(share)` hears how far along they are (0..1), for the loading bar. */
+export const loadArt = (keys, onEach) => {
+  let done = 0
+  return Promise.all(keys.map((key) => load(key).then(() => { onEach?.(++done / keys.length) })))
+}
 
 /** Draw `img` centred inside a box, keeping its proportions. */
 export const drawFit = (g, img, cx, cy, w, h) => {

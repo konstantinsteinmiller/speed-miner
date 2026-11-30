@@ -1,0 +1,106 @@
+{
+  "source": "https://speed-miner-leaderboard.hyperg8.workers.dev",
+  "fetchedAt": 1796010531189,
+  "updatedAt": 1796010462969,
+  "total": 10,
+  "entries": [
+    {
+      "rank": 1,
+      "name": "Shovel338240",
+      "score": 496,
+      "flair": 1
+    },
+    {
+      "rank": 2,
+      "name": "Boulder421612",
+      "score": 330,
+      "flair": 1
+    },
+    {
+      "rank": 3,
+      "name": "Tunneler941304",
+      "score": 260,
+      "flair": 1
+    },
+    {
+      "rank": 4,
+      "name": "Gemcutter940248",
+      "score": 177,
+      "flair": 1
+    },
+    {
+      "rank": 5,
+      "name": "Miner809206",
+      "score": 131,
+      "flair": 1
+    },
+    {
+      "rank": 6,
+      "name": "Granite402327",
+      "score": 76,
+      "flair": 1
+    },
+    {
+      "rank": 7,
+      "name": "Driller400452",
+      "score": 57,
+      "flair": 1
+    },
+    {
+      "rank": 8,
+      "name": "Tunneler991749",
+      "score": 45,
+      "flair": 1
+    },
+    {
+      "rank": 8,
+      "name": "Driller946207",
+      "score": 45,
+      "flair": 1
+    },
+    {
+      "rank": 10,
+      "name": "Driller755139",
+      "score": 9,
+      "flair": 1
+    }
+  ],
+  "dist": [
+    [
+      496,
+      1
+    ],
+    [
+      330,
+      1
+    ],
+    [
+      260,
+      1
+    ],
+    [
+      177,
+      1
+    ],
+    [
+      131,
+      1
+    ],
+    [
+      76,
+      1
+    ],
+    [
+      57,
+      1
+    ],
+    [
+      45,
+      2
+    ],
+    [
+      9,
+      1
+    ]
+  ]
+}

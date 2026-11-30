@@ -1,32 +1,43 @@
-/**
- * ─── SUCCESS (30 s): "the Gunner, start to finish" ───────────────────────────
- *
- * The whole first boss at its shipping 4 plates: four Max Power cracks from the perch, the volleys tightening as
- * the armor goes, the kill, the white wash, and the result card with its medals and the NEW WEAPON banner.
- */
-
+/** SUCCESS, 30 s: coal to diamonds with ever better heads, then Endspurt, the dwarf town and one more jackpot. */
 import * as g from './_drive.mjs'
 
 export default {
-  id: 'success-30s',
-  label: 'The Gunner, start to finish',
-
+  id: 'success',
+  label: 'The whole dive',
   async setup(ctx) {
-    await g.boot(ctx)
-    await g.toGunnerPerch(ctx, 4)
+    await g.boot(ctx, { v0: 2.2, v1: 5.5, ramp: 22, band: 10 })
+    await g.call(ctx, 'drop', 'coal', 0, { near: 3 })
+    await g.call(ctx, 'drop', 'copper', -2, { near: 7 })
   },
-
   async record(ctx) {
-    ctx.beat('opening')
-    for (let k = 1; k <= 7; k++) { // spare shots: a take where one misses still ends in the kill
-      await g.maxShot(ctx)
-      if (k === 2) ctx.beat('poster')
-      ctx.log.info(`crack ${k}: ${JSON.stringify(await g.state(ctx))}`)
-      await ctx.wait(200)
-      if (await ctx.evaluate(() => !window.__prism.world.boss?.alive)) break
-    }
-    await g.untilWon(ctx, 4000)
-    ctx.beat('result')
-    await ctx.wait(ctx.durationMs)
+    await g.play(ctx, [
+      [1.2, 'drop', 'copper', 3],
+      [2.8, 'drop', 'iron', -3],
+      [4.2, 'drop', 'fuel', 2, { size: 2 }],
+      [4.8, 'drop', 'silver', 2],
+      [6.0, 'head', 'magnet'],
+      [6.4, 'drop', 'gold', -3, { size: 9 }],
+      [7.8, 'drop', 'chest', 2],
+      [9.0, 'drop', 'gas', -2, { size: 4 }],
+      [9.8, 'drop', 'amethyst', 2, { size: 9 }],
+      [11.0, 'diamonds', -1],
+      [13.2, 'head', 'laser'],
+      [13.6, 'drop', 'sapphire', 3, { size: 9 }],
+      [14.6, 'drop', 'time', -3],
+      [16.0, 'rush'],
+      [16.5, 'drop', 'ruby', 2, { size: 10 }],
+      [17.3, 'drop', 'gas', -2, { size: 4 }],
+      [18.0, 'town'],
+      [19.6, 'poster'],
+      [22.0, 'head', 'blaster'],
+      [22.4, 'drop', 'emerald', -2, { size: 10 }],
+      [23.3, 'drop', 'gas', 3, { size: 4 }],
+      [24.2, 'drop', 'ruby', -3, { size: 10 }],
+      [25.4, 'head', 'tunnel'],
+      [25.8, 'drop', 'emerald', 2, { size: 10 }],
+      [26.6, 'diamonds', 0],
+      [28.4, 'drop', 'diamond', -3, { size: 10 }],
+      [29.0, 'drop', 'diamond', 3, { size: 10 }]
+    ])
   }
 }

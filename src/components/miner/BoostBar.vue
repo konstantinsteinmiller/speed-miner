@@ -101,6 +101,9 @@ const choose = async (on: boolean): Promise<void> => {
   height: 3rem
   object-fit: contain
   flex: none
+// the speed engine is wider than tall: drawn a little over its square, the layout unmoved
+img.bicon
+  scale: 1.22
 
 .btext
   display: flex
@@ -255,15 +258,19 @@ const choose = async (on: boolean): Promise<void> => {
     width: 1.8rem
     height: 1.8rem
 
-// portrait: bottom left, over the earth. In the workshop the sheet owns the lower part, so they sit just above it
+// a screen held upright: the bottom edge belongs to the steering thumb (players kept hitting what stood there), so these
+// stack small on the left side, above the middle. In the workshop the sheet owns the lower part: they sit just above it
 @media (max-aspect-ratio: 1/1)
-  // the speed switch takes the corner itself
   .speed
     order: -1
   .boosts
-    // while boring, the surface button has the bottom right: these stand above it
-    &.drilling
-      bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px))
+    left: calc(0.5rem + env(safe-area-inset-left, 0px))
+    &:not(.shop)
+      top: 40%
+      bottom: auto
+      flex-direction: column
+      align-items: flex-start
+      gap: 0.7rem
     &.shop
       bottom: calc(min(52vh, 34rem) + 0.7rem + env(safe-area-inset-bottom, 0px))
   .boost
@@ -342,6 +349,31 @@ const choose = async (on: boolean): Promise<void> => {
     min-height: 1.9rem
   .hint
     font-size: 0.72rem
+
+// a phone held upright, drilling: right under the fuel and cargo gauges
+@media (max-width: 520px) and (max-aspect-ratio: 1/1)
+  .boosts.drilling:not(.shop)
+    top: calc(8.1rem + env(safe-area-inset-top, 0px))
+
+// a phone on its side: the thumbs steer from the lower corners, so these go up, beside the gauges
+// (in the workshop nothing is steered: they keep the bottom left there)
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .boosts:not(.shop)
+    top: calc(3.7rem + env(safe-area-inset-top, 0px))
+    bottom: auto
+    left: calc(12.6rem + env(safe-area-inset-left, 0px))
+    flex-direction: column
+    align-items: flex-start
+    gap: 0.9rem
+  // (the price hangs over the 1.5x side: keep the switch first, with room for it)
+  .boosts:not(.shop) .speed
+    order: -1
+    margin-top: 1.1rem
+  // the price tag: small, and off to the right of the depth badge above it
+  .boosts .hint
+    left: 82%
+    font-size: 1rem
+    translate: -50% 0.05rem
 
 @media (prefers-reduced-motion: reduce)
   .gift.offer, .gift.offer .bicon

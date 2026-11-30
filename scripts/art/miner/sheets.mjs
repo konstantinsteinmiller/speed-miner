@@ -200,10 +200,14 @@ SHEETS.push(
       [null, 'the STAND of an oil pumpjack only: a steel A-frame with a pivot bolt at its tip on a flat dark base plate. NO beam, NO head.'],
       [null, 'the WALKING BEAM of an oil pumpjack only: one long horizontal orange steel beam, perfectly level, with the curved yellow horse head at its LEFT end and a pivot hole in the middle. NO stand, NO legs.'],
       [null, 'a dark round motor flywheel seen face-on with one orange crank spoke and a counterweight.'],
-      ['boost', 'a bold button icon: a wrapped gift box with a blazing yellow lightning bolt bursting out of it.'],
+      // (painted on its own sheet since: 'boost-engine' below)
+      [null, 'a bold button icon: a wrapped gift box with a blazing yellow lightning bolt bursting out of it.'],
       ['turbo', 'a bold button icon: two chunky orange fast-forward arrowheads pointing right with speed lines and a small flame.'],
       ['flag', 'a small red pennant flag on a short pole, fluttering to the right.']
     ] }),
+  // the free +60 % speed boost button: a speed engine
+  sheet({ id: 'boost-engine', kind: 'surface', cols: 1, rows: 1, maxH: 256, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE game button icon for a cheerful 2D digging game, seen slightly from the side, big and simple so it reads at 48 pixels.',
+    items: [['boost', 'a chunky roaring SPEED ENGINE, a compact toy-like V motor block in warm orange and steel with brass rivets, two fat shiny exhaust pipes blasting big orange-yellow flames out to the LEFT, a bold yellow lightning bolt on its front, three short white speed lines behind it; it leans forward to the right as if racing off. NOT a gift box, no wheels, no vehicle around it.']] }),
   strip('hills-far', 'soft, hazy, pale blue-green DISTANT mountain range with gentle snow-tipped peaks, low contrast, painted without outlines, filling the lower THREE QUARTERS of the picture with large, finely detailed peaks, forests and valleys down to the very bottom edge. ONLY far landscape: no foreground objects, no characters, no faces, no blobs, no buildings, nothing with a dark outline.'),
   strip('hills-near', 'rounded meadow-green hills with bushes and small round trees, a few fence posts, warm light, filling the lower THREE QUARTERS of the picture with large, finely detailed shapes down to the very bottom edge. Greens, browns and cream only, no blue objects. NOTHING with a face or eyes, no characters, no buildings.'),
   strip('grass', 'a thick strip of lush meadow grass seen from the side as the top edge of the soil: short grass blades and a few tiny flowers on top, a thick green turf lip, a thin scalloped brown soil edge underneath. The strip is about one quarter of the picture height and sits at the bottom.'),

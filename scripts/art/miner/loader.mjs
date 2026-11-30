@@ -39,7 +39,7 @@ const rigWebp = await sharp(rig).webp({ quality: 72, alphaQuality: 80, effort: 6
 const src = ['png', 'jpg', 'webp'].map((e) => join(root, PAINTED_DIR, `loader-bg.${e}`)).find(existsSync)
 if (!src) throw new Error('loader-bg is not painted yet')
 const bg = join(root, 'public/images/brand/loader-bg.webp')
-await sharp(src).resize({ width: 1600, kernel: 'lanczos3' }).sharpen({ sigma: 0.7 }).webp({ quality: 70, effort: 6 }).toFile(bg)
+await sharp(src).resize({ width: 1280, kernel: 'lanczos3' }).sharpen({ sigma: 0.7 }).webp({ quality: 62, effort: 6 }).toFile(bg) // (inlined into index.html: keep it small)
 const lqip = await sharp(src).resize({ width: 40 }).blur(1).webp({ quality: 50 }).toBuffer()
 
 const rigUri = `data:image/webp;base64,${rigWebp.toString('base64')}`

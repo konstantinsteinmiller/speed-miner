@@ -190,6 +190,20 @@ const mouse = img('mouse'), swipe = img('swipe'), handUp = img('hand-up'), handT
   .controls-hint .touch
     display: block
 
+// (upright, the buttons the tail points at have moved up the sides)
+@media (max-aspect-ratio: 1/1)
+  .controls-hint
+    bottom: calc(2rem + env(safe-area-inset-bottom, 0px))
+    &::after
+      display: none
+
+// (a phone on its side: the buttons it pointed at are up under the top row)
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .controls-hint
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px))
+    &::after
+      display: none
+
 @keyframes hint-in
   from
     opacity: 0

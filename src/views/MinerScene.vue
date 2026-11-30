@@ -23,7 +23,7 @@ import { Game } from '@/game/miner/game.js'
 import { createUiBridge, minerGame, resetScreens } from '@/game/miner/host'
 import { loadMiner, saveMiner } from '@/game/miner/progress'
 import { applyArtUi } from '@/game/miner/artUi'
-import { markSceneReady, whenLoaderGone } from '@/use/useSceneReady'
+import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
 import { isAudioPaused, isGamePaused, isVisibilityHidden } from '@/use/useGamePause'
 import { setDuelActive } from '@/use/usePortalGameplay'
 import { playResultInterstitial, tickBreakInterstitial } from '@/use/useBreakInterstitial'
@@ -70,7 +70,7 @@ onMounted(() => {
   if (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname)) game.installDebugApi()
   game.applyAudio()
   // the first screen's paintings come in before the loader clears (never longer than 8 s: the drawings stand in)
-  void Promise.race([game.loadFirstArt(), new Promise((r) => setTimeout(r, 8000))]).then(() => {
+  void Promise.race([game.loadFirstArt((share: number) => { sceneProgress.value = share * 100 }), new Promise((r) => setTimeout(r, 8000))]).then(() => {
     game.held = 'sim' // paint the surface under the loader, still frozen
     markSceneReady()
   })

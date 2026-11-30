@@ -1,6 +1,6 @@
 {
   "name": "speed-miner",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -44,10 +44,11 @@
     "art:measure": "python scripts/art/measure-art.py",
     "art:desk": "node scripts/art/art-desk/server.mjs",
     "art:tof": "node --import ./scripts/art/ts-resolve.mjs --import ./scripts/art/tof/node-stubs.mjs scripts/art/tof/paint.mjs",
-    "preview:video": "node tools/preview-video/record.mjs",
-    "preview:video:cg": "node tools/preview-video/record.mjs --formats crazygames",
+    "preview:video": "node tools/preview-video/record.mjs --formats 10s,30s && node tools/preview-video/record.mjs --formats crazygames --scenarios success",
+    "preview:video:cg": "node tools/preview-video/record.mjs --formats crazygames --scenarios success",
     "sfx:lab": "node scripts/sfx/miner/render.mjs",
-    "sfx:install": "node scripts/sfx/miner/install.mjs"
+    "sfx:install": "node scripts/sfx/miner/install.mjs",
+    "cinematic-trailer": "node tools/cinematic-trailer/make.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",

@@ -103,6 +103,9 @@ const surface = (): void => minerGame.value?.surfaceNow()
         span {{ t('miner.best') }}
         |  
         span #[b {{ best }}] m
+    .cargo-value.in-top(v-if="inRun")
+      CoinIcon(sm)
+      | {{ fmtMoney(hud.cargoValue) }}
     .hud-btns
       //- the leaderboard badge: the trophy and the player's placing. Where the build may show a list it opens it
       component.rank-chip(v-if="leaderboardEnabled" :is="boardModalEnabled ? 'button' : 'div'" :type="boardModalEnabled ? 'button' : undefined" :class="{ plain: !rankLabel }" :aria-label="rankLabel ? `${t('leaderboard.title')}: ${rankLabel}` : t('leaderboard.title')" @click="boardModalEnabled && openBoard()")
@@ -115,14 +118,16 @@ const surface = (): void => minerGame.value?.surfaceNow()
         GameIcon(name="settings")
 
   .run-hud(v-if="inRun")
-    .bar.fuel(:class="{ low: hud.fuelLow, drain: hud.drain }")
-      span.ico.ico-fuel
-      .track: .fill(:style="{ width: hud.fuel * 100 + '%' }")
-    .bar.cargo(ref="cargoEl" :class="{ full: hud.cargoFull }")
-      span.ico.ico-cargo
-      .track: .fill(:style="{ width: Math.min(100, hud.cargo / hud.cargoMax * 100) + '%' }")
-      span.ctext {{ hud.cargo }}/{{ hud.cargoMax }}
-    .cargo-value
+    //- fuel and cargo share one frame: two rows, each icon level with the middle of its bar
+    .gauges
+      .bar.fuel(:class="{ low: hud.fuelLow, drain: hud.drain }")
+        span.ico.ico-fuel
+        .track: .fill(:style="{ width: hud.fuel * 100 + '%' }")
+      .bar.cargo(ref="cargoEl" :class="{ full: hud.cargoFull }")
+        span.ico.ico-cargo
+        .track: .fill(:style="{ width: Math.min(100, hud.cargo / hud.cargoMax * 100) + '%' }")
+        span.ctext {{ hud.cargo }}/{{ hud.cargoMax }}
+    .cargo-value.in-run
       CoinIcon(sm)
       | {{ fmtMoney(hud.cargoValue) }}
     .combo(v-if="hud.combo >= 2")
@@ -168,7 +173,7 @@ const surface = (): void => minerGame.value?.surfaceNow()
     span
       img.si(v-if="btnIcon('drill')" :src="btnIcon('drill')" alt="")
       KeyHint(k="space")
-      | {{ hud.startPrompt }}
+      b.sp-text {{ hud.startPrompt }}
   LeaderboardModal(v-if="boardModalEnabled" v-model="showBoard" :score="lifetimeMetres(state)")
   img.flyer(v-for="f in hud.flyers" :key="f.id" :ref="(el) => setFly(f.id, el)" :src="icons.ores[f.oreIndex]" alt="")
 </template>
@@ -423,17 +428,27 @@ const surface = (): void => minerGame.value?.surfaceNow()
 .icon-btn.music::before
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f1f6ff'%3E%3Cpath d='M9 18V6l11-2v12' stroke='%23f1f6ff' stroke-width='2' fill='none'/%3E%3Ccircle cx='6.5' cy='18' r='3.2'/%3E%3Ccircle cx='17.5' cy='16' r='3.2'/%3E%3C/svg%3E")
 
-.bar
+.gauges
   +tech-plate(var(--ui-cyan), tech-fill(var(--ui-cyan), 12%), 0.6rem, var(--ui-edge), false)
+  display: flex
+  flex-direction: column
+  gap: 0.2rem
+  padding: 0.25rem 0.6rem
+.bar
   display: flex
   align-items: center
   gap: 0.5rem
-  padding: 0.35rem 0.7rem
   text-shadow: var(--ui-text-outline)
+  .ico, .ctext
+    align-self: center
+    margin-block: 0
+  .ctext
+    line-height: 1
   .track
     +tech-track(var(--ui-slate), 0.35rem)
     flex: 1
     height: 1rem
+    margin: 0
     overflow: hidden
   .fill
     +tech-track-fill(0.35rem)
@@ -441,8 +456,9 @@ const surface = (): void => minerGame.value?.surfaceNow()
     transition: width 0.12s linear
   &.pop
     animation: bump 0.2s ease-out
-.fuel.drain
+.gauges:has(.fuel.drain)
   --plate-edge: #ff8a28
+.fuel.drain
   .fill
     background: linear-gradient(180deg, #ffc07a, #ff6a1a)
     animation: blink 0.35s steps(2) infinite
@@ -773,6 +789,18 @@ const surface = (): void => minerGame.value?.surfaceNow()
   .hint
     font-size: 0.95rem
 
+.cargo-value.in-top
+  display: none
+.start-prompt > span
+  display: inline-flex
+  align-items: center
+  justify-content: center
+// (a selector of its own weight: the painted plate sets its padding too)
+.start-prompt > span:has(.sp-text)
+  padding-inline: 1.1rem
+.sp-text
+  font: inherit
+
 // labels fill their plates: bigger on anything wider than a phone
 @media (min-width: 521px)
   .pill
@@ -1028,4 +1056,93 @@ button.rank-chip
     .cup
       width: 1.6rem
       height: 1.6rem
+
+// a screen held upright: nothing to press along the bottom edge, where the steering thumb rests. Surface and the last
+// dash stand small on the right side, above the middle (the free boost and the speed switch mirror them on the left)
+@media (max-aspect-ratio: 1/1)
+  .btn-surface
+    top: 27%
+    bottom: auto
+    right: calc(0.5rem + env(safe-area-inset-right, 0px))
+    flex-direction: column
+    gap: 0.15rem
+    min-width: 3.9rem
+    padding: 0.3rem 0.35rem
+    font-size: 0.64rem
+    .bi
+      width: 1.9rem
+      height: 1.9rem
+      margin-block: 0
+  .rush
+    top: calc(27% + 5.6rem)
+    bottom: auto
+    right: calc(0.5rem + env(safe-area-inset-right, 0px))
+    flex-direction: column
+    gap: 0.1rem
+    min-width: 4.4rem
+    max-width: 6.4rem
+    min-height: 0
+    padding: 0.35rem 0.35rem
+    .ricon
+      width: 2.3rem
+      height: 2.3rem
+    .rtext
+      align-items: center
+      text-align: center
+      b
+        font-size: 0.8rem
+      em
+        font-size: 0.85rem
+  // (the sticker small on the corner: stacked, a big one covers the button's icon)
+  .rush .freebie
+    width: 2.7rem
+    height: 2.7rem
+    left: -1.5rem
+    top: -0.7rem
+    font-size: 0.62rem
+
+// ── a phone held upright ──
+@media (max-width: 520px) and (max-aspect-ratio: 1/1)
+  .cargo-value.in-top
+    display: flex
+    align-self: flex-start
+    flex: none
+    white-space: nowrap
+    pointer-events: none
+    padding: 0.2rem 0.4rem 0.2rem 0.3rem
+    font-size: 0.9rem
+  .cargo-value.in-run
+    display: none
+  // the combo chip stands beside the gauges, so the boost buttons can sit right under them
+  .run-hud .combo
+    position: absolute
+    left: calc(100% + 0.4rem)
+    top: 0
+    white-space: nowrap
+  .hud-btns
+    justify-items: end
+  // the leaderboard badge a quarter smaller, the placing in it a fifth bigger
+  .hud-btns .rank-chip
+    height: 1.9rem
+    min-width: 1.9rem
+    padding: 0 0.2rem
+    gap: 0.1rem
+    font-size: 0.9rem
+    border-width: 0.3rem 0.4rem
+    border-image-width: 0.3rem 0.4rem
+    :deep(svg), > svg
+      width: 0.85rem
+      height: 0.85rem
+    .cup
+      width: 1.2rem
+      height: 1.2rem
+
+// ── a phone on its side: the thumbs steer from the lower corners, so surface and the last dash go up under the top row ──
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .btn-surface
+    top: calc(5.1rem + env(safe-area-inset-top, 0px))
+    bottom: auto
+  .rush
+    top: calc(10rem + env(safe-area-inset-top, 0px))
+    bottom: auto
 </style>

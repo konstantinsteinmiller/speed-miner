@@ -40,16 +40,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Speed Miner">
   <link rel="manifest" href="/manifest.json">
-  <!-- the logo both splashes show (this static one, then FLogoProgress): requested with the page, high priority -->
-  <link rel="preload" as="image" href="/images/brand/speed-miner-logo.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/images/brand/loader-bg.webp" type="image/webp">
-  <!-- the painted loading bar: small, and it is what the player watches -->
-  <link rel="preload" as="image" href="/images/brand/load-frame.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/images/brand/load-head.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/images/brand/load-tank.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/images/brand/load-cog.webp" type="image/webp">
-  <link rel="preload" as="image" href="/images/brand/load-stone.webp" type="image/webp">
-  <link rel="preload" as="image" href="/images/brand/load-gem.webp" type="image/webp">
+  <!-- No image preloads for the loading screen: its pictures are written into this page when it is served or built
+       (tools/inlineSplash.ts), so they paint with it instead of popping in on a cold load. -->
   <title>Speed Miner</title>
   <style>
       /* The page backdrop sits on <html>, not <body>: Poki's playtest recorder lays a snapshot of <body> (canvases left out,

@@ -193,6 +193,7 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
   position: relative
   // Smaller on a small screen, the whole modal at once (`use/useUiScale.ts`).
   zoom: var(--ui-scale, 1)
+  --zx: calc(var(--ui-scale, 1) * 1x)
   display: flex
   flex-direction: column
   width: 100%

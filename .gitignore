@@ -111,3 +111,6 @@ art-desk.config.local.json
 /scripts/sfx/miner/report/audio/
 /art-styles/web/
 tsc_full.txt
+
+# voice try-outs for the trailer (the chosen lines in voice/ are kept)
+/tools/cinematic-trailer/voice-auditions/

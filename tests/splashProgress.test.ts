@@ -32,6 +32,7 @@ vi.mock('@/use/useFirstLoadInterstitial', () => ({
 }))
 
 import FLogoProgress from '@/components/atoms/FLogoProgress.vue'
+import { sceneReady } from '@/use/useSceneReady'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -45,7 +46,7 @@ const addStaticSplash = (): HTMLElement => {
   return el
 }
 
-beforeEach(() => { vi.useFakeTimers(); assets.progress.value = 0 })
+beforeEach(() => { vi.useFakeTimers(); assets.progress.value = 0; sceneReady.value = false })
 afterEach(() => { vi.useRealTimers(); document.getElementById('static-splash')?.remove() })
 
 describe('the static splash in index.html', () => {
@@ -64,15 +65,22 @@ describe('the static splash in index.html', () => {
     await vi.advanceTimersByTimeAsync(600)
     expect(label()).toBe('37%')
 
-    // a jump to the end is still driven, never snapped: well under way after half a second, arrived after one
+    // the shell's assets alone are not the game: the bar waits short of the end for it
     assets.progress.value = 100
     await nextTick()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(splash.classList.contains('full')).toBe(false)
+
+    // a jump to the end is still driven, never snapped
+    sceneReady.value = true
+    await nextTick()
     expect(splash.style.getPropertyValue('--p')).toBe('100')
-    await vi.advanceTimersByTimeAsync(400)
+    await vi.advanceTimersByTimeAsync(100)
     expect(parseInt(label()!)).toBeGreaterThan(37)
     expect(parseInt(label()!)).toBeLessThan(100)
     expect(splash.classList.contains('full')).toBe(false)
-    await vi.advanceTimersByTimeAsync(500)
+    // the game is up: the player is not kept waiting for the bar
+    await vi.advanceTimersByTimeAsync(200)
     expect(label()).toBe('100%')
     expect(splash.classList.contains('full')).toBe(true)
     w.unmount()

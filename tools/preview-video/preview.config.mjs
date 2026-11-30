@@ -1,93 +1,71 @@
 /**
- * ─── Speed Miner — preview-video configuration ───────────────────────────
+ * Speed Miner preview clips (module contract: CONTRACT.md).
  *
- *   pnpm preview:video                          # every format, every scenario
- *   pnpm preview:video --formats 10s            # the 10 s pair only
- *   pnpm preview:video --only-setup             # stop on the opening frame (the authoring loop)
- *   pnpm preview:video --keep-frames            # keep the PNGs for scrubbing / contact sheets
- *   pnpm preview:video --help
+ *   pnpm preview:video        10 s + 30 s (success, fail; portrait, landscape), then the CrazyGames pair
+ *   pnpm preview:video:cg     only the CrazyGames upload (18 s: 1920x1080, 1080x1620, 1080x1920)
  *
- * Output — one folder per quality, each a complete, uniformly named set:
- *   preview-videos/lossless/<scenario>-<format>-<orientation>-<W>x<H>.mp4 (+ .png poster)
- *   preview-videos/high/…     the same clips as upload-ready H.264 4:2:0
+ * Sizes: 10 s in HD (1280x720, 720x1280), 30 s and CrazyGames in Full HD, plus 1080x1620.
+ *   node tools/preview-video/record.mjs --formats 10s --scenarios success --only-setup
  *
- * The clip is the game's own best minute: the first boss fought from the perch — charge, the Max Power beam, armor plates tearing off,
- * the refuel capsules arcing home — to the kill and the new-weapon result. It is driven through the debug handle `window.__prism`
- * (game.js installDebugApi) and recorded WITH the interface: the Volt bar and the boss armor bar are why the premise reads at a glance.
+ * Output: preview-videos/{lossless,high}/ - upload the `high` files. Clean feed: no interface, no text.
+ *
+ * What is real: the engine, the paintings, ores, gas explosions, bore heads, Endspurt, dwarf town, jackpot, winch.
+ * What is staged (scenarios/_drive.mjs): finds laid just below the screen edge, a closer camera, the speed
+ * curve, bore head swaps, the fuel in the fail clips. A nearest-find bot steers.
  */
-
 export default {
-  // The port-ownership check: the served <title> must contain this.
   title: 'Speed Miner',
-
-  // The DEV server (the recording never depends on a portal build). Its own port and its own dependency pre-bundle, so the `pnpm dev` already running
-  // is never re-bundled under its feet. `node vite.js` rather than `pnpm exec vite`: the latter hangs on this machine.
   server: {
     mode: 'dev',
-    port: 5796,
+    port: 5797,
     command: 'node',
     args: ['node_modules/vite/bin/vite.js', '--port', '{port}', '--strictPort'],
     env: { VITE_CACHE_DIR: 'node_modules/.vite-preview' },
-    // The recording page never hears HMR: a file written by another session mid-take must not reload it.
     hotReload: false
   },
-
-  // ── The deliverables ──
-  //
-  // Output PIXELS; the game lays out for width/dpr x height/dpr CSS px. Portrait is a 360x640 phone, landscape a 640x360 phone held sideways
-  // (the HUD becomes two columns around the table). Both at dpr 2: the render pins its own pixel ratio to the display's, never below it.
   formats: {
     '10s': {
       durationMs: 10_000,
-      urlParams: { tier: 'high', watch: '0' },
       orientations: {
         portrait: { width: 720, height: 1280, dpr: 2, isMobile: true, hasTouch: true },
-        landscape: { width: 1280, height: 720, dpr: 2, isMobile: true, hasTouch: true }
+        landscape: { width: 1280, height: 720, dpr: 1.6, isMobile: false, hasTouch: false }
       }
     },
-    // A different story, not a longer one: the whole first boss at its shipping 4 plates, to the result card.
     '30s': {
       durationMs: 30_000,
-      urlParams: { tier: 'high', watch: '0' },
       orientations: {
         portrait: { width: 1080, height: 1920, dpr: 3, isMobile: true, hasTouch: true },
-        landscape: { width: 1920, height: 1080, dpr: 3, isMobile: true, hasTouch: true }
+        landscape: { width: 1920, height: 1080, dpr: 2, isMobile: false, hasTouch: false }
       },
-      scenarios: { success: 'success-30s' }
+      scenarios: { success: 'success-30s', fail: 'fail-30s' }
     },
-    // The CrazyGames upload (`pnpm preview:video:cg`): 15-20 s, 1080p, no sound, opening on the cover, never fast-forwarded (see
-    // scenarios/cg.mjs). Landscape 16:9 and portrait 2:3 as the docs ask; `tall` is the same take at 9:16 for a form that wants that.
-    crazygames: {
-      durationMs: 18_500,
+    // the cinematic trailer's picture (`pnpm cinematic-trailer` records and mixes it; cinematic-trailer/timeline.mjs)
+    trailer: {
+      durationMs: 74_286,
       quality: ['high'],
-      urlParams: { tier: 'high', watch: '0' },
+      orientations: { landscape: { width: 1920, height: 1080, dpr: 2, isMobile: false, hasTouch: false } },
+      scenarios: { trailer: 'trailer' }
+    },
+    // CrazyGames preview video: 15-20 s, no sound, 16:9, 2:3 (1080x1620) and 9:16 (record with --scenarios success)
+    crazygames: {
+      durationMs: 18_000,
       orientations: {
-        landscape: { width: 1920, height: 1080, dpr: 3, isMobile: true, hasTouch: true },
+        landscape: { width: 1920, height: 1080, dpr: 2, isMobile: false, hasTouch: false },
         portrait: { width: 1080, height: 1620, dpr: 2, isMobile: true, hasTouch: true },
+        // the same take at 9:16, for a form that wants it
         tall: { width: 1080, height: 1920, dpr: 3, isMobile: true, hasTouch: true }
       },
       scenarios: { success: 'cg' }
     }
   },
-  scenarios: ['success'],
-
+  scenarios: ['success', 'fail'],
   fps: 30,
-  //   lossless — `-qp 0 -pix_fmt yuv444p`: the master. Big, and Safari and QuickTime will not play 4:4:4.
-  //   high     — CRF 14, yuv420p, High profile: the "MP4 · H.264" upload.
   quality: ['lossless', 'high'],
   outDir: 'preview-videos',
   capture: 'virtual',
   seedRandom: 7,
-
-  // The interface stays on (see the header): no clean feed.
-  clean: { enabled: false, keep: [], hide: [], suppressCanvasText: false, urlParams: {} },
-
-  // The forced dark-mode guard never starts. (Each format also pins the render: the high tier and no tier watchdog — a recording machine has
-  // no GPU, so the watchdog would otherwise drop the look to low mid-take.)
+  clean: { enabled: true, keep: ['canvas.miner-canvas'], hide: [], suppressCanvasText: true, urlParams: {} },
   urlParams: { darkguard: 'off' },
-
-  // Every capture is English, whatever language the recording machine runs.
   locale: 'en-US',
-
   async onPageReady() {}
 }

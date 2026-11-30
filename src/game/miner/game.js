@@ -137,8 +137,8 @@ export class Game {
 
   // ---- painted art (tiers: see artTiers.js) -----------------------------------------
   /** The surface screen's paintings; the loader waits for these only (capped). */
-  loadFirstArt() {
-    return this.loadTier(surfaceArt(this.state))
+  loadFirstArt(onEach) {
+    return this.loadTier(surfaceArt(this.state), onEach)
   }
 
   /** Once the player can see and play: what this save can reach. */
@@ -148,10 +148,10 @@ export class Game {
       .then(() => this.loadTier(soonArt(this.state)))
   }
 
-  loadTier(keys) {
+  loadTier(keys, onEach) {
     const fresh = keys.filter((k) => hasArt(k) && !art(k))
     if (!fresh.length) return Promise.resolve()
-    return loadArt(fresh).then(() => this.artArrived(fresh))
+    return loadArt(fresh, onEach).then(() => this.artArrived(fresh))
   }
 
   artArrived(keys) {

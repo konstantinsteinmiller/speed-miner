@@ -432,6 +432,7 @@ const appVersion: string = pkg.version ?? '0.0.0'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { downlevelColorsPlugin } from './tools/downlevelColors'
+import { inlineSplashImages } from './tools/inlineSplash'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { buildCsp } from './src/platforms/csp'
@@ -447,6 +448,12 @@ export default defineConfig(({ mode, command }) => {
 
   // Initialize plugins array
   const plugins = []
+
+  // The loading screen's pictures travel inside index.html (dev and every build): see tools/inlineSplash.ts.
+  plugins.push({
+    name: 'inline-splash-images',
+    transformIndexHtml: { order: 'pre' as const, handler: (html: string) => inlineSplashImages(html, fileURLToPath(new URL('./public', import.meta.url))) }
+  })
 
   // Campaign-overrides plugin — virtual module + dev write endpoints so
   // editor saves persist to `data/campaign-overrides.json` in the repo.
