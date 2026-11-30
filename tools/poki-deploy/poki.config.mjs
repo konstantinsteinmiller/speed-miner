@@ -9,7 +9,7 @@ export default {
   // Speed Miner's own P4D game id. Left empty until the game exists in P4D: an id copied from another
   // project would upload THIS build over THAT game. deploy.mjs refuses to run
   // until it is set.
-  gameId: '',
+  gameId: '0a6b2126-97fd-441e-9b10-8ace26b9e8d1',
   gameName: 'Speed Miner',
 
   build: 'pnpm build:poki',

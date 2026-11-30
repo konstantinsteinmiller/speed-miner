@@ -31,11 +31,12 @@ const ups = computed(() => {
   })
 })
 
-// Wordless first purchase: after the first haul, until the first buy, the cheapest affordable upgrade pulses with an arrow.
+// Wordless first purchase: after the first haul, until the first buy, one affordable upgrade pulses with an arrow: Cargo
+// Bay when the last dive ran out of room, else the cheapest.
 const nudgeId = computed(() => {
   const st = s.value
   if (!st || !(st.tut & 1) || st.tut & 4) return null
-  const c = ups.value.filter((u) => u.can).sort((a, b) => a.cost - b.cost)[0]
+  const c = (st.lastFull && ups.value.find((u) => u.id === 'cargo' && u.can)) || ups.value.filter((u) => u.can).sort((a, b) => a.cost - b.cost)[0]
   return c ? c.id : null
 })
 

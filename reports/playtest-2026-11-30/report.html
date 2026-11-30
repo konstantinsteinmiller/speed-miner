@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed Miner Playtest</title>
+<style>
+:root {
+  --bg: #f6f3ee; --panel: #ffffff; --ink: #1f1b16; --muted: #6b6259; --line: #e3dbd0;
+  --accent: #b5651d; --good: #2e7d4f; --warn: #a86b00; --bad: #b3261e; --info: #2f5d9a;
+  --chip: #f1ebe2; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16130f; --panel: #211d18; --ink: #efe8de; --muted: #a89d90; --line: #3a332b;
+    --accent: #e39a52; --good: #6cc48f; --warn: #e2b04a; --bad: #f08a80; --info: #8fb4ec; --chip: #2c2620;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16130f; --panel: #211d18; --ink: #efe8de; --muted: #a89d90; --line: #3a332b;
+  --accent: #e39a52; --good: #6cc48f; --warn: #e2b04a; --bad: #f08a80; --info: #8fb4ec; --chip: #2c2620;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.01em; }
+h2 { font-size: 21px; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+p { margin: 8px 0; }
+a { color: var(--accent); }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.note { color: var(--muted); font-size: 13.5px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
+.verdict { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .verdict { grid-template-columns: 1.1fr 1fr; } }
+.scores { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 14px; }
+.score { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
+.score .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.score .name { font-weight: 650; }
+.score .num { font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.score .num small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.bar { height: 6px; background: var(--chip); border-radius: 4px; margin: 6px 0 8px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.score p { font-size: 13.5px; margin: 0 0 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--chip); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.t-bug { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.t-design { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.t-clarity { color: var(--info); border-color: color-mix(in srgb, var(--info) 40%, var(--line)); }
+.t-perf { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.sev-high { background: var(--bad); color: #fff; border-color: transparent; }
+.sev-medium { background: var(--warn); color: #fff; border-color: transparent; }
+.sev-low { background: var(--chip); }
+.sev-info { background: var(--chip); color: var(--info); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--chip); font-weight: 650; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r-real { color: var(--good); font-weight: 650; } .r-stretch { color: var(--warn); font-weight: 650; } .r-unlikely { color: var(--bad); font-weight: 650; }
+ol.actions { padding-left: 0; list-style: none; counter-reset: a; margin: 0; display: grid; gap: 10px; }
+ol.actions li { counter-increment: a; position: relative; padding: 12px 14px 12px 52px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+ol.actions li::before { content: counter(a); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 750; display: grid; place-items: center; font-size: 14px; }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; box-shadow: var(--shadow); }
+.finding h3 { margin: 6px 0 6px; font-size: 15.5px; }
+.finding .row { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.finding .row > div { min-width: 0; }
+@media (min-width: 760px) { .finding .row.has-img { grid-template-columns: minmax(0, 1fr) 260px; } }
+.finding figure { margin: 0; }
+.finding img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block; }
+.finding .lbl { font-weight: 650; }
+.strip { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.strip.phone { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.strip figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.strip img { width: 100%; height: auto; display: block; background: #000; }
+.strip figcaption { padding: 8px 10px; font-size: 13px; }
+.strip figcaption b { display: block; font-size: 12px; color: var(--muted); font-weight: 650; }
+.kv { display: grid; grid-template-columns: 1fr; gap: 0; }
+code { font: 12.5px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--chip); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+ul.tight { margin: 6px 0; padding-left: 20px; } ul.tight li { margin: 3px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 0; }
+.big { font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Speed Miner: playtest evaluation</h1>
+<p class="sub">30 November 2026 · current tree at commit <code>b327181</code> ("finished jam build") · real input on a fresh save, desktop, phone portrait, phone landscape and the one-button itch build</p>
+
+<section class="verdict">
+  <div class="panel">
+    <p class="big"><b>Verdict.</b> A good-looking, readable and technically solid digging game whose first five minutes are pleasant, with a loop that does not yet give the player enough to decide. It is not a 10. Three things hold it back most: steering barely changes progress early, ore stops paying about 20 seconds into the first dive (the cargo is full), and there is a long wall at 400–480 m. One question needs a real phone to settle: on phone-sized screens with the CPU slowed 4x, the game ran at 8–11 fps.</p>
+    <p class="note">Each score below is tagged <b>measured</b> or <b>judgement</b>. No score is 9 or higher, because nothing here shows real players having fun, staying, or clicking. Only a human playtest or portal data can show that.</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">What was done</h3>
+    <ul class="tight">
+      <li>About 45 minutes of real-time play by bots using real input: desktop with mouse steering for 14 min, desktop with no steering for 10 min, phone portrait with touch drag for 10 min, phone landscape for 6 min, the one-button itch build, and a Firefox smoke run.</li>
+      <li>Policy simulations on the game's own <code>World</code>/<code>Run</code>/economy code: never steers, sloppy, normal and good players, 5 seeds each, up to 120 min. The owner's <code>firstrun.mjs</code> and <code>balance.mjs</code> were run too.</li>
+      <li>Readiness checks: save and reload, reload during a dive, hidden tab, mute, rotation, resize, de/ar/ja, 718 tests, startup timing, frame pacing under CPU throttling, and the sharpness probe on screenshots and live.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="scores">
+  <div class="score"><div class="top"><span class="name">Fun</span><span class="num">6.0<small>/10</small></span></div><div class="bar"><i style="width:60%"></i></div><p>The painted digging, combos and set pieces (a relic at 34 s, the dwarf town at about 2 min, a free Last Dash) carry the first minutes. But steering barely changes progress for 10–15 min, and ore pays little next to depth bonuses and scripted finds.</p><div class="tags"><span class="tag">judgement</span><span class="tag">confidence low–medium</span></div></div>
+  <div class="score"><div class="top"><span class="name">Controls clarity</span><span class="num">7.5<small>/10</small></span></div><div class="bar"><i style="width:75%"></i></div><p>There is a controls card for each device, keys are printed on the buttons, and the one-button cycle is shown on screen. Let down by a "DRILL" tab next to the "DRILL!" start button, two identical coin pills, and hints that overlap each other or cover the area ahead of the drill.</p><div class="tags"><span class="tag">measured + judgement</span><span class="tag">confidence medium–high</span></div></div>
+  <div class="score"><div class="top"><span class="name">First 60 seconds</span><span class="num">7.0<small>/10</small></span></div><div class="bar"><i style="width:70%"></i></div><p>Playable in 3.3 s (no throttling) or 10.8 s (slow profile). A clear call to action, the Moon goal is shown, and the first find and first record come inside a minute. But about 7 text lines fire in the first 45 s, and "Cargo full!" comes about 20 s into the dive.</p><div class="tags"><span class="tag">measured + judgement</span><span class="tag">confidence medium</span></div></div>
+  <div class="score"><div class="top"><span class="name">Juice / feel</span><span class="num">7.5<small>/10</small></span></div><div class="bar"><i style="width:75%"></i></div><p>Sunburst find labels, combo chip, sparks, the slow-motion town breakthrough, the coin explosion, the rope and the jets all read well, and every frame probed SHARP. Audio was muted and is not scored.</p><div class="tags"><span class="tag">judgement from frame sequences</span><span class="tag">confidence medium</span></div></div>
+  <div class="score"><div class="top"><span class="name">Progression / pacing</span><span class="num">5.5<small>/10</small></span></div><div class="bar"><i style="width:55%"></i></div><p>Frequent dead runs pay 31–163 coins. Steering bots go 9–18 min without a new record at 400–480 m (32–66 min for a player who never steers). A player who never steers can wait up to 10 min for an affordable upgrade.</p><div class="tags"><span class="tag">measured (sim + live)</span><span class="tag">confidence medium–high</span></div></div>
+  <div class="score"><div class="top"><span class="name">Retention</span><span class="num">6.0<small>/10</small></span></div><div class="bar"><i style="width:60%"></i></div><p>Daily streak, missions, 36 relics, paint jobs, the offline pump rig, the Moon target and a leaderboard are all there. There is no D1 data, and the mid-game wall sits where a returning player would land.</p><div class="tags"><span class="tag">judgement</span><span class="tag">confidence low</span></div></div>
+  <div class="score"><div class="top"><span class="name">Performance</span><span class="num">6.0<small>/10</small></span></div><div class="bar"><i style="width:60%"></i></div><p>A steady 60 fps on desktop. With the CPU throttled 4x, phone-sized viewports drop to 8–11 fps while 1280×720 keeps 25–33 fps; the cause was not found and needs a real device. Cold start takes 10.8 s on a slow profile.</p><div class="tags"><span class="tag">measured (emulated)</span><span class="tag">confidence medium–low</span></div></div>
+  <div class="score"><div class="top"><span class="name">Release readiness</span><span class="num">7.5<small>/10</small></span></div><div class="bar"><i style="width:75%"></i></div><p>718/718 tests pass and there were no game console errors. Save/reload, pause when hidden, mute, rotation, resize and de/ar/ja all pass. Still open: ad/SDK flows, real devices, phone frame rate, and roadmap #3/#7.</p><div class="tags"><span class="tag">measured</span><span class="tag">confidence medium–high</span></div></div>
+  <div class="score"><div class="top"><span class="name">Hit potential</span><span class="num">5.5<small>/10</small></span></div><div class="bar"><i style="width:55%"></i></div><p>The cover is strong and the niche is small (Mining has 88 games on CrazyGames). But the loop offers few decisions early, and the wall falls inside the 10–60 min window that playtime and D1 depend on.</p><div class="tags"><span class="tag">judgement</span><span class="tag">confidence low</span></div></div>
+</div>
+
+<h2>Platform fit</h2>
+<p class="note">Targets: CTR 5%+, average playtime 10+ min, D1 10%+. Ratings are <b>judgements</b> built on the measurements below. The bots passed the 10-minute mark easily, but bots do not quit. The cover was judged at card size (<code>promotion/</code>, the dwarf-breakthrough painting).</p>
+<div class="tablewrap"><table>
+<tr><th>Platform</th><th>CTR 5%+</th><th>10+ min playtime</th><th>D1 10%+</th><th>Why</th></tr>
+<tr><td><b>CrazyGames</b></td><td class="r-real">realistic → stretch</td><td class="r-stretch">stretch</td><td class="r-stretch">stretch</td><td>Simulation category, next to Gold Digger FRVR and Idle Craft Drill. The cover has one subject, a face and strong warm/cool contrast. It promises the dwarf town, which every new player meets in about 2 min, so the promise is kept. Dead runs and the cargo cap in the first 5 min are the quit risks.</td></tr>
+<tr><td><b>Poki</b></td><td class="r-stretch">stretch</td><td class="r-stretch">stretch</td><td class="r-unlikely">unlikely → stretch</td><td>A young, mobile-heavy audience, and phone frame rate is unconfirmed. Covers must carry no text. A "Skill" label raises an expectation that the early game does not meet, because steering barely matters.</td></tr>
+<tr><td><b>Playgama</b></td><td class="r-real">realistic</td><td class="r-stretch">stretch</td><td class="r-stretch">stretch</td><td>A broad casual audience and a lower bar; the loop has the same risks.</td></tr>
+<tr><td><b>itch.io / jam</b></td><td>n/a</td><td>n/a</td><td>n/a</td><td><span class="r-real">Good jam fit.</span> The one-button build works as described (a Space-only prompt, the ↓←↓→ cycle on screen, no other key hints). The art and polish are far above jam average. Weak spot (judgement): the 4-step cycle makes early runs worse than not steering at all (54 m and 165 coins against 77 m and 431 coins on the same world).</td></tr>
+</table></div>
+
+<h2>Top 5 actions (expected impact vs effort)</h2>
+<ol class="actions">
+  <li><b>Make ore pay and stop dead runs.</b> <span class="tag">impact high</span> <span class="tag">effort S</span><br>Raise the starting cargo from 10 to about 24, or let coal stack without using slots. Add a payout floor so no dive pays less than about 40% of the cheapest open upgrade. <span class="note">Evidence: D1, D3.</span></li>
+  <li><b>Make steering matter in the first 150 m.</b> <span class="tag">impact high</span> <span class="tag">effort M</span><br>Put pockets of copper, iron and silver worth 5–10× coal off the straight-down column, and make gas worth dodging. Re-run the policy sim until a steering player's 10-minute record is at least 1.3× a non-steerer's. Today they are equal (138–170 m against 138 m). <span class="note">Evidence: D2.</span></li>
+  <li><b>Flatten the 400–480 m wall.</b> <span class="tag">impact high</span> <span class="tag">effort S–M</span><br>Soften the Frozen Layer and Magma hardness (17.3 and 31.8), or add rewards at 400 and 450 m, so a normal player never goes more than about 8 min without a record. <span class="note">Evidence: D4.</span></li>
+  <li><b>Measure the phone frame rate on a real mid-range Android.</b> <span class="tag">impact high if confirmed</span> <span class="tag">effort M</span><br>Emulated phone screens ran at 8–11 fps with 4× CPU throttling; 1280×720 ran at 25–33 fps. Profile the production build on the device and add a median-fps watchdog with a low tier. <span class="note">Evidence: P1.</span></li>
+  <li><b>Clarity bundle.</b> <span class="tag">impact medium</span> <span class="tag">effort S</span><br>Rename the "DRILL" tab. Give the run haul its own icon. Queue hints so they never overlap or cover the area ahead of the drill. Point the first-purchase nudge at Cargo Bay after a full-cargo run. Add the two missing aria keys. <span class="note">Evidence: C1–C4, D5, B1–B3.</span></li>
+</ol>
+
+<h2>Findings, ranked by severity</h2>
+<div class="legend"><span class="tag t-bug">BUG</span><span class="tag t-design">DESIGN</span><span class="tag t-clarity">CLARITY</span><span class="tag t-perf">PERF</span><span class="note">· a bug is listed only when it was reproduced; unverified causes are marked</span></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-high">HIGH</span><span class="tag t-design">DESIGN</span><span class="tag">D1</span></div>
+<h3>Cargo is full about 20 seconds into the first dive, so the core action stops paying</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence (measured).</span> Cargo was 10/10 at 42 m, with the "Cargo full! Better ores replace cheap ones" toast, 20 s into the very first dive on desktop. The one-button build was 10/10 at 28 m. Every steering run in the desktop and portrait sessions ended with full cargo (10/10, 14/14 … 42/42). On the first run, ore made up 25 of the 431 coins (no steering). In simulation, ore earned 12–102 coins per run for a player who never steers and 58–320 for a normal player over the first 15 runs, while upgrades quickly cost hundreds.</p>
+<p><span class="lbl">Fix.</span> In <code>config.js</code>, change the cargo upgrade value from <code>10 + 4L</code> to about <code>24 + 4L</code>, or let coal stack without taking slots. Use the moment cargo fills as the trigger for a Cargo Bay nudge (see D5).</p>
+</div><figure><img src="img/05-relic-cargo-full.jpg" alt="First dive at 42 m: cargo 10/10 and the Cargo full toast"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-high">HIGH</span><span class="tag t-design">DESIGN</span><span class="tag">D2</span></div>
+<h3>Steering does not change progress for the first 10–15 minutes</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (measured, simulation plus live).</span> In the policy sim (5 seeds), the record at 10 min was 138 m for a player who never steers, 170 m sloppy, 146 m normal and 138 m good. At 30 min it was 196 m for the non-steerer against 332 m for a normal player. In live real-input sessions after 10 min: 222 m without steering, 283 m with mouse steering on desktop, 231 m with touch steering on a phone. Steering pays off later; in the minutes that decide whether a portal player stays, it hardly shows.</p>
+<p><span class="lbl">Fix.</span> Put the valuable early ore 2–6 tiles off the straight-down column (pockets of copper, iron and silver) and make gas pockets worth dodging. Re-run <code>policy-sim</code> until steering gives at least 1.3× at 10 min.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-high">HIGH if confirmed</span><span class="tag t-perf">PERF</span><span class="tag">P1</span></div>
+<h3>Phone-sized viewports run at 8–11 fps with the CPU throttled 4×</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (measured, emulated).</span> Built game, 20 s of a dive, real GPU (ANGLE D3D11):</p>
+<div class="tablewrap"><table>
+<tr><th>Viewport</th><th>dpr</th><th class="num">CPU</th><th class="num">avg fps</th><th class="num">p95 ms</th></tr>
+<tr><td>1280×720 desktop</td><td>1</td><td class="num">1×</td><td class="num">59.9</td><td class="num">16.9</td></tr>
+<tr><td>1280×720 desktop</td><td>1 / 2 / 3</td><td class="num">4×</td><td class="num">28–32 / 25.8 / 24.6</td><td class="num">50–67</td></tr>
+<tr><td>390×844 phone</td><td>3</td><td class="num">1× / 2×</td><td class="num">53.7 / 45.2</td><td class="num">16.8 / 33.5</td></tr>
+<tr><td>390×844 phone</td><td>3 / 2 / 1</td><td class="num">4×</td><td class="num">9.6 / 11.2 / 11.1</td><td class="num">133</td></tr>
+<tr><td>844×390 phone</td><td>3</td><td class="num">4×</td><td class="num">9.7</td><td class="num">167</td></tr>
+<tr><td>390×844, no mobile emulation</td><td>3 / 1</td><td class="num">4×</td><td class="num">9.2 / 8.2</td><td class="num">167–184</td></tr>
+<tr><td>390×844 with the DOM HUD hidden</td><td>3</td><td class="num">4×</td><td class="num">11.7</td><td class="num">117</td></tr>
+<tr><td>390×844 phone</td><td>3</td><td class="num">6×</td><td class="num">5.7</td><td class="num">267</td></tr>
+</table></div>
+<p>Ruled out: resolution, the DOM HUD and mobile emulation. There was no canvas churn (0 canvases created and 0 width sets during the dive), and drawImage calls per frame were similar (44 on the phone, 61 on desktop). Unthrottled, the phone viewport still had 4 frames over 100 ms in 20 s. <b>Cause not found.</b> CDP throttling only approximates a phone and may not represent one fairly.</p>
+<p><span class="lbl">Fix.</span> First measure on a real mid-range Android over remote debugging. If it is confirmed, profile the production build on the device (the frame loop's catch-up steps and per-viewport work are the first suspects), then add the automatic low tier from the <code>web-game-performance-optimize</code> playbook.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-medium">MEDIUM</span><span class="tag t-design">DESIGN</span><span class="tag">D3</span></div>
+<h3>Dead runs: 30–60 second dives that pay almost nothing</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (measured).</span> In the session without steering, runs paid 163, 62, 68, 85, 31 and 47 coins: 5 of 12 runs under 100. In the desktop steering session, runs paying 280, 148 and 324 sat between hauls of 1,040–5,881. The big hauls come from depth-record bonuses, relics, the scripted jackpot (runs 1, 4, 7) and the dwarf town. When none of those happen, ore alone barely pays (see D1).</p>
+<p><span class="lbl">Fix.</span> Add a payout floor tied to the cheapest open upgrade, or a rest bonus for runs without a record. Show on the haul card how close the next upgrade is.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-medium">MEDIUM</span><span class="tag t-design">DESIGN</span><span class="tag">D4</span></div>
+<h3>A plateau at 400–480 m (Frozen Layer into Magma)</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (measured, simulation).</span> Longest stretch without a new record: normal players 9–18 min at 342–438 m, good players 9–31 min, players who never steer 32–66 min at 407–468 m. With the owner's <code>balance.mjs 360</code>, the "normal" profile is flat at 406 m from 30 to 60 min and "gut" is flat at 417 m from 45 to 60 min. The Moon came at 52–82 min for steering bots and at 100–120 min or more for the non-steerer. The sims leave out boosts, the Last Dash, jackpots and the town, so real players may move a little faster.</p>
+<p><span class="lbl">Fix.</span> Lower the <code>ZONES</code> hardness for ice and magma (17.3 and 31.8), or the ramp inside each zone. Add mid-goals at 400 and 450 m (a chest, a paint job, a Moon-progress reward).</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-medium">MEDIUM</span><span class="tag t-clarity">CLARITY</span><span class="tag">C1</span></div>
+<h3>A "DRILL" tab right above the "DRILL!" start button</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence (measured).</span> In the workshop on every layout, the middle tab (bore heads and paint jobs) and the big green start button carry the same word: img/08, img/p5, img/l2. A new player who wants to see their drill heads may start a dive instead, or the other way round.</p>
+<p><span class="lbl">Fix.</span> Rename the tab, for example "Rig" or "Heads &amp; paint", in all 39 locales.</p>
+</div><figure><img src="img/08-first-shop.jpg" alt="Workshop with a DRILL tab and a DRILL! button"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-medium">MEDIUM</span><span class="tag t-clarity">CLARITY</span><span class="tag">C2</span></div>
+<h3>Two coin pills with the same icon: the wallet and this run's haul</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence (measured).</span> On phone portrait the top row shows "0" and then "46" (later "348") with identical coins (img/p2, img/p3). On desktop the second pill sits under the fuel and cargo bars (img/05). Nothing says which number is money already earned.</p>
+<p><span class="lbl">Fix.</span> Give the run value a sack or cart icon and a small "haul" label, or show it inside the cargo bar.</p>
+</div><figure><img src="img/p2-portrait-dive.jpg" alt="Portrait dive: wallet 0 and haul 46 with the same coin icon"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-medium">MEDIUM</span><span class="tag t-clarity">CLARITY</span><span class="tag">C3</span></div>
+<h3>Too many teaching lines in the first dive</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (measured, desktop text timeline, dive started at 14 s).</span> The controls card, then "Drill through ores to collect them!" at 24 s, "Cargo full!" at 33 s, the relic card at 34 s, "Hard rock burns more fuel!" at 38 s, "LAST DASH! FREE" at 41 s, and "Fuel low!" plus "When the fuel runs out, the winch pulls you back up" at 54 s. Each line is short and clear, but together they compete with the action, and two of them overlapped in Firefox (B2).</p>
+<p><span class="lbl">Fix.</span> Show at most one teaching line every ~10 s. Move the hard-rock and winch lines to dive 2, and keep the dash offer.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-bug">BUG</span><span class="tag">B1</span></div>
+<h3>The music and sound buttons announce raw i18n keys</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (reproduced in every session).</span> The DOM aria-labels read <code>miner.music</code> and <code>miner.sound</code>. <code>src/components/miner/MinerHud.vue:115-116</code> calls <code>t('miner.music')</code> and <code>t('miner.sound')</code>, but neither key exists in the <code>miner</code> block of <code>src/i18n/locales/en.ts</code>. Only screen readers and tooltips are affected.</p>
+<p><span class="lbl">Fix.</span> Add both keys to <code>en.ts</code> and to the 38 other locale files, or point the buttons at the existing options keys.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-bug">BUG</span><span class="tag">B2</span></div>
+<h3>Two hint banners overlap</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> In Firefox at 1280×720, "Hard rock burns more fuel!" was drawn over "Drill through ores to collect them!". This was seen once and not in the Chrome frames, so it is probably a timing race between the hint and toast channels.</p>
+<p><span class="lbl">Fix.</span> Send hints and toasts through one queue, or stack them with a fixed gap.</p>
+</div><figure><img src="img/ff-overlapping-hints.jpg" alt="Two overlapping hint banners"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-bug">BUG</span><span class="tag">B3</span></div>
+<h3>On phone portrait, the floating "FULL" label is hidden behind the Surface button</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> img/p3 at 53 s into the portrait session: only "FU" is visible and the rest lies under the DOM button.</p>
+<p><span class="lbl">Fix.</span> On portrait, keep the label slots clear of the right-edge button, or use the left side.</p>
+</div><figure><img src="img/p3-portrait-full-label-under-surface.jpg" alt="FULL label cut off by the Surface button"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-clarity">CLARITY</span><span class="tag">C4</span></div>
+<h3>Phone landscape: the hint banner covers the view ahead, and the shop shows about 1.5 rows</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> In img/l1 the banner covers the lower quarter of the screen, right below the drill, where the player looks ahead. In img/l2 the first upgrade row is scrolled out of view above the nudged row, and only about 1.5 rows fit. In that session, 909 coins after run 1 could buy 11 upgrades.</p>
+<p><span class="lbl">Fix.</span> In landscape, show hints at the top or the side. Make the shop rows compact (two columns or shorter rows) so at least 3 upgrades are visible.</p>
+</div><figure><img src="img/l1-landscape-hint-overlay.jpg" alt="Landscape hint banner over the area below the drill"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-design">DESIGN</span><span class="tag">D5</span></div>
+<h3>The first-purchase nudge points at Engine while cargo was the limit</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence.</span> img/08 and img/p5: the arrow points at Engine (30). The run before ended with cargo 10/10, and Cargo Bay also costs 30; the tie goes to Engine.</p>
+<p><span class="lbl">Fix.</span> Nudge the upgrade that matches how the last run ended: full cargo → Cargo Bay, out of fuel → Fuel Tank.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-design">DESIGN</span><span class="tag">D6</span></div>
+<h3>The wallet already shows the haul during the winch, so Collect changes nothing</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> img/11: the wallet shows 431 while the rig is being winched up. Then the haul card (img/12) says "Total 431 · COLLECT", and pressing it adds nothing visible beyond the coin burst. <code>game.js</code> <code>commitRun</code> books the haul when the return begins, which is the right choice for save safety.</p>
+<p><span class="lbl">Fix.</span> Keep booking early, but show the old wallet value until Collect and count up from there.</p>
+</div><figure><img src="img/11-wallet-paid-during-winch.jpg" alt="Wallet shows 431 during the winch ride"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-design">DESIGN</span><span class="tag">D7</span></div>
+<h3>The Mushroom Caves look empty</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> img/10 at 197 m: flat teal rock with a single ore cluster on screen. The zone has no mushrooms (the roadmap log notes this too) and jade at 3.5%. This is the zone where players spend roughly minutes 6–15.</p>
+<p><span class="lbl">Fix.</span> Add glowing mushroom props and pools of light, and denser jade veins.</p>
+</div><figure><img src="img/10-mushroom-caves.jpg" alt="Mushroom Caves at 197 m"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-design">DESIGN</span><span class="tag">D8</span></div>
+<h3>One-button build: the 4-step cycle makes early runs worse than not steering</h3>
+<div class="row has-img"><div>
+<p><span class="lbl">Evidence.</span> A fresh one-button run with a press about every 1.4 s reached 54 m and 165 coins. A fresh mouse run with no steering at all reached 77 m and 431 coins on the same world: everyone gets world seed 1 on their first dive, and its straight column holds the Ammonite. The ↓←↓→ indicator itself is clear (img/o2).</p>
+<p><span class="lbl">Fix (judgement).</span> Make a press while turned sideways return to "down" first, or turn back to "down" automatically after about 1.5 s, so a tap is a short swerve rather than a mode.</p>
+</div><figure><img src="img/o2-onebutton-dive.jpg" alt="One-button dive with the cycle indicator"></figure></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-perf">PERF</span><span class="tag">P2</span></div>
+<h3>Laser art and UI sounds load before the game is playable</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (owner tool <code>tools/perf/startup.mjs</code>: 4× CPU, 4 Mbps, 100 ms RTT, median of 3).</span> Cold: first paint 1.28 s, playable 10.76 s, 1,188 KB in 72 requests. Returning: playable 6.63 s. <code>fx/laser-beam.webp</code> and <code>fx/laser-hit.webp</code> (24 KB) and three UI <code>.ogg</code> files finish before "playable", even though the laser unlocks at 320 m, about 7 min in for a good player.</p>
+<p><span class="lbl">Fix.</span> Move the laser art into the depth tier that needs it, and load UI sounds after the loader.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-low">LOW</span><span class="tag t-bug">BUG</span><span class="tag">X1</span></div>
+<h3>Starting vite (dev, build or preview) rewrites the tracked <code>data/leaderboard-snapshot.json</code></h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence (reproduced three times).</span> The leaderboard snapshot plugin in <code>vite.config.ts</code> refreshes the file when it is older than 10 min. That happened when I started my dev server, on my build, and when I started <code>vite preview</code>. I restored the file with <code>git checkout</code> each time, so the tree is as you left it. Every dev or preview start leaves a noisy diff.</p>
+<p><span class="lbl">Fix.</span> Write the refreshed board to an ignored cache file, or refresh only in the portal build scripts.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-info">INFO</span><span class="tag t-perf">PERF</span><span class="tag">P3</span></div>
+<h3>Phone sharpness is borderline in the lower third (not a resolution bug)</h3>
+<div class="row"><div>
+<p><span class="lbl">Evidence.</span> <code>blur-probe live</code> on 390×844 at dpr 3 with 4× CPU: canvas ratio 1.00 (ok), overall SHARP 0.184 (the limit is 0.18), with the bottom cells SOFT or BLURRY (soil and the flat prompt banner). Desktop live: SHARP 0.206. All 11 screenshot probes (desktop, portrait, landscape, ar, ja) came out SHARP.</p>
+<p><span class="lbl">Fix.</span> The cause is unverified. Check the ground texture's texel density at dpr 3; the renderer itself is fine.</p>
+</div></div></div>
+
+<div class="finding"><div class="tags"><span class="tag sev-info">SUSPICION</span><span class="tag t-clarity">CLARITY</span></div>
+<h3>Unverified: the Arabic depth pill may mix Latin and Arabic-Indic digits</h3>
+<p>In img/lang-ar-desktop the depth pill reads like "0 m · الأفضل · ٥ m". I did not check the DOM text, so this is not listed as a bug. Worth a look when RTL is QA'd.</p>
+</div>
+
+<h2>First-session walkthrough (desktop, fresh save, real input)</h2>
+<p class="note">Times are seconds from navigation in the 14-minute desktop session, except where noted. The dev server was warm; the cold built game is in the measured numbers below.</p>
+<div class="strip">
+  <figure><img src="img/01-loader.jpg" alt="Loading screen"><figcaption><b>Loader</b>A painted loading screen with a crawler drill and the "99% of players quit…" line. This capture is the itch bundle held by its sitelock on a non-itch host, so it stays at 0%.</figcaption></figure>
+  <figure><img src="img/02-moon-preview.jpg" alt="Moon preview"><figcaption><b>7.6 s · Moon preview</b>"Next stop: Moon · Dig to 500 m to fly there". The long-term goal is shown in the first seconds.</figcaption></figure>
+  <figure><img src="img/03-click-to-drill.jpg" alt="Click to drill"><figcaption><b>12.9 s · Call to action</b>A big "CLICK TO DRILL!" with the Space key shown, and a Free boost +60% offer at bottom left.</figcaption></figure>
+  <figure><img src="img/04-first-dive-controls.jpg" alt="Controls card"><figcaption><b>17 s · Dive 1</b>A controls card (A/D, arrows, mouse). The rig drills itself and the player only steers.</figcaption></figure>
+  <figure><img src="img/05-relic-cargo-full.jpg" alt="Relic and cargo full"><figcaption><b>34 s · First delight and first wall</b>The Ammonite relic (+300) with a sunburst, and "Cargo full!" at the same time, 20 s into the dive.</figcaption></figure>
+  <figure><img src="img/06-last-dash-offer.jpg" alt="Last dash"><figcaption><b>41 s · Last Dash offer</b>Free on the first run, with the E key shown. Fuel is low and cargo is still 10/10.</figcaption></figure>
+  <figure><img src="img/07-haul.jpg" alt="Haul"><figcaption><b>80 s · Haul</b>135 m, NEW RECORD, Ammonite +312, depth bonus +423, total 1,040, leaderboard rank and Moon progress.</figcaption></figure>
+  <figure><img src="img/08-first-shop.jpg" alt="First shop"><figcaption><b>83 s · Workshop</b>The first purchase is nudged (Engine). Next goals sit at left: Magnet Drill (59%) and Moon (26%).</figcaption></figure>
+  <figure><img src="img/09-dwarf-town.jpg" alt="Dwarf town"><figcaption><b>2:07 · Dwarf town</b>The scripted breakthrough: slow motion, swearing dwarfs, +832 and +125, fuel. The cover's promise, kept.</figcaption></figure>
+  <figure><img src="img/10-mushroom-caves.jpg" alt="Mushroom caves"><figcaption><b>6:48 · Mushroom Caves</b>197 m, cargo 18/18 again, a sparse zone (D7).</figcaption></figure>
+</div>
+
+<h3>Phone portrait (390×844 @3, touch), landscape (844×390 @3), one-button build and languages</h3>
+<div class="strip phone">
+  <figure><img src="img/p1-portrait-surface.jpg" alt="Portrait surface"><figcaption><b>Portrait · Moon look</b>The boost button sits mid-left and the buttons at top right, away from the thumbs.</figcaption></figure>
+  <figure><img src="img/p2-portrait-dive.jpg" alt="Portrait dive"><figcaption><b>Portrait · dive</b>Surface is a big button high on the right; two coin pills (C2).</figcaption></figure>
+  <figure><img src="img/p4-portrait-haul.jpg" alt="Portrait haul"><figcaption><b>Portrait · haul</b>Readable at phone size; SHARP.</figcaption></figure>
+  <figure><img src="img/p5-portrait-shop.jpg" alt="Portrait shop"><figcaption><b>Portrait · workshop</b>The coin explosion flies into the wallet, the nudge arrow is on Engine, and DRILL! is at the bottom.</figcaption></figure>
+  <figure><img src="img/lang-ar-portrait.jpg" alt="Arabic portrait"><figcaption><b>Arabic</b>RTL mirroring of the HUD; the Surface label is translated.</figcaption></figure>
+  <figure><img src="img/lang-de-portrait.jpg" alt="German portrait"><figcaption><b>German</b>"TIPPEN ZUM BOHREN!" fits.</figcaption></figure>
+</div>
+<div class="strip" style="margin-top:12px">
+  <figure><img src="img/l2-landscape-shop.jpg" alt="Landscape shop"><figcaption><b>Landscape · workshop</b>About 1.5 rows visible (C4).</figcaption></figure>
+  <figure><img src="img/rot-landscape.jpg" alt="Rotated mid-dive"><figcaption><b>Rotated mid-dive</b>Portrait → landscape: the canvas is 2532×1170 (css×3), no scroll, the run continues.</figcaption></figure>
+  <figure><img src="img/o1-onebutton-surface.jpg" alt="One-button surface"><figcaption><b>itch one-button · surface</b>"PRESS SPACE TO DRILL!". Arrows, D and mouse clicks did not start anything.</figcaption></figure>
+  <figure><img src="img/o3-onebutton-cargo-full.jpg" alt="One-button cargo full"><figcaption><b>itch one-button · 28 m</b>The ↓←↓→ indicator stays visible; Combo x6; cargo full at 28 m.</figcaption></figure>
+  <figure><img src="img/lang-ja-desktop.jpg" alt="Japanese desktop"><figcaption><b>Japanese</b>The controls card and the "地上" (Surface) label fit.</figcaption></figure>
+  <figure><img src="img/lang-ar-desktop.jpg" alt="Arabic desktop"><figcaption><b>Arabic desktop</b>The painted workshop sign is localised.</figcaption></figure>
+</div>
+
+<h2>Measured numbers</h2>
+<h3>Real-input sessions (fresh save each)</h3>
+<div class="tablewrap"><table>
+<tr><th>Session</th><th>Input</th><th class="num">Length</th><th class="num">Runs booked</th><th class="num">Best depth</th><th>Run 1</th><th>Milestones</th></tr>
+<tr><td>Desktop 1280×720</td><td>mouse steers to the best visible find; Space; real clicks in the shop</td><td class="num">14 min</td><td class="num">11</td><td class="num">283 m @ 9:43 · 299 m @ 12:46</td><td>135 m · 58 s · 1,040 coins (free boost, free dash)</td><td>town 2:07 · paint 5:51 · magnet 7:10 · Crystal Caves 9:35</td></tr>
+<tr><td>Desktop 1280×720</td><td>never steers (click to start, Space)</td><td class="num">10 min</td><td class="num">12</td><td class="num">222 m @ 9:49</td><td>77 m · 39.8 s · 431 coins (ore 25)</td><td>town 1:45 · paint 6:22 · magnet 9:50</td></tr>
+<tr><td>Phone portrait 390×844 @3</td><td>CDP touch drag (held finger)</td><td class="num">10 min</td><td class="num">8</td><td class="num">231 m @ 9:28</td><td>147 m · 63 s · 906 coins</td><td>town 2:31 · paint 4:12 · magnet 9:27</td></tr>
+<tr><td>Phone landscape 844×390 @3</td><td>CDP touch drag</td><td class="num">6 min</td><td class="num">3</td><td class="num">213 m</td><td>135 m · 57.5 s · 909 coins</td><td>the bot's slow shopping inflated time between runs</td></tr>
+<tr><td>itch one-button 1280×720</td><td>Space only, a press about every 1.4 s</td><td class="num">1 run</td><td class="num">1</td><td class="num">54 m</td><td>54 m · 165 coins</td><td>boot 3.3 s unthrottled</td></tr>
+</table></div>
+<p class="note">Bots act faster than people in the shop and never hesitate, so real players will book fewer runs in the same time. Dive lengths in the desktop steering session ran 34–93 s, and the winch plus haul plus shop took 7–15 s.</p>
+
+<h3>Policy simulation (game code, 5 seeds, 11 s overhead per run, no boosts, dash, jackpot or town)</h3>
+<div class="tablewrap"><table>
+<tr><th>Player</th><th class="num">5 min</th><th class="num">10 min</th><th class="num">15 min</th><th class="num">20 min</th><th class="num">30 min</th><th class="num">45 min</th><th>Moon (500 m)</th><th>Longest stretch without a record</th><th>Longest wait for any upgrade</th></tr>
+<tr><td>never steers</td><td class="num">111</td><td class="num">138</td><td class="num">151</td><td class="num">165</td><td class="num">196</td><td class="num">354</td><td>100–120 min, 1 seed &gt; 120</td><td>32–66 min at 407–468 m</td><td>7.0–10.5 min</td></tr>
+<tr><td>sloppy (3 rows, misses half)</td><td class="num">108</td><td class="num">170</td><td class="num">199</td><td class="num">219</td><td class="num">289</td><td class="num">418</td><td>64–108 min</td><td>11–29 min at 383–479 m</td><td>n/a</td></tr>
+<tr><td>normal (owner profile)</td><td class="num">102</td><td class="num">146</td><td class="num">201</td><td class="num">261</td><td class="num">332</td><td class="num">428</td><td>52–72 min</td><td>9–18 min at 342–438 m</td><td>3.3–6.5 min</td></tr>
+<tr><td>good (owner profile)</td><td class="num">106</td><td class="num">138</td><td class="num">189</td><td class="num">208</td><td class="num">344</td><td class="num">445</td><td>45–82 min</td><td>9–31 min at 432–477 m</td><td>n/a</td></tr>
+</table></div>
+<p class="note">Owner tools: <code>firstrun.mjs 60</code> gives a first-run payout of 129 idle / 172 steering on random seeds. The live first world (seed 1, the same for every player) pays 431 without steering because the Ammonite is in the straight column. <code>balance.mjs 360</code> puts the Moon at 67 min (normal) and 80 min (gut).</p>
+
+<h3>Readiness checks</h3>
+<div class="tablewrap"><table>
+<tr><th>Check</th><th>Result</th><th>How</th></tr>
+<tr><td>Unit and integration tests</td><td class="r-real">718 / 718 pass (87 files)</td><td><code>vitest run</code> under the worker budget, 373 s</td></tr>
+<tr><td>Console errors</td><td class="r-real">0 from the game</td><td>About 45 min in Chrome plus a Firefox smoke run; the only error was the leaderboard request I blocked</td></tr>
+<tr><td>Save and reload</td><td class="r-real">pass</td><td>391 coins, best 77 m and Drill Head L1 were identical after reload, which lands in the workshop</td></tr>
+<tr><td>Reload mid-dive</td><td>dive discarded (by design)</td><td>Runs counter went 2 → 1 and 4 coins of cargo were lost; the haul is booked when the winch starts</td></tr>
+<tr><td>Tab hidden</td><td class="r-real">pass</td><td>Run time frozen (2.6 → 2.6 s over 3 s hidden), audio gated (master 0), resumes on return</td></tr>
+<tr><td>Mute buttons</td><td class="r-real">pass</td><td>Sound → master 0.00015, saved; music → off, saved; both persist after reload; clicking them mid-dive does not end the dive</td></tr>
+<tr><td>Rotation and resize</td><td class="r-real">pass</td><td>Portrait → landscape mid-dive: canvas 2532×1170 = css×3, no scroll. Desktop 800×600, 1920×1080, 1024×768, 640×360: canvas = css, no scroll</td></tr>
+<tr><td>Languages de / ar / ja</td><td class="r-real">pass</td><td>Browser locale of a new player: <code>lang</code> and <code>dir</code> set (ar = rtl), no raw keys in visible text, layouts hold on phone and desktop</td></tr>
+<tr><td>Thumb on Surface while dragging</td><td class="r-real">no accidental end</td><td>A touch that starts on Surface and drags 40 px does not end the dive (a plain tap does, as intended)</td></tr>
+<tr><td>One-button build</td><td class="r-real">pass</td><td>Served as <code>itch.localhost</code> because the build is sitelocked to "itch" hosts (on 127.0.0.1 it stays on the loader, by design). Space-only prompt and cycle indicator; A held for 0.8 s and arrows had no effect</td></tr>
+<tr><td>Sharpness</td><td class="r-real">SHARP</td><td>11 screenshot probes SHARP; live desktop 1× 0.206, phone 3× 0.184 (ratio 1.00)</td></tr>
+<tr><td>Startup (built, 4× CPU, 4 Mbps, 100 ms)</td><td>10.76 s cold / 6.63 s returning</td><td><code>tools/perf/startup.mjs --runs 3</code>; first paint 1.28 s; 1,188 KB</td></tr>
+</table></div>
+
+<h2>Limits of the evidence</h2>
+<ul class="tight">
+  <li><b>Fun, session length, quit points, CTR and D1 cannot be measured here.</b> Bots do not get bored. Every fun, retention and hit-potential score is a judgement, and only a portal playtest (Poki/CrazyGames Basic Launch) or watched human players can confirm it.</li>
+  <li><b>Not tested:</b> real portal SDKs (ads, the rewarded refill, ×3, dash videos, gameplayStart/Stop, ad audio), real phones and iOS Safari, the audio mix and music (every browser was muted), live leaderboard writes (blocked on purpose), offline earnings and streaks over real days, the Moon and later planets in real play (simulation only), and locales other than en, de, ar and ja.</li>
+  <li><b>Frame rate</b> comes from CDP CPU throttling on a fast laptop with a desktop GPU. It approximates a weak phone and is not one; finding P1 needs a device to confirm it. Firefox headless frame rate (16 fps) has no GPU behind it and is not counted.</li>
+  <li><b>Simulations</b> leave out boosts, the Last Dash, jackpots, the dwarf town, ads and human hesitation. Absolute times are optimistic for real people, while the comparisons between policies are fair.</li>
+  <li><b>Bot shopping</b> buys the top affordable row repeatedly; real players will spread purchases differently.</li>
+  <li>The real-input sessions ran on the dev server (Vite dev build). Startup, frame pacing and the one-button checks ran on <code>vite build --mode itch</code>.</li>
+</ul>
+
+<h2>Method and housekeeping</h2>
+<ul class="tight">
+  <li>My own headless Chrome (playwright-core, <code>channel: 'chrome'</code>, <code>--mute-audio</code>), a fresh context and save per session, and every request to outside hosts aborted, so no data left the machine and nothing was posted to the leaderboard. The exception is the owner's <code>startup.mjs</code> run, whose itch bundle may have made a read-only GET for the public board.</li>
+  <li>Servers: Vite dev on <code>127.0.0.1:3101</code>, and <code>vite preview</code> of the itch build on <code>127.0.0.1:3102</code> (title checked: "Speed Miner"). Both were stopped by their own PIDs, and the user's server on 3055 was not touched.</li>
+  <li>No game source, config, art or roadmap file was changed. <code>data/leaderboard-snapshot.json</code>, rewritten by the Vite plugin as a side effect (X1), was restored with <code>git checkout</code>.</li>
+  <li>Scores and findings in machine-readable form: <a href="playtest.json">playtest.json</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

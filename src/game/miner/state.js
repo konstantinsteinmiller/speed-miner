@@ -1,5 +1,5 @@
 // Spielstand + abgeleitete Werte. Ohne DOM nutzbar (Simulation).
-import { UPGRADES, upgradeCost, RELICS, SETS, RELIC_BONUS, SET_BONUS, PRESTIGE_BONUS, MILESTONE_STEP,
+import { UPGRADES, upgradeCost, RELICS, SETS, RELIC_BONUS, SET_BONUS, PRESTIGE_BONUS, MILESTONE_STEP, DEEP_CHESTS, DEEP_CHEST_VALUE,
   CORE_UPGRADES, SKINS, ORES, ZONES, DAILY_MULT, QUEST_TYPES, CORE_DEPTH, coreDepth, MACHINES, PLANETS, planetFor, zoneIndexAt } from './config.js';
 
 import { newBoost, sanitizeBoost, FAST_SECONDS } from './boost.js';
@@ -14,6 +14,8 @@ export function newState() {
     bestEver: 0,        // Rekord über alle Bohrstellen (für Lackierungen)
     metres: 0,          // the records of the planets left behind, added up (see lifetimeMetres)
     runs: 0,
+    lastFull: false,    // the last dive filled the cargo bay
+    winchTold: false,   // the winch lesson has been given
     relics: [],
     prestige: 0,
     coreReached: false,
@@ -47,6 +49,7 @@ export function sanitize(s) {
   const d = newState();
   if (!s || typeof s !== 'object') return d;
   const out = { ...d, ...s };
+  if (s.winchTold === undefined && s.runs > 1) out.winchTold = true;
   out.levels = { ...d.levels, ...(s.levels || {}) };
   for (const u of UPGRADES) out.levels[u.id] = Math.max(0, Math.min(u.max, out.levels[u.id] | 0));
   out.core = { ...d.core, ...(s.core || {}) };
@@ -189,9 +192,13 @@ export function earn(s, v) {
 // Meilenstein-Bonus: neuer Rekord alle 50 m. Liefert Liste [{depth, bonus}]
 export function milestones(s, depth) {
   const out = [];
-  const reached = Math.floor(depth / MILESTONE_STEP) * MILESTONE_STEP;
-  for (let m = s.milestone + MILESTONE_STEP; m <= reached; m += MILESTONE_STEP) {
-    out.push({ depth: m, bonus: Math.round(8 * Math.pow(m / 10, 1.6) * valueMult(s)) });
+  // half steps, so the chests between two round marks are met too
+  const step = MILESTONE_STEP / 2;
+  const reached = Math.floor(depth / step) * step;
+  for (let m = s.milestone + step; m <= reached; m += step) {
+    let bonus = m % MILESTONE_STEP === 0 ? 8 * Math.pow(m / 10, 1.6) : 0;
+    if (DEEP_CHESTS.includes(m)) bonus += DEEP_CHEST_VALUE;
+    if (bonus) out.push({ depth: m, bonus: Math.round(bonus * valueMult(s)) });
   }
   if (reached > s.milestone) s.milestone = reached;
   return out;

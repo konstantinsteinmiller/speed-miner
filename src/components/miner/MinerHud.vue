@@ -17,6 +17,8 @@ import { fmtMoney } from '@/game/miner/config.js'
 import { hud, icons, landFlyer, minerGame } from '@/game/miner/host'
 import { rigPerMin } from '@/game/miner/state.js'
 import { uiSound } from '@/use/uiSound'
+import { adProviderName } from '@/use/useAds'
+import { registerAdChordTap, type AdChordKind } from '@/use/useAdDebugChord'
 
 const emit = defineEmits<{ (e: 'options'): void }>()
 const { t, locale } = useI18n()
@@ -75,12 +77,10 @@ watch(() => hud.flyers.length, async () => {
   }
 })
 
-// a toast says its line and leaves
-let toastTimer = 0
-watch(() => hud.toast?.tick, () => {
-  window.clearTimeout(toastTimer)
-  if (hud.toast) toastTimer = window.setTimeout(() => { hud.toast = null }, hud.toast.dur * 1000)
-})
+// hidden tester chords (useAdDebugChord): only where there is an ad provider, with nothing shown
+const adTap = (kind: AdChordKind): void => { if (adProviderName !== 'noop') registerAdChordTap(kind) }
+
+const haulIcon = hasArt('icon/haul') ? artUrl('icon/haul') : null
 
 const toggleMusic = (): void => { uiSound('ui-tap'); minerGame.value?.toggleMusic() }
 const showBoard = ref(false)
@@ -92,11 +92,11 @@ const surface = (): void => minerGame.value?.surfaceNow()
 <template lang="pug">
 .hud
   .hud-top
-    .pill.money(ref="moneyEl" data-coin-target)
+    .pill.money(ref="moneyEl" data-coin-target @pointerdown="adTap('rewarded')")
       CoinIcon
       span.num {{ money }}
       span.rate(v-if="rate") {{ rate }}
-    .pill.depth
+    .pill.depth(@pointerdown="adTap('interstitial')")
       span.dnum {{ hud.depth }}
       span.unit m
       span.best
@@ -104,7 +104,8 @@ const surface = (): void => minerGame.value?.surfaceNow()
         |  
         span #[b {{ best }}] m
     .cargo-value.in-top(v-if="inRun")
-      CoinIcon(sm)
+      img.haul(v-if="haulIcon" :src="haulIcon" alt="")
+      CoinIcon(v-else sm)
       | {{ fmtMoney(hud.cargoValue) }}
     .hud-btns
       //- the leaderboard badge: the trophy and the player's placing. Where the build may show a list it opens it
@@ -128,7 +129,8 @@ const surface = (): void => minerGame.value?.surfaceNow()
         .track: .fill(:style="{ width: Math.min(100, hud.cargo / hud.cargoMax * 100) + '%' }")
         span.ctext {{ hud.cargo }}/{{ hud.cargoMax }}
     .cargo-value.in-run
-      CoinIcon(sm)
+      img.haul(v-if="haulIcon" :src="haulIcon" alt="")
+      CoinIcon(v-else sm)
       | {{ fmtMoney(hud.cargoValue) }}
     .combo(v-if="hud.combo >= 2")
       img.cicon(v-if="hasArt('block/combo')" :src="artUrl('block/combo')" alt="")
@@ -152,20 +154,23 @@ const surface = (): void => minerGame.value?.surfaceNow()
     KeyHint(k="KeyW")
     span {{ t('miner.surface') }}
 
-  .zone(v-if="hud.zone" :key="hud.zone.tick")
-    small {{ t('miner.zone') }}
-    .zname {{ hud.zone.name }}
-    em {{ hud.zone.depth }} m
-  .toast(v-if="hud.toast" :key="hud.toast.tick")
-    img.toast-icon(v-if="hud.toast.icon" :src="hud.toast.icon" alt="")
-    span {{ hud.toast.text }}
-  .hint(v-if="hud.hint") {{ hud.hint }}
-  .relic-pop(v-if="hud.relic" :key="hud.relic.tick")
-    img(v-if="icons.ready" :src="icons.relics[hud.relic.index]" alt="")
-    div
-      b {{ hud.relic.name }}
-      small {{ hud.relic.set }} {{ hud.relic.n }}/{{ hud.relic.total }}
-  ControlsHint(v-if="hud.steerLesson && showSurface")
+  //- the message lane: above the drill, one message at a time
+  .lane
+    .zone(v-if="hud.zone" :key="hud.zone.tick")
+      small {{ t('miner.zone') }}
+      .zname {{ hud.zone.name }}
+      em {{ hud.zone.depth }} m
+    .toast(v-if="hud.toast" :key="hud.toast.tick")
+      img.toast-icon(v-if="hud.toast.icon" :src="hud.toast.icon" alt="")
+      span {{ hud.toast.text }}
+    .hint(v-if="hud.hint") {{ hud.hint }}
+    .relic-pop(v-if="hud.relic" :key="hud.relic.tick")
+      img(v-if="icons.ready" :src="icons.relics[hud.relic.index]" alt="")
+      div
+        b {{ hud.relic.name }}
+        small {{ hud.relic.set }} {{ hud.relic.n }}/{{ hud.relic.total }}
+  //- not filmed by Poki's playtest recorder: its slow DOM snapshots keep showing this card long after it is gone
+  ControlsHint(v-if="hud.steerLesson && showSurface" data-poki-playtest-skip="true")
   .world-preview(v-if="hud.worldPreview")
     b {{ hud.worldPreview.title }}
     span {{ hud.worldPreview.text }}
@@ -1145,4 +1150,70 @@ button.rank-chip
   .rush
     top: calc(10rem + env(safe-area-inset-top, 0px))
     bottom: auto
+
+// ── the message lane ──
+// The drill is held about a third down the screen and everything below it is the way ahead: what the game says goes
+// ABOVE the drill, and the lane places it (the boxes above only keep their looks).
+.lane
+  position: absolute
+  left: 0
+  right: 0
+  top: calc(0.8rem + env(safe-area-inset-top, 0px))
+  margin-inline: auto
+  display: flex
+  justify-content: center
+  width: fit-content
+  // the free middle of the top row, between the depth counter and the rank chip
+  max-width: min(30rem, 36vw)
+  > .toast, > .hint, > .zone, > .relic-pop
+    position: static
+    transform: none
+    max-width: 100%
+  > .zone small
+    display: none
+  > .toast, > .hint
+    font-size: 1rem
+    line-height: 1.15
+    padding-block: 0.15rem
+
+// held upright: between the left column (speed, boost) and the right edge, under the gauges
+@media (max-aspect-ratio: 1/1)
+  .lane
+    left: auto
+    right: 0.5rem
+    margin-inline: 0
+    top: 13%
+    // (the top row has no free middle here: under the gauges, right of the left column)
+    max-width: calc(100vw - 10rem)
+    > .toast, > .hint
+      font-size: 0.9rem
+      padding: 0.2rem 0.6rem
+      line-height: 1.15
+    > .zone
+      font-size: 0.75em
+
+// a phone on its side: only the middle of the top row is free above the drill
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .lane
+    top: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max-width: min(19rem, 36vw)
+    > .toast, > .hint
+      font-size: 0.85rem
+      padding: 0.1rem 0.5rem
+      line-height: 1.1
+    > .zone, > .relic-pop
+      font-size: 0.7em
+
+// the two badges take taps (see adTap); quick ones must not zoom the page or select the number
+.pill.money, .pill.depth
+  pointer-events: auto
+  touch-action: manipulation
+  user-select: none
+
+.cargo-value .haul
+  width: 1.5em
+  height: 1.5em
+  margin-block: -0.25em
+  object-fit: contain
+  vertical-align: middle
 </style>

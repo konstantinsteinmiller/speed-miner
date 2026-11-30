@@ -60,7 +60,7 @@ Exact Poki labels. Judgement, not measured: test the lead against Skill Games wh
 ### itch.io and other portals (generic keywords)
 
 **Categories:** Simulation, Casual, Arcade, Idle
-**Tags:** mining, drilling, digging, incremental, upgrades, idle, collect, gems, treasure, moon, 2D, hand-painted, cartoon, casual, single player, mobile, one button (itch.io)
+**Tags:** mining, drilling, digging, incremental, upgrades, idle, collect, gems, treasure, moon, 2D, painted style, cartoon, casual, single player, mobile, one button (itch.io)
 
 ## Cover and Video Notes
 

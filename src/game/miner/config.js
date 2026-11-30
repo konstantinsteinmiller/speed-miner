@@ -53,25 +53,25 @@ export const ORE_INDEX = Object.fromEntries(ORES.map((o, i) => [o.id, i]));
 export const ZONES = [
   { id: 'topsoil', en: 'Topsoil', start: 0, hp: 1,
     base: '#8b5a33', light: '#b07a4b', dark: '#5c3a1f', bg: '#2e1c10', speck: '#4a2c16',
-    ores: [['coal', 0.065], ['copper', 0.035]], caves: 0.0, hard: 0.035, fuel: 0.0035, gas: 0, magma: 0,
+    ores: [['coal', 0.065], ['copper', 0.035]], caves: 0.0, hard: 0.035, fuel: 0.0035, gas: 0.008, magma: 0,
     tint: 'rgba(255,190,120,0.05)', ambient: [110, 165] },
   { id: 'rock', en: 'Stone Layer', start: 90, hp: 3.4,
     base: '#6e6863', light: '#938b84', dark: '#47423e', bg: '#1f1c1b', speck: '#3a3532',
-    ores: [['copper', 0.02], ['iron', 0.05], ['silver', 0.022]], caves: 0.06, hard: 0.05, fuel: 0.006, gas: 0.004, magma: 0,
+    ores: [['copper', 0.02], ['iron', 0.05], ['silver', 0.022]], caves: 0.06, hard: 0.05, fuel: 0.006, gas: 0.012, magma: 0,
     tint: 'rgba(160,180,210,0.05)', ambient: [87, 131] },
   { id: 'mushroom', en: 'Mushroom Caves', start: 180, hp: 6,
     base: '#2f4a4a', light: '#4f7270', dark: '#1a2c2c', bg: '#0c1717', speck: '#7dffd2',
-    ores: [['iron', 0.02], ['silver', 0.025], ['jade', 0.035]], caves: 0.14, hard: 0.04, fuel: 0.0035, gas: 0.006, magma: 0,
+    ores: [['iron', 0.02], ['silver', 0.025], ['jade', 0.035]], caves: 0.14, hard: 0.04, fuel: 0.0035, gas: 0.012, magma: 0,
     tint: 'rgba(80,255,200,0.06)', ambient: [98, 147], dim: 0.85 },
   { id: 'crystal', en: 'Crystal Caves', start: 280, hp: 10,
     base: '#3d3460', light: '#5b4d8a', dark: '#251f3d', bg: '#120e22', speck: '#7d68c9',
     ores: [['silver', 0.015], ['gold', 0.04], ['amethyst', 0.025]], caves: 0.15, hard: 0.05, fuel: 0.0035, gas: 0.005, magma: 0,
     tint: 'rgba(150,110,255,0.07)', ambient: [65, 98], dim: 0.85 },
-  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 17.3,
+  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 13,
     base: '#5a7f9c', light: '#8fb6d2', dark: '#33506a', bg: '#101e2c', speck: '#e8f8ff',
     ores: [['gold', 0.018], ['sapphire', 0.035], ['amethyst', 0.01]], caves: 0.08, hard: 0.07, fuel: 0.0035, gas: 0.004, magma: 0,
     tint: 'rgba(180,230,255,0.07)', ambient: [82, 123], dim: 0.8 },
-  { id: 'magma', en: 'Magma Layer', start: 500, hp: 31.8,
+  { id: 'magma', en: 'Magma Layer', start: 500, hp: 21,
     base: '#5a2e26', light: '#86463a', dark: '#2e1410', bg: '#1a0806', speck: '#ff6a2a',
     ores: [['gold', 0.01], ['ruby', 0.035], ['emerald', 0.01]], caves: 0.08, hard: 0.06, fuel: 0.004, gas: 0.004, magma: 0.06,
     heat: 1.6, tint: 'rgba(255,80,30,0.08)', ambient: [55, 82] },
@@ -130,6 +130,9 @@ export const RELICS = RELIC_LIST.map(([id, set, d0, d1], i) => ({ id, set, plane
 export const RELIC_BONUS = 0.04; // +4 % Erlös pro gefundenem Stück
 export const SET_BONUS = 0.15;   // +15 % Erlös pro vollständigem Set
 
+// room for ore in a first dive: 10 filled up about 20 s in, after which nothing picked up paid
+export const CARGO_START = 24;
+
 export const UPGRADES = [
   { id: 'drill',  en: 'Drill Head', base: 40,  growth: 1.55, max: 70,
     value: L => 4.5 * Math.pow(1.19, L), fmt: v => v.toFixed(v < 10 ? 1 : 0) },
@@ -139,7 +142,7 @@ export const UPGRADES = [
   { id: 'tank',   en: 'Fuel Tank',  base: 35,  growth: 1.48, max: 50,
     value: L => 22 + 30 * Math.log(1 + L / 4), fmt: v => v.toFixed(0) },
   { id: 'cargo',  en: 'Cargo Bay',  base: 30,  growth: 1.45, max: 70,
-    value: L => 10 + 4 * L, fmt: v => v.toFixed(0) },
+    value: L => CARGO_START + 4 * L, fmt: v => v.toFixed(0) },
   { id: 'rig',    en: 'Pump Rig',   base: 120, growth: 1.62, max: 50,
     value: L => (L === 0 ? 0 : 4 * Math.pow(1.55, L - 1)), fmt: v => fmtMoney(v) },
 ];
@@ -267,10 +270,27 @@ export const COMBO_WINDOW = 1.4;     // Sekunden zwischen Funden für Combo
 export const COMBO_STEP = 0.1;       // +10 % pro Combo-Stufe
 export const COMBO_MAX = 10;
 export const FUEL_CAN = 0.15;        // Kanister füllt 15 % des Tanks
-export const GAS_FUEL_COST = 3;      // Gasblase kostet Sekunden Sprit
+// Rich pockets off the drill's straight-down column: the reason to steer. Part of the world itself (never planted ahead of
+// the drill), so they scroll into view from the bottom edge like any rock.
+export const POCKETS = {
+  from: 10,       // first row (m)
+  band: 11,       // one band of this many rows holds at least one pocket next to the shaft
+  spacing: 8,     // columns between pocket lanes; the lanes sit at ±4, ±12, … from the spawn column
+  radius: 1.35,   // tiles
+  chance: 0.15,   // for each lane further out
+  // per zone (Topsoil, Stone, Mushroom Caves): [common ore, rich ore, share of rich]. A pocket tile averages 5–10 × coal.
+  mix: [['copper', 'iron', 0.5], ['iron', 'silver', 0.2], ['iron', 'silver', 0.2]],
+};
+
+// A gas bubble burns a share of the tank and ruins the ore its blast reaches: worth steering around.
+export const GAS = { fuelShare: 0.2, minSeconds: 4 };
 export const MAGMA_FUEL_COST = 2.5;  // Magma-Kachel kostet Sprit
 export const OFFLINE_CAP_H = 8;      // Offline-Ertrag max. Stunden (Grundwert, Kern-Upgrade erhöht)
 export const MILESTONE_STEP = 50;    // Tiefenrekord-Bonus alle 50 m
+// One-time chests through the Frozen Layer, where records used to stall for 10 minutes and more: paid with the depth
+// bonus the first time a record passes each mark.
+export const DEEP_CHESTS = [375, 400, 425, 450, 475];
+export const DEEP_CHEST_VALUE = 24000;
 export const PRESTIGE_BONUS = 0.5;   // +50 % Erlös je neue Bohrstelle (zusätzlich Kernsplitter)
 
 export function fmtMoney(v) {

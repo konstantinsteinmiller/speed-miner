@@ -1,6 +1,6 @@
 // Ein Bohrlauf: Bewegung, Kollision, Abbau, Ladung, Sprit. Ohne DOM/Canvas, damit es headless testbar ist.
 import { T, ZONES, ORES, RELICS, SPAWN_X, COMBO_WINDOW, COMBO_STEP, COMBO_MAX,
-  FUEL_CAN, GAS_FUEL_COST, MAGMA_FUEL_COST, ORE_INDEX, hardnessAt, zoneIndexAt } from './config.js';
+  FUEL_CAN, GAS, MAGMA_FUEL_COST, ORE_INDEX, hardnessAt, zoneIndexAt } from './config.js';
 const ORE_IDX = id => ORE_INDEX[id];
 
 const H = 0.78, EPS = 1e-4, REACH_Y = 0.36, REACH_X = 0.22;
@@ -233,14 +233,14 @@ export class Run {
     if (w.hp(x, y) <= 0) this.breakTile(x, y);
   }
 
-  breakTile(x, y, byBlast = false) {
+  breakTile(x, y, byBlast = false, burnt = false) {
     const w = this.world;
     const t = w.type(x, y), oi = w.ore(x, y), zi = w.zone(x, y);
     if (t === T.EMPTY) return;
     this.world.clear(x, y);
     this.h.onBreak && this.h.onBreak(x, y, t, zi, oi, byBlast);
     switch (t) {
-      case T.ORE: this.collectOre(oi, x, y); break;
+      case T.ORE: if (!burnt) this.collectOre(oi, x, y); break;
       case T.FUEL: {
         const add = this.st.fuelMax * FUEL_CAN;
         this.fuel = Math.min(this.st.fuelMax, this.fuel + add);
@@ -253,7 +253,7 @@ export class Run {
         this.h.onMagma && this.h.onMagma(x, y);
         break;
       case T.GAS:
-        if (!byBlast) this.fuel -= GAS_FUEL_COST;
+        if (!byBlast) this.fuel -= Math.max(GAS.minSeconds, this.st.fuelMax * GAS.fuelShare);
         this.explode(x, y, 2.6);
         break;
       case T.TIME: {
@@ -296,7 +296,8 @@ export class Run {
       if (y < 0) continue;
       for (let x = cx - r; x <= cx + r; x++) {
         if ((x - cx) ** 2 + (y - cy) ** 2 > rad * rad) continue;
-        this.breakTile(x, y, true);
+        // a gas blast burns the ore it reaches; the blast head's own charges keep it
+        this.breakTile(x, y, true, kind === 'gas');
       }
     }
   }

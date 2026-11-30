@@ -147,10 +147,11 @@ if (!QA_ONLY) {
 // ── 3b. playtest recording ──────────────────────────────────────────────────
 // Poki's own playtest recorder, run on the artifact with its upload stubbed: the recorded frames must look like the screen.
 // 0.3.5 and 0.4.1 went out with recordings that were black except for the confetti (the recorder filmed the particle canvas).
+// 42 s, not 30: the first dive ends around 30 s, and a run that stops as the result card opens fails on a snapshot that has not caught up yet
 if (!QA_ONLY && !flag('skip-rec-probe')) {
   step('Playtest recording probe')
   try {
-    execSync(`node "${join(ROOT, 'tools/poki-recorder/probe.mjs')}" --dist "${join(ROOT, cfg.dist)}" --secs 30`, { cwd: ROOT, stdio: 'inherit' })
+    execSync(`node "${join(ROOT, 'tools/poki-recorder/probe.mjs')}" --dist "${join(ROOT, cfg.dist)}" --secs 42`, { cwd: ROOT, stdio: 'inherit' })
     pass('recorded frames match the screen', 'desktop + phone')
   } catch {
     die('Poki playtest recordings would not show the game', 'see the probe output above (frames + report.json); --skip-rec-probe to bypass')

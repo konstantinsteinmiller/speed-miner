@@ -1,5 +1,5 @@
 // The rewarded and interstitial placements of Speed Miner, pinned:
-//   • the two hidden tap chords: 20 taps in 20 s on the LIFE STONE badge = an interstitial, on the FAITH badge = a rewarded video
+//   • the two hidden tap chords: 20 taps in 25 s on the DEPTH badge = an interstitial, on the COINS badge = a rewarded video
 //   • CrazyGames BASIC LAUNCH never emits a gameplayStop; the full release does
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
@@ -57,13 +57,13 @@ describe('the hidden tap chords', () => {
     }
   }
 
-  it('the window is 20 seconds and the threshold 20 taps', async () => {
+  it('the window is 25 seconds and the threshold 20 taps', async () => {
     const chord = await loadChord()
-    expect(chord.AD_CHORD_WINDOW_MS).toBe(20_000)
+    expect(chord.AD_CHORD_WINDOW_MS).toBe(25_000)
     expect(chord.AD_CHORD_TAP_THRESHOLD).toBe(20)
   })
 
-  it('20 taps on the life stone badge play an interstitial and no rewarded video', async () => {
+  it('20 taps on the depth badge play an interstitial and no rewarded video', async () => {
     const chord = await loadChord()
     tap(chord, 'interstitial', 19)
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
@@ -73,7 +73,7 @@ describe('the hidden tap chords', () => {
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
   })
 
-  it('20 taps on the faith badge play a rewarded video and pay the registered reward', async () => {
+  it('20 taps on the coins badge play a rewarded video and pay the registered reward', async () => {
     const chord = await loadChord()
     const reward = vi.fn()
     chord.setAdChordRewardHook(reward)
@@ -107,10 +107,10 @@ describe('the hidden tap chords', () => {
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
   })
 
-  it('taps older than 20 seconds do not count', async () => {
+  it('taps older than 25 seconds do not count', async () => {
     const chord = await loadChord()
     tap(chord, 'rewarded', 10)
-    vi.advanceTimersByTime(21_000)
+    vi.advanceTimersByTime(26_000)
     tap(chord, 'rewarded', 10)
     await vi.advanceTimersByTimeAsync(400)
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()

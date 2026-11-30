@@ -2,7 +2,7 @@
 // Zeile; ein Block wird erst erzeugt, wenn ihn jemand liest. Jeder Lauf hat einen eigenen Seed, alles ist eine reine
 // Funktion von (x, y, Seed): wer nach links oder rechts bohrt, findet immer weiter Erde, Erze, Höhlen und Fundstücke.
 import { Town, townTile } from './dwarf.js';
-import { SPAWN_X, T, HP_MULT, ZONES, ORE_INDEX, RELICS, PLANETS, zoneIndexAt, hardnessAt } from './config.js';
+import { SPAWN_X, T, HP_MULT, ZONES, ORE_INDEX, RELICS, PLANETS, POCKETS, zoneIndexAt, hardnessAt } from './config.js';
 
 export const CH = 32;            // Spalten pro Block (Zweierpotenz)
 export const CH_SHIFT = 5, CH_MASK = CH - 1;
@@ -23,6 +23,28 @@ export function vnoise(x, y, s) {
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
   const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/**
+ * The ore of the rich pocket at (x, y), or -1. A pure function of position and seed: nothing is placed while a run
+ * is under way.
+ */
+export function pocketOre(x, y, zi, s) {
+  const P = POCKETS, mix = P.mix[zi];
+  if (!mix || y < P.from) return -1;
+  const lane = Math.floor((x - SPAWN_X) / P.spacing);
+  const b0 = Math.floor(y / P.band);
+  for (let b = b0 - 1; b <= b0 + 1; b++) {
+    // one of the two lanes beside the shaft always has one; the others now and then
+    const near = hash(b, 1, s + 62) < 0.5 ? 0 : -1;
+    if (lane !== near && !(hash(lane, b, s + 63) < P.chance)) continue;
+    const px = SPAWN_X + lane * P.spacing + P.spacing / 2;
+    const py = b * P.band + 2 + Math.floor(hash(lane, b, s + 64) * (P.band - 4));
+    const ragged = 0.7 + hash(x, y, s + 65) * 0.6;
+    if ((x - px) ** 2 + ((y - py) * 1.15) ** 2 > P.radius * P.radius * ragged) continue;
+    return ORE_INDEX[hash(x, y, s + 66) < mix[2] ? mix[1] : mix[0]];
+  }
+  return -1;
 }
 
 // Empirische Quantile, damit "Anteil 4 %" auch wirklich ~4 % der Kacheln ergibt.
@@ -132,7 +154,9 @@ export class World {
         if (y > 14 && caveN > ZT.cave) k = T.EMPTY;
         else if (!nearSpawn) {
           const rel = this.relics.get(x + ',' + y);
+          const rich = this.planet.id === 'earth' ? pocketOre(x, y, zi, s) : -1;
           if (rel !== undefined) { k = T.RELIC; ore[i] = rel; }
+          else if (rich >= 0) { k = T.ORE; ore[i] = rich; }
           else if (vnoise(x * 0.31, y * 0.31, s + 3) > ZT.hard && y > 3) k = T.HARD;
           else if (vnoise(x * 0.27, y * 0.27, s + 4) > ZT.magma) k = T.MAGMA;
           else {

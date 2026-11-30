@@ -1,26 +1,26 @@
 // ─── Hidden tester chords: force a REAL portal ad on demand ──────────────────
 //
-// Two badges on the duel HUD carry a hidden chord, 20 taps inside a rolling 20 s window:
+// Two badges on the HUD carry a hidden chord, 20 taps inside a rolling 25 s window:
 //
-//   • the LIFE STONE badge ("7/7")  → one interstitial        (kind 'interstitial')
-//   • the FAITH badge (the ankh)    → one rewarded video      (kind 'rewarded')
+//   • the COINS badge (the wallet)  → one rewarded video   (kind 'rewarded')
+//   • the DEPTH AND RECORD badge    → one interstitial     (kind 'interstitial')
 //
 // There is no other way to see a REAL portal ad on demand: every shipping placement is paced (`useBreakInterstitial`: nothing for the
-// first 4 minutes of play, then one per 121 s, only after a result card; the rewarded ones only while the SDK reports one READY), so
-// verifying the ad path on a device means playing for minutes and hoping the SDK fills. This is the tester's shortcut.
+// first minutes of play, and only after a result card; the rewarded ones only while the SDK reports one READY), so verifying the ad
+// path on a device means playing for minutes and hoping the SDK fills. This is the tester's shortcut. No counter is shown.
 //
-// Shipped in EVERY build, on purpose: a dev build has no real ad SDK, so a `DEV` gate would make it useless for the one thing it is for.
-// Both badges carry no other tap handler, so nothing here is reachable by accident; a player would have to deliberately hammer a HUD
-// counter twenty times inside twenty seconds.
+// Shipped in every build that HAS an ad provider (the HUD registers no taps elsewhere): a dev build has no real ad SDK, so a `DEV`
+// gate would make it useless for the one thing it is for. Neither badge has another tap handler, so nothing here is reachable by
+// accident; a player would have to deliberately hammer a counter twenty times.
 //
 // What this deliberately does NOT re-implement: it calls `showMidgameAd()` / `showRewardedAd()`, the same entry points every real
 // placement uses, so the whole ad contract comes along (music hard-stopped, one-shots killed, `isAdShowing` flipped synchronously, the
-// audio-drain wait, errors swallowed, the pause gate dropped and the music restarted in a `finally`). A debug path that opened an ad
-// by another route would test something the players never run. On Poki neither chord bypasses the quiet period (see `useAdQuiet`).
+// audio-drain wait, errors swallowed, the pause gate dropped and the music restarted in a `finally`). On Poki neither chord bypasses
+// the quiet period (see `useAdQuiet`).
 //
 // The interstitial must be charged to the cadence clock (`noteExternalInterstitial`): it bypasses the pacing by design, and without
 // the charge the next result card could request one seconds later, inside the window the portal SDK rate-limits on.
-// A granted rewarded chord pays what a real rewarded ad in this game pays: one Ma'at's Boon (via the hook the scene registers).
+// The rewarded chord grants nothing in this game (a hook can be registered to pay something).
 
 import { ref, type Ref } from 'vue'
 import { adProviderName, showMidgameAd, showRewardedAd } from '@/use/useAds'
@@ -29,12 +29,10 @@ import { noteExternalInterstitial } from '@/use/useBreakInterstitial'
 
 export type AdChordKind = 'interstitial' | 'rewarded'
 
-/** Taps that must land inside the window to fire. Exported so the on-screen `N/20` readout and the tests stay in lockstep with the gate. */
+/** Taps that must land inside the window to fire. Exported so the tests stay in lockstep with the gate. */
 export const AD_CHORD_TAP_THRESHOLD = 20
 /** Rolling window the taps must fall inside. */
-export const AD_CHORD_WINDOW_MS = 20_000
-/** The counter stays hidden below this, so an idle double-tap on a badge never puts a mystery number on a player's HUD. */
-export const AD_CHORD_HINT_AT = 5
+export const AD_CHORD_WINDOW_MS = 25_000
 
 // One physical touch fires pointerdown AND touchstart AND click within ~30-50 ms, and a badge may listen for several (cross-WebView
 // reliability). Without this dedupe the chord would trip after seven real taps.
@@ -50,7 +48,7 @@ interface Chord {
 const makeChord = (): Chord => ({ taps: [], lastTapAt: 0, timer: null, count: ref(0), firing: ref(false) })
 const chords: Record<AdChordKind, Chord> = { interstitial: makeChord(), rewarded: makeChord() }
 
-/** Reactive: taps inside the current window, per badge. Rendered as `N/20` from `AD_CHORD_HINT_AT` up. */
+/** Reactive: taps inside the current window, per badge (for the tests: the game shows no counter). */
 export const adChordTapCounts: Record<AdChordKind, Ref<number>> = { interstitial: chords.interstitial.count, rewarded: chords.rewarded.count }
 /** Reactive: the interstitial chord's count (kept for the original single-chord API and its tests). */
 export const adChordTapCount: Ref<number> = chords.interstitial.count
@@ -58,7 +56,7 @@ export const adChordTapCount: Ref<number> = chords.interstitial.count
 export const isAdChordFiring: Ref<boolean> = chords.interstitial.firing
 export const isRewardedChordFiring: Ref<boolean> = chords.rewarded.firing
 
-/** What a granted rewarded chord pays (the scene registers it: one Ma'at's Boon). */
+/** What a granted rewarded chord pays, if anything. */
 let rewardHook: (() => void) | null = null
 export const setAdChordRewardHook = (fn: (() => void) | null): void => {
   rewardHook = fn
@@ -123,7 +121,7 @@ export const fireDebugRewarded = async (): Promise<boolean> => {
 
 /**
  * Register a tap on a chord trigger. Returns true when this tap reached the threshold and requested the ad.
- * `kind` defaults to the interstitial chord (the life stone badge).
+ * `kind` defaults to the interstitial chord (the depth badge).
  */
 export const registerAdChordTap = (kind: AdChordKind = 'interstitial'): boolean => {
   const c = chords[kind]

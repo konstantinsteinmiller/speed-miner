@@ -20,7 +20,7 @@
 // }
 
 import { createTelemetry, runLabel, DEPTH_MARKS } from './telemetry.js';
-import { SPAWN_X, FIXED_DT, ZONES, ORES, RELICS, SETS, UPGRADES, CORE_UPGRADES, SKINS, coreDepth, T, DAILY_MULT,
+import { CARGO_START, SPAWN_X, FIXED_DT, ZONES, ORES, RELICS, SETS, UPGRADES, CORE_UPGRADES, SKINS, coreDepth, T, DAILY_MULT,
   upgradeCost, zoneIndexAt, fmtMoney, biomeFor, planetFor, MACHINES, ORE_INDEX } from './config.js'
 import { World } from './world.js'
 import { Run } from './run.js'
@@ -39,6 +39,7 @@ import { REFILL, isTeaseRun, jackpotValue, teaseDistance } from './almost.js'
 import { prependBaseUrl } from '@/utils/function'
 import { drawPlanetGlobe } from './sprites2.js'
 import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore } from './oneButton.js'
+import { createTeachGate } from './teachGate.js'
 import { newState, sanitize, stats, rigPerMin, buy, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
   checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin, grantMachines, lifetimeMetres } from './state.js'
 
@@ -66,6 +67,7 @@ export class Game {
     this.world = new World(1, [])
     this.run = null
     this.drillPos = { x: SPAWN_X + 0.5, y: -1.6 }
+    this.teachGate = createTeachGate()
     this.input = { left: false, right: false, pointerX: null, pointerActive: false, kbd: false, down: false, cycle: null }
     this.acc = 0
     this.last = performance.now()
@@ -328,10 +330,18 @@ export class Game {
   }
 
   toast(msg, dur = 1.8, icon = null) { this.ui.toast(msg, dur, icon ? this.iconUrl(icon) : null) }
-  hint(msg, dur = 4) {
-    this.ui.hint(msg)
-    clearTimeout(this.hintT)
-    this.hintT = setTimeout(() => this.ui.hint(null), dur * 1000)
+  hint(msg, dur = 4) { this.ui.hint(msg, dur) }
+
+  /**
+   * A lesson, if the dive has had none for a while. Else it is dropped (the next occasion teaches it), or with
+   * `later` said as soon as the gap is over. Returns whether it was said now.
+   */
+  teach(say, later = false) {
+    const run = this.run
+    if (!run) return false
+    if (this.teachGate.take(run.time)) { say(); return true }
+    if (later) setTimeout(() => { if (this.mode === 'drill' && this.run === run) this.teach(say) }, (this.teachGate.wait(run.time) + 0.1) * 1000)
+    return false
   }
   bumpMoney() { this.ui.bumpMoney() }
 
@@ -567,7 +577,8 @@ export class Game {
     this.host.onPhase('playing')
     // the very first dive: the controls card for ten seconds, then the ore hint
     this.ui.steerLesson(this.state.runs === 1)
-    if (!(this.state.tut & 1)) setTimeout(() => { if (this.mode === 'drill') this.hint(this.t('oreHint'), 4) }, CONTROLS_SECONDS * 1000)
+    this.teachGate.reset(this.state.runs === 1)
+    if (!(this.state.tut & 1)) setTimeout(() => { if (this.mode === 'drill') this.teach(() => this.hint(this.t('oreHint'), 4), true) }, CONTROLS_SECONDS * 1000)
   }
 
   // ---- the hidden dwarf town ------------------------------------------------------------
@@ -884,7 +895,8 @@ export class Game {
         this.quest('ore', 1, ORES[oi].id)
       },
       onCargoFull: (x, y, flag) => {
-        if (flag === -1) { this.toast(this.t('cargoFull'), 2.6, 'cargo'); au.full(); return }
+        // the sound and the floating FULL say it every time; the sentence only when no other lesson is on
+        if (flag === -1) { this.teach(() => this.toast(this.t('cargoFull'), 2.6, 'cargo')); au.full(); return }
         if (this.run.time - this.lastFullTxt > 0.8) { this.lastFullTxt = this.run.time; fx.pickups.add({ key: 'full', icon: this.icon('cargo'), color: '#ff6a5a', text: this.t('full'), from: { x: x + 0.5, y: y + 0.5 } }) }
       },
       onFuel: (x, y) => { fx.pickups.add({ key: 'fuel', icon: this.icon('fuel'), color: '#7ede52', text: this.t('fuelCan'), from: { x: x + 0.5, y: y + 0.5 }, big: true }); fx.burst(x + 0.5, y + 0.5, '#8dff8a', 8); au.fuel(); this.quest('fuel') },
@@ -948,7 +960,8 @@ export class Game {
         if (v > 9) fx.text(this.run.x, this.run.y - 1, this.t('landed'), '#ffb03a', 0.62, { icon: this.icon('drill') })
         au.land()
       },
-      onFuelLow: () => { this.toast(this.t('fuelLow'), 1.8, 'fuel'); au.fuelLow(); if (!(this.state.tut & 1)) this.hint(this.t('fuelHint'), 4) },
+      // the winch lesson waits for the second dive (the first has enough to take in), or for the next one with room for it
+      onFuelLow: () => { this.toast(this.t('fuelLow'), 1.8, 'fuel'); au.fuelLow(); if (this.state.runs >= 2 && !this.state.winchTold && this.teach(() => this.hint(this.t('fuelHint'), 4))) this.state.winchTold = true },
       onJackpot: (x, y, v) => {
         this.jackpot = null
         fx.flash = 0.8; fx.flashColor = '#fff2b0'; fx.slowmo = 0.6; fx.shake(6, 0.5)
@@ -994,6 +1007,8 @@ export class Game {
     const ms = milestones(s, depth)
     const bonus = ms.reduce((a, m) => a + m.bonus, 0)
     const total = Math.round(run.cargoValue + run.relicValue + run.bonusValue + bonus)
+    // the shop's first-purchase arrow points at Cargo Bay after a dive that ran out of room
+    s.lastFull = run.cargoFull
     s.shards += run.shardsFound || 0
     const newRecord = depth > this.startBest
     s.best = Math.max(s.best, depth)
@@ -1223,7 +1238,7 @@ export class Game {
       depth = Math.floor(run.depth)
       fuel = Math.max(0, run.fuel / run.st.fuelMax)
       drain = run.drainMult > 1.5
-      if (drain && run.drainMult > 1.9 && !(s.tut & 2)) { s.tut |= 2; this.toast(this.t('hardRock'), 2.6, 'rock') }
+      if (drain && run.drainMult > 1.9 && !(s.tut & 2) && s.runs >= 2 && this.teach(() => this.toast(this.t('hardRock'), 2.6, 'rock'))) s.tut |= 2
       cargo = run.cargo.length; cargoMax = run.st.cargoMax; cargoValue = Math.floor(run.cargoValue + run.relicValue)
       combo = run.combo < 2 ? 0 : run.combo
     } else if (this.mode === 'return') depth = Math.max(0, Math.floor(this.drillPos.y))
@@ -1234,7 +1249,7 @@ export class Game {
     this.ui.rush(offer, offer && !free ? fmtMoney(rushPrice(s)) : '', offer && !free && this.host.rewardedReady(), Math.ceil(this.rushLeft || 0), free)
     this.ui.frame({
       depth, rigRate: rpm > 0 ? Math.floor(rpm) : 0, fuel: Math.round(fuel * 200) / 200, fuelLow: fuel < 0.2, drain,
-      cargo, cargoMax: cargoMax || 10, cargoValue, combo
+      cargo, cargoMax: cargoMax || CARGO_START, cargoValue, combo
     })
   }
 

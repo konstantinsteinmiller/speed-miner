@@ -114,3 +114,7 @@ tsc_full.txt
 
 # voice try-outs for the trailer (the chosen lines in voice/ are kept)
 /tools/cinematic-trailer/voice-auditions/
+
+# the press kit is built (scripts/presskit.py), not kept in git
+/presskit/
+/presskit.zip

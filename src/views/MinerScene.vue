@@ -103,7 +103,8 @@ onBeforeUnmount(() => {
 
 <template lang="pug">
   .miner-scene(ref="root")
-    canvas.miner-canvas(ref="canvas")
+    //- data-rec-layer: Poki's playtest recorder films it through utils/pokiRecording.ts
+    canvas.miner-canvas(ref="canvas" data-rec-layer)
     MinerHud(@options="showOptions = true")
     ShopPanel
     BoostBar
@@ -118,7 +119,6 @@ onBeforeUnmount(() => {
   position: fixed
   inset: 0
   overflow: hidden
-  background: #120d1e
   touch-action: none
   user-select: none
   -webkit-user-select: none
@@ -129,4 +129,6 @@ onBeforeUnmount(() => {
   width: 100%
   height: 100%
   display: block
+  // on the canvas, not the scene: Poki's DOM snapshot leaves canvases out, and a scene colour would cover the filmed playfield
+  background: #120d1e
 </style>

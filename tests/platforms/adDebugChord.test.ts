@@ -46,7 +46,7 @@ vi.mock('@/use/useSound', () => ({
 }))
 
 const THRESHOLD = 20
-const WINDOW_MS = 20_000
+const WINDOW_MS = 25_000
 /** Comfortably past the 60 ms coalesce window. */
 const TAP_SPACING_MS = 120
 
@@ -115,7 +115,7 @@ describe('the ad debug chord', () => {
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
   })
 
-  it('drops taps that fall out of the 30s window', async () => {
+  it('drops taps that fall out of the 25 s window', async () => {
     const { chord } = await load()
 
     tap(chord, 10)
