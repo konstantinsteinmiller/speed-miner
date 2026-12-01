@@ -236,8 +236,11 @@ const readSnapshotFile = (file: string): LeaderboardSnapshotFile | null => {
 }
 
 /** @param seeded this build has no endpoint (Poki / Yandex / Playgama), so it
- *  bakes the modelled board instead of the real one. */
-const leaderboardSnapshotPlugin = (seeded: boolean): Plugin => ({
+ *  bakes the modelled board instead of the real one.
+ *  @param refresh only a real `vite build` may pull the live board into the tracked
+ *  file: starting the dev server or a preview used to rewrite it and leave the
+ *  working tree dirty (the committed copy is read as it is). */
+const leaderboardSnapshotPlugin = (seeded: boolean, refresh: boolean): Plugin => ({
   name: 'maw-leaderboard-snapshot',
   buildStart() {
     if (seeded) {
@@ -256,7 +259,7 @@ const leaderboardSnapshotPlugin = (seeded: boolean): Plugin => ({
     }
     const onDisk = readSnapshotFile(SNAPSHOT_FILE)
     const fresh = onDisk !== null && Date.now() - onDisk.fetchedAt < SNAPSHOT_FRESH_MS
-    if (!fresh) {
+    if (refresh && !fresh) {
       try {
         // A child process running the same code as `pnpm leaderboard:snapshot`,
         // so the build cannot drift from the manual command, and a fetch that
@@ -465,7 +468,7 @@ export default defineConfig(({ mode, command }) => {
 
   // Baked leaderboard: the real board on live builds, the modelled one on the
   // builds with no endpoint (Poki / Yandex / Playgama). See the plugin header.
-  plugins.push(leaderboardSnapshotPlugin((env.VITE_LEADERBOARD_URL ?? '').trim().length === 0))
+  plugins.push(leaderboardSnapshotPlugin((env.VITE_LEADERBOARD_URL ?? '').trim().length === 0, command === 'build'))
 
   // Art bench export endpoint — dev server only (`apply: 'serve'`).
   plugins.push(artBenchPlugin())
