@@ -25,6 +25,12 @@ html, body
   font-family: var(--font-ui)
   color: var(--ui-text)
 
+// A button's label, icon and badges never take the click themselves: it falls through to the <button>, so a press that lands on
+// the text of a painted button cannot be swallowed by an inner span and do nothing (the button's own handler, hover and focus
+// states all belong to the element that owns them).
+button *, [role="button"] *, summary *
+  pointer-events: none
+
 // ─── Script-aware typography corrections ──────────────────────────────────
 //
 // `text-transform: uppercase`, `font-style: italic` and negative
