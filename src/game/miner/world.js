@@ -76,6 +76,8 @@ export class World {
     this.extra = ZONES.map(() => []);
     for (const [zi, id, p] of planet.ores || []) this.extra[zi].push([ORE_INDEX[id], Q.single(p * 0.9)]);
     this.chunks = new Map();
+    // tiles changed since the renderer last looked (x, y pairs): its terrain cache repaints just those; `dirtyAll` = everything
+    this.dirty = []; this.dirtyAll = false;
     this.town = planet.id === 'earth' && hash(97, 13, this.seed) < TOWN_CHANCE ? new Town() : null;
     this.relics = new Map(); // "x,y" -> relic index
     const found = new Set(relicsFound);
@@ -92,6 +94,7 @@ export class World {
     if (this.planet.id !== 'earth' || this.town) return !!this.town;
     this.town = new Town();
     this.chunks.clear();
+    this.dirtyAll = true;
     return true;
   }
 
@@ -99,6 +102,7 @@ export class World {
   plantTown(box) {
     if (this.planet.id !== 'earth') return false;
     this.town = new Town(box);
+    this.dirtyAll = true;
     for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
       const c = this.chunk(x, y), i = x & CH_MASK, k = townTile(x, y, box);
       const m = k === T.EMPTY ? 0 : hardnessAt(y) * (this.planet.hpMult || 1) * (HP_MULT[k] || 1);
@@ -107,8 +111,11 @@ export class World {
     return true;
   }
 
+  touch(x, y) { if (this.dirty.length > 512) this.dirtyAll = true; else this.dirty.push(x, y); }
+
   /** Lay one tile of kind `k` (the "so close" treasure). */
   setTile(x, y, k) {
+    this.touch(x, y);
     const c = this.chunk(x, y), i = x & CH_MASK;
     const m = k === T.EMPTY ? 0 : hardnessAt(y) * (this.planet.hpMult || 1) * (HP_MULT[k] || 1);
     c.t[i] = k; c.hp[i] = m; c.max[i] = m;
@@ -187,6 +194,7 @@ export class World {
   }
 
   clear(x, y) {
+    this.touch(x, y);
     const c = this.chunk(x, y), i = x & CH_MASK;
     c.t[i] = T.EMPTY; c.hp[i] = 0;
   }

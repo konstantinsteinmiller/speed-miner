@@ -6,6 +6,7 @@
 
 import { SPAWN_X, T } from './config.js'
 import { art, tintImage } from './art.js'
+import { fitted } from './fitted.js'
 
 const INK = '#3b2416'
 
@@ -28,7 +29,8 @@ export function drawPaintedSky(r, g, horizon) {
   if (!sky) return false // other worlds keep their own sky colours
   const need = Math.max(horizon, r.ts * 9) + 2
   const s = Math.max(r.W / sky.width, need / sky.height)
-  g.drawImage(sky, (r.W - sky.width * s) / 2, horizon + 2 - sky.height * s, sky.width * s, sky.height * s)
+  const sw = sky.width * s, sh = sky.height * s
+  g.drawImage(fitted(sky, sw, sh), (r.W - sw) / 2, horizon + 2 - sh, sw, sh)
   return true
 }
 
@@ -36,10 +38,11 @@ export function drawPaintedSky(r, g, horizon) {
 const parallax = (r, g, img, horizon, h, f) => {
   const H = h * r.ts, W = (img.width * H) / img.height
   const off = r.camX * r.ts * f
+  const src = fitted(img, Math.ceil(W) + 1, H) // (one pre-scaled copy: the strip is drawn several times a frame)
   for (let i = Math.floor(off / W); i * W - off < r.W; i++) {
     const x = Math.floor(i * W - off), w = Math.ceil(W) + 1
-    if (i & 1) { g.save(); g.translate(x + w, 0); g.scale(-1, 1); g.drawImage(img, 0, horizon - H + 2, w, H); g.restore() }
-    else g.drawImage(img, x, horizon - H + 2, w, H)
+    if (i & 1) { g.save(); g.translate(x + w, 0); g.scale(-1, 1); g.drawImage(src, 0, horizon - H + 2, w, H); g.restore() }
+    else g.drawImage(src, x, horizon - H + 2, w, H)
   }
 }
 
@@ -103,11 +106,13 @@ const wheelAt = (tx, ty, ts) => {
   return { x: b.x + b.w / 2, y: b.y + b.h * AT.derrick.wheelY, r: (b.w * AT.derrick.wheelD) / 2 }
 }
 
-export function drawTower(r, g, tx, ty, ts) {
+/** `part`: 'all', 'body' (the painted tower, for the baked props) or 'flag' (the cloth that flutters on it). */
+export function drawTower(r, g, tx, ty, ts, part = 'all') {
   const img = art('surface/derrick2')
   if (!img || !art('surface/wheel')) return false
   const b = towerBox(tx, ty, ts, img)
-  g.drawImage(img, b.x, b.y, b.w, b.h)
+  if (part !== 'flag') g.drawImage(img, b.x, b.y, b.w, b.h)
+  if (part === 'body') return true
   const flag = art('surface/flag')
   if (flag) {
     const fh = ts * 1.1, fw = (fh * flag.width) / flag.height
@@ -129,6 +134,10 @@ export function drawRopeAndWheel(r, g, tx, ty, ts, points) {
   const w = wheelAt(tx, ty, ts)
   const wheel = art('surface/wheel')
   if (!w || !wheel) return false
+  if (!points) { // weak device: no rope (nothing to simulate or stroke), the pulley stands still
+    g.drawImage(wheel, w.x - w.r, w.y - w.r, w.r * 2, w.r * 2)
+    return true
+  }
   let len = 0, px = w.x, py = w.y + w.r * 0.9
   g.beginPath()
   g.moveTo(px, py)

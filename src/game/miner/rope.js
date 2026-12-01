@@ -47,7 +47,7 @@ export class Rope {
   }
 
   /** One step. `solid(tx, ty)` says whether a tile is rock. */
-  step(dt, end, solid) {
+  step(dt, end, solid, untangle = true) {
     const p = this.p, n = p.length
     const from = Math.max(1, n - LIVE)
     const g = GRAVITY * dt * dt
@@ -74,7 +74,7 @@ export class Rope {
       }
       for (let i = from; i < n; i++) collide(p[i], solid)
     }
-    this.untangle(end, solid)
+    if (untangle) this.untangle(end, solid)
   }
 
   /**
