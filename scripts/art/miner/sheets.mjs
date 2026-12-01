@@ -443,3 +443,19 @@ SHEETS.push(sheet({ id: 'trophy', kind: 'ui', cols: 1, rows: 1, maxH: 192, aspec
 // ── the level badge in the corner of an upgrade card (the number is set by the game) ──
 SHEETS.push(sheet({ id: 'lvlbadge', kind: 'ui', cols: 1, rows: 1, maxH: 160, aspect: 'square 1:1, 1024 x 1024 pixels', intro: 'ONE SMALL GAME LEVEL BADGE for a cheerful mining game, flat front view, perfectly symmetrical, richly painted, readable very small.',
   items: [['lvlbadge', 'a blank LEVEL BADGE medallion shaped like a rounded hexagonal shield: a thick shiny golden brass rim with four tiny rivets, a very DARK navy-blue enamel centre that is large, flat and COMPLETELY EMPTY, a soft highlight along the top of the rim, thick dark-brown outline. No ribbon tails, no number, no letters, no icon in the centre.']] }))
+
+// ── the cracks that open on a tile as the drill wears it down (three stages, three families of material) ──
+SHEETS.push(sheet({ id: 'cracks', kind: 'crack', cols: 3, rows: 3, maxH: 256, aspect: 'square 1:1, 1024 x 1024 pixels',
+  intro: 'CRACK OVERLAYS for a 2D digging game. Each drawing is ONLY a small network of hand-inked cracks, with NO rock, NO tile, NO square and NO background shape behind it: the cracks are laid on top of a stone tile by the game. Each network is ONE connected piece that fits inside an imaginary square and runs almost to its four sides, its centre a little off-middle. The crack lines are MINIMAL and bold: thin to medium jagged lines that taper to a fine point at their ends, like the cracks painted on a grey boulder in a premium toy set. THREE ROWS = three kinds of material, THREE COLUMNS = the same crack growing worse: column 1 is ONE short crack with a single small fork; column 2 is two main cracks with three or four forks; column 3 is a spread-out web of about five cracks with forks and two or three tiny chips of stone lifting out along the cracks. Every column-3 web contains the column-2 crack of its row.',
+  items: [
+    ['earth-1', 'ROW 1, SOIL CRACKS for brown earth: warm very dark brown (#3b2416) fissure lines, each with a thin pale tan highlight lip along its lower-right side. First stage: one short crack with one small fork.'],
+    ['earth-2', 'ROW 1, SOIL CRACKS: the same warm dark-brown fissures with pale tan lip, second stage: two main cracks with three or four forks.'],
+    ['earth-3', 'ROW 1, SOIL CRACKS: the same warm dark-brown fissures with pale tan lip, third stage: a spread-out web of about five cracks with forks and two or three tiny chips.'],
+    ['stone-1', 'ROW 2, STONE CRACKS for hard grey boulder rock: deep charcoal-brown (#2a1c14) fissure lines with a thin light grey-white highlight edge along one side. First stage: one short crack with one small fork.'],
+    ['stone-2', 'ROW 2, STONE CRACKS: the same charcoal fissures with light grey-white edge, second stage: two main cracks with three or four forks.'],
+    ['stone-3', 'ROW 2, STONE CRACKS: the same charcoal fissures with light grey-white edge, third stage: a spread-out web of about five cracks with forks and two or three tiny chips.'],
+    ['gem-1', 'ROW 3, BRIGHT FRACTURES that must read on top of colourful ore, gems, wooden chests and cans: a bright cream-white fracture line with a thin dark-brown (#3b2416) outline on both sides. First stage: one short fracture with one small fork.'],
+    ['gem-2', 'ROW 3, BRIGHT FRACTURES: the same cream-white lines with thin dark-brown outline, second stage: two main fractures with three or four forks.'],
+    ['gem-3', 'ROW 3, BRIGHT FRACTURES: the same cream-white lines with thin dark-brown outline, third stage: a spread-out web of about five fractures with forks and two or three tiny chips.']
+  ],
+  extra: 'The cracks are the ONLY thing painted: nothing connects them to a frame, a floor or each other across drawings.' }))

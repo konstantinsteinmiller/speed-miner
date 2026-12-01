@@ -13,7 +13,7 @@ export const surfaceArt = (s) => artKeys().filter((k) =>
   || k === 'ground/topsoil' || k === 'ore/coal' || k === 'ore/copper' || k === 'ui/runman')
 
 /** The next moment: the drill turning and its sparks. Fetched first, right as the loader clears. */
-export const diveArt = (s) => artKeys().filter((k) => k.startsWith('fx/') || k === `headanim/${s.machine || 'driller'}`)
+export const diveArt = (s) => artKeys().filter((k) => k.startsWith('fx/') || k.startsWith('crack/') || k === `headanim/${s.machine || 'driller'}`)
 
 /** The look ahead at the Moon: its sky, ridges and ground edge. */
 export const moonArt = () => artKeys().filter((k) => k.startsWith('surface/moon-'))

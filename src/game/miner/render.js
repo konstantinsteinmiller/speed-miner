@@ -689,7 +689,7 @@ export class Renderer {
         const mx = ch.max[ci];
         const dmg = mx > 0 ? Math.max(0, 1 - ch.hp[ci] / mx) : 0;
         if (k === T.TOWN) continue; // the town paints its own buildings
-        if (k === T.SOLID) { if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts); continue; }
+        if (k === T.SOLID) { if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts, 'earth'); continue; }
         const cx = tx(x + 0.5), cy = ty(y + 0.5);
         const j = dmg > 0 ? (Math.random() - 0.5) * ts * 0.06 * (0.5 + dmg) : 0;
         const v = (hash(x, y, 1) * 3) | 0;
@@ -724,7 +724,7 @@ export class Renderer {
           const tw = (t * 0.8 + hash(x, y, 9) * 10) % 3;
           if (tw < 0.4) this.drawTwinkle(g, cx + ts * (hash(x, y, 10) - 0.5) * 0.6, cy + ts * (hash(x, y, 11) - 0.5) * 0.6, ts * 0.26 * Math.sin(tw / 0.4 * Math.PI));
         }
-        if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts);
+        if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts, k === T.HARD ? 'stone' : 'gem');
       }
     }
   }
@@ -848,9 +848,18 @@ export class Renderer {
     }
   }
 
-  drawCracks(g, f, x, y, tx, ty, ts) {
+  /** The cracks of a worn tile: painted per material family (earth / stone / gem), each tile mirrored by its own hash so a wall does not repeat. */
+  drawCracks(g, f, x, y, tx, ty, ts, family = 'earth') {
     const stage = f < 0.33 ? 0 : f < 0.66 ? 1 : 2;
-    g.drawImage(this.sp.cracks[stage], tx(x), ty(y), ts, ts);
+    const img = art(`crack/${family}-${stage + 1}`);
+    if (!img) { g.drawImage(this.sp.cracks[stage], tx(x), ty(y), ts, ts); return; }
+    const h = hash(x, y, 5), flipX = h < 0.5, flipY = (h * 7) % 1 < 0.5;
+    if (!flipX && !flipY) { drawFit(g, img, tx(x + 0.5), ty(y + 0.5), ts, ts); return; }
+    g.save();
+    g.translate(tx(x + 0.5), ty(y + 0.5));
+    g.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    drawFit(g, img, 0, 0, ts, ts);
+    g.restore();
   }
 
   drawTwinkle(g, x, y, r) {
