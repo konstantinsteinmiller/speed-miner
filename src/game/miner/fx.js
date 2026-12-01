@@ -48,11 +48,13 @@ export class FX {
     this.flash = 0; this.flashColor = '#fff';
     this.slowmo = 0;
     this.reduced = false; // reduce-motion preference: calmer shake and flash
+    this.low = false;     // weak or medium phone (quality.js): no sparks, stars, puffs or smoke
+    this.debrisKeep = 1;  // share of the drilling debris that is made: 1 full, 0.25 on a medium phone, 0 on a weak one
   }
 
   /** A cartoon pop where something was taken out of the rock: a cloud puff and a few spinning stars. */
   burst(x, y, color, n = 6, puff = true) {
-    if (this.reduced) return;
+    if (this.reduced || this.low) return;
     n = Math.min(8, Math.ceil(n * 0.6));
     // at most a handful of stars in the air at once: a vein of ten tiles must not bury the rig
     if (this.p.filter(q => q.kind === 'star').length > 14) n = Math.min(n, 1);
@@ -67,6 +69,7 @@ export class FX {
   shake(a, t = 0.25) { if (this.reduced) a *= 0.2; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
 
   debris(x, y, color, n, speed = 4, opts = {}) {
+    if (this.debrisKeep < 1) { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < this.debrisKeep) k++; n = k; }
     for (let i = 0; i < n; i++) {
       if (this.p.length > 700) this.p.shift();
       const a = opts.dir != null ? opts.dir + (Math.random() - 0.5) * (opts.spread || 2.2) : Math.random() * Math.PI * 2;
@@ -81,6 +84,7 @@ export class FX {
   }
 
   sparks(x, y, n, color = '#ffd27a', dir = null) {
+    if (this.low) return;
     for (let i = 0; i < n; i++) {
       const a = dir != null ? dir + (Math.random() - 0.5) * 2.4 : Math.random() * 6.283;
       const s = 5 + Math.random() * 8;
@@ -89,6 +93,7 @@ export class FX {
   }
 
   smoke(x, y, n = 1, color = 'rgba(200,200,210,', up = 1.2, size = 0.25) {
+    if (this.low) return;
     for (let i = 0; i < n; i++) {
       this.p.push({ x: x + (Math.random() - 0.5) * 0.3, y, vx: (Math.random() - 0.5) * 0.8, vy: -up * (0.6 + Math.random() * 0.6), life: 0.9 + Math.random() * 0.6, t: 0, size: size * (0.7 + Math.random() * 0.6), color, grav: -0.3, kind: 'smoke', rot: 0, vr: 0 });
     }

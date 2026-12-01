@@ -5,6 +5,7 @@
 import { prefs } from '@/use/usePrefs'
 import { uiSound } from '@/use/uiSound'
 import { prependBaseUrl } from '@/utils/function'
+import { quality } from '@/game/miner/quality.js'
 
 export interface CoinExplosionOptions {
   /** Where the coins burst from. Take the rect BEFORE awaiting anything: the claiming window may be gone afterwards. */
@@ -26,7 +27,7 @@ export function spawnCoinExplosion(opts: CoinExplosionOptions = {}): void {
   const target = document.querySelector<HTMLElement>('[data-coin-target]')
   if (!target) return
   uiSound('ui-reward')
-  if (prefs.reduceMotion) return
+  if (prefs.reduceMotion || quality.noFx) return // (weak or medium phone: the sound stays, the 20 flying DOM coins do not)
   const { from, count = 20, burstRadius = 130 } = opts
   const cx = (from ? from.left + from.width / 2 : window.innerWidth / 2) - SIZE / 2
   const cy = (from ? from.top + from.height / 2 : window.innerHeight / 2) - SIZE / 2
