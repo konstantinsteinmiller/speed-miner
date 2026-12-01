@@ -82,7 +82,7 @@ onMounted(() => {
 
   stopWatchers.push(
     // the last thing a leaving player does is put the page in the background: report where they were
-    watch(isVisibilityHidden, (hidden) => { if (hidden) game.tm.away(game.mode) }),
+    watch(isVisibilityHidden, (hidden) => { if (hidden) { game.tm.away(game.mode); game.quit('hidden') } else game.back() }),
     watch(isGamePaused, (paused) => { if (paused) game.releaseInput(); else game.last = performance.now() }),
     // the game has its own audio graph, so it takes both gates itself: an ad / hidden tab, and the portal's mute button
     watch(() => isAudioPaused.value || isPlatformAudioMuted.value, (gated) => game.audio.setAdMuted(gated), { immediate: true }),

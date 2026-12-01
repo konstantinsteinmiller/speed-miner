@@ -37,3 +37,16 @@
 - [x] #itch-1 style the itch page https://konstantinsteinmiller.itch.io/speed-miner for me appropriately to our game art style and you can reuse images from this project or generate new ones with art-desk. The itch.io user is logged in, I give you brave remote debug permission.
 - [x] #press-1 Build a Media Kit (presskit!! or Google Drive): Journalists rarely read long text blocks. Include high-res screenshots, a downloadable trailer link, your game’s pitch line, transparent PNG logos, and platform release links.
 - [x] #ad-trigger-1 create a 20 click/tap chord on the total coinsBadge (within 25 seconds) triggers a rewarded ad on ad-Provider builds (no counters shown), similarly trigger an interstitial ad when 20 click/taps on depthAndRecordBadge.
+
+- [x] #Analytics-1 please add a full gameplay events recording for Pokis playtests e.g.    
+  Player Fit test, so we can gather large scale data on when the player   
+  quits the game, how often in total per session and  how often on each   
+  level is the player dying. how many ores they collect in %  
+  per level. how much time they spend per level,    
+  how long they need for the first input since spawn in seconds per       
+  level, highest level reached per player session, at witch point in the  
+  game, level and position the player quits the game session (before      
+  tab or game viewport teardown hooked). all this events should fire      
+  during the Player fit test to get Big Data analysis to be able to       
+  optimize levels and gameplay behaviour. I want to use this data         
+  colleciton with the next and following Poki builts

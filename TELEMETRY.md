@@ -39,6 +39,33 @@ Code: `src/game/miner/telemetry.js` (rules), `src/use/useTelemetry.ts` (the way 
   figure the planned challenge offer (roadmap #7) fires 30 seconds before.
 - **Where they leave**: `away <screen>`.
 
+
+## Playtest events (roadmap #Analytics-1)
+
+Gameplay events for Poki's Player Fit test, for tuning the layers. A *layer* is `<planet>-<zone>`, e.g. `earth-topsoil`,
+`earth-rock`, `earth-mushroom`, `earth-crystal`, `earth-ice`, `earth-magma`, `moon-rock`, … Code:
+`src/game/miner/diveStats.js` (rules and buckets), tests in `tests/miner/diveStats.test.ts`.
+
+| category | what | action | when |
+|---|---|---|---|
+| zone | layer | entered | a dive reaches the layer (entries per layer = the base for every rate below) |
+| zonetime | layer | `u5s` `5-10s` `10-20s` `20-40s` `40-80s` `80s+` | the dive leaves the layer: active seconds spent in it |
+| zoneore | layer | `0-10` `10-25` `25-40` `40-55` `55-70` `70-85` `85+` | same moment: share of the ore in sight (4 columns each side, 7 rows ahead) that went into the cargo; a full cargo hold loses ore, a magnet can push it over 85 |
+| zoneend | layer | `fuel` / `manual` / `quit` | the dive ended in this layer: `fuel` = a death, `manual` = they surfaced, `quit` = the player left mid-dive |
+| firstinput | `u1s` `1-2s` `2-4s` `4-8s` `8-15s` `15s+` / `none` | `run1` `run2-3` `run4-10` `run11+` | seconds from the dive's start to the first steering input (key, tap, or a pointer pulling the rig sideways); `none` = the dive ended without one |
+| quit | layer (or the screen: `surface` `shop` `return` `results`) | `<25 m band>-<side>`, e.g. `75-100m-c`; `idle` on a screen | the page goes to the background or closes: where the session ended. Side: `c` within 3 columns of the shaft, else `l` / `r`. Depth bands: 25 m to 500 m, then `500m+` |
+| quitvia | `hidden` / `closed` | last playtime mark | how it was left (reported once per leave) |
+| peak | layer | session | the deepest layer this session reached |
+| sessionend | `dives` / `deaths` | `0` `1` `2` `3` `4-5` `6-10` `11-20` `21+` | the session's dive count and fuel-out count, reported with the quit |
+
+How to read it:
+
+- **Deaths per layer**: `zoneend <layer> fuel` ÷ `zone <layer> entered`.
+- **Time per layer**: the `zonetime` buckets of one layer; a layer where most dives are `u5s` is one players skip, `80s+` a wall.
+- **Where sessions end**: `quit` by layer and depth band, against `zone <layer> entered` for the share that leaves there.
+- **Hesitation**: `firstinput` for `run1` — a long wait or many `none` means the controls were not understood.
+- **Highest level per session**: `peak` counts, one per session that reached a layer as its deepest.
+
 ## Counted in the save (`state.stats`)
 
 `sessions`, `playSec`, `speedOn`, `speedBuys`, `gifts`, `dashes` — together with `runs`, `machines` and `levels`,

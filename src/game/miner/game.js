@@ -19,7 +19,8 @@
 //   isTouch                     coarse pointer
 // }
 
-import { createTelemetry, runLabel, DEPTH_MARKS } from './telemetry.js';
+import { createTelemetry, runLabel, playBucket, DEPTH_MARKS } from './telemetry.js';
+import { createDiveStats } from './diveStats.js';
 import { CARGO_START, SPAWN_X, FIXED_DT, ZONES, ORES, RELICS, SETS, UPGRADES, CORE_UPGRADES, SKINS, coreDepth, T, DAILY_MULT,
   upgradeCost, zoneIndexAt, fmtMoney, biomeFor, planetFor, MACHINES, ORE_INDEX } from './config.js'
 import { World } from './world.js'
@@ -84,6 +85,8 @@ export class Game {
     this.raf = 0
     this.alive = true
     this.tm = createTelemetry((c, w, a) => this.host.track?.(c, w, a), () => this.state.stats)
+    this.ds = createDiveStats((c, w, a) => this.tm.emit(c, w, a)) // layer, ore, input and quit events for Poki's playtests
+    this.quitSent = false
   }
 
   // ---- texts -------------------------------------------------------------------
@@ -201,6 +204,17 @@ export class Game {
     this.tm.emit('quality', 'tier', String(quality.tier))
   }
 
+  /** The player is leaving: where they were and how the session went (once per leave; `back()` re-arms it). */
+  quit(via) {
+    if (this.quitSent) return
+    this.quitSent = true
+    this.ds.quit(via, this.mode, playBucket(this.tm.seconds))
+  }
+  back() { this.quitSent = false }
+
+  /** A steering input during a dive (the first one of each dive is timed). */
+  noteInput() { if (this.mode === 'drill') this.ds.input() }
+
   releaseInput() { this.input.left = this.input.right = false; this.input.down = false }
 
   resize() {
@@ -224,11 +238,12 @@ export class Game {
       if (this.oneButton) {
         // (the arrows are swallowed too: the page around the game's frame must not scroll under the player)
         if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault()
-        if (e.code === 'Space' && !e.repeat) this.pressSpace()
+        if (e.code === 'Space' && !e.repeat) { this.noteInput(); this.pressSpace() }
         return
       }
       // steering by keys takes the mouse out of it until the player clicks into the scene again: the pointer is then
       // free to travel to a button (the last dash) without dragging the rig along
+      if (['a', 'd', 'q', 'arrowleft', 'arrowright', 'arrowdown', ' '].includes(k)) this.noteInput()
       if (k === 'a' || k === 'arrowleft' || k === 'q') { this.input.left = true; this.input.kbd = true; this.input.lock = true }
       if (k === 'd' || k === 'arrowright') { this.input.right = true; this.input.kbd = true; this.input.lock = true }
       if (this.mode === 'drill' && !e.repeat) {
@@ -250,6 +265,7 @@ export class Game {
     on(cv, 'pointermove', (e) => {
       if (this.oneButton && e.pointerType === 'mouse') return
       this.input.pointerX = worldX(e.clientX)
+      if (this.run && Math.abs(this.input.pointerX - this.run.x) > 0.6) this.noteInput() // a pointer that pulls the rig sideways
       if (this.input.lock) return
       if (e.pointerType === 'mouse' || this.input.down) { this.input.pointerActive = true; this.input.kbd = false }
     })
@@ -260,6 +276,7 @@ export class Game {
         if (e.pointerType === 'mouse') { window.focus(); return }
         if (this.input.cycle != null) this.input.cycle = 0 // after a finger, the bore runs straight down again
       }
+      this.noteInput()
       this.input.down = true
       this.input.lock = false // a click into the scene (buttons never reach the canvas) hands steering back to the pointer
       this.input.pointerX = worldX(e.clientX)
@@ -272,6 +289,7 @@ export class Game {
     on(window, 'pointercancel', up)
     on(cv, 'contextmenu', (e) => e.preventDefault())
     on(window, 'blur', () => this.releaseInput())
+    on(window, 'pagehide', () => this.quit('closed'))
   }
 
   pressSpace() {
@@ -576,6 +594,8 @@ export class Game {
     this.radarRange = coreVal(this.state, 'pRadar')
     this.fx.pickups.clear()
     this.run = new Run(this.world, st, this.hooks())
+    this.ds.setPlanet(planetFor(this.state.prestige).id, this.state.prestige)
+    this.ds.start(this.run, this.state.runs)
     this.input.cycle = this.oneButton ? 0 : null // every dive starts straight down
     this.baseSpeed = st.speed; this.basePower = st.power
     this.giftRun = !!this.state.boost.giftArmed
@@ -911,6 +931,7 @@ export class Game {
         au.pickup(combo, v)
         this.flyOre(oi, x + 0.5, y + 0.5)
         this.quest('ore', 1, o.id)
+        this.ds.collected(y)
         if (combo >= 2) { this.quest('combo', combo); this.ui.bumpCombo(combo) }
       },
       onSwap: (oldOi, oi, x, y) => {
@@ -919,6 +940,7 @@ export class Game {
         au.swap()
         this.flyOre(oi, x + 0.5, y + 0.5)
         this.quest('ore', 1, ORES[oi].id)
+        this.ds.collected(y)
       },
       onCargoFull: (x, y, flag) => {
         // the sound and the floating FULL say it every time; the sentence only when no other lesson is on
@@ -1029,6 +1051,7 @@ export class Game {
     const depth = Math.floor(run.maxDepth)
     this.tm.emit('run', runLabel(s.runs), 'complete')
     this.tm.emit('runend', run.endReason === 'fuel' ? 'fuel' : 'manual')
+    this.ds.end(run.endReason === 'fuel' ? 'fuel' : 'manual')
     for (const m of DEPTH_MARKS) if (depth >= m && (s.bestEver || 0) < m) this.tm.emit('depth', `${m}m`)
     const ms = milestones(s, depth)
     const bonus = ms.reduce((a, m) => a + m.bonus, 0)
@@ -1184,6 +1207,7 @@ export class Game {
       this.tickAssist(dt, run)
       this.tickTease(dt, run)
       run.step(dt, steer)
+      this.ds.step(dt)
       // the side jet hisses when it starts firing
       const jetSide = Math.abs(run.vx) > 0.6 ? Math.sign(run.vx) : 0
       if (jetSide && jetSide !== this.jetSide) this.audio.jet()
