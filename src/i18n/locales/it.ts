@@ -43,6 +43,7 @@ export default {
     'best': "Record",
     'surface': "Risali",
     'hardRock': "La roccia dura consuma più carburante!",
+    'stoneHint': "La pietra è dura! Potenzia la testa di perforazione per attraversarla più facilmente",
     'fuelLow': "Carburante basso!",
     'cargoFull': "Stiva piena! I minerali migliori sostituiscono quelli economici",
     'full': "PIENO",

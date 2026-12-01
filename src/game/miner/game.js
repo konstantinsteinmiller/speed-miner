@@ -1222,6 +1222,8 @@ export class Game {
         this.runZone = zi
         void this.loadTier(zoneArt(zi + 1, s)) // the zone below this one, well before the drill gets there
         this.ui.zone({ name: this.nm(ZONES[zi]), depth: ZONES[zi].start })
+        // first time in the stone layer: point at the Drill Head upgrade (tut bit 8)
+        if (ZONES[zi].id === 'rock' && !(s.tut & 8)) { s.tut |= 8; this.teach(() => this.hint(this.t('stoneHint'), 5), true) }
         this.audio.zone()
         this.audio.setMusicRoot(ZONES[zi].ambient[0], zi)
         this.fx.flash = 0.35; this.fx.flashColor = '#ffffff'

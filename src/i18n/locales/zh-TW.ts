@@ -43,6 +43,7 @@ export default {
     'best': "最佳",
     'surface': "地面",
     'hardRock': "硬岩消耗更多燃料!",
+    'stoneHint': "石頭很硬!升級鑽頭就能更輕鬆地穿過",
     'fuelLow': "燃料不足!",
     'cargoFull': "貨艙已滿!好礦石會取代便宜的",
     'full': "已滿",

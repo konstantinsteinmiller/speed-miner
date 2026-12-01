@@ -43,6 +43,7 @@ export default {
     'best': "Ən yaxşı",
     'surface': "Səth",
     'hardRock': "Sərt qaya daha çox yanacaq yandırır!",
+    'stoneHint': "Daş sərtdir! Keçmək üçün qazma başlığını gücləndir",
     'fuelLow': "Yanacaq azdır!",
     'cargoFull': "Yük doludur! Yaxşı filizlər ucuzlarını əvəz edir",
     'full': "DOLU",

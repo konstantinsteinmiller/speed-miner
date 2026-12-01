@@ -43,6 +43,7 @@ export default {
     'best': "Record",
     'surface': "Suprafață",
     'hardRock': "Roca dură arde mai mult combustibil!",
+    'stoneHint': "Piatra este dură! Îmbunătățește capul de foraj ca să treci mai ușor",
     'fuelLow': "Combustibil puțin!",
     'cargoFull': "Încărcătură plină! Minereurile mai bune le înlocuiesc pe cele ieftine",
     'full': "PLIN",

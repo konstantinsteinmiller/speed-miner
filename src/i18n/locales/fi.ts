@@ -43,6 +43,7 @@ export default {
     'best': "Ennätys",
     'surface': "Pinta",
     'hardRock': "Kova kallio kuluttaa enemmän polttoainetta!",
+    'stoneHint': "Kivi on kovaa! Päivitä poranterä, niin pääset läpi helpommin",
     'fuelLow': "Polttoaine vähissä!",
     'cargoFull': "Lasti täynnä! Paremmat malmit korvaavat halvat",
     'full': "TÄYNNÄ",

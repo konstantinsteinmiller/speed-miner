@@ -43,6 +43,7 @@ export default {
     'best': "Record",
     'surface': "Remonter",
     'hardRock': "La roche dure consomme plus de carburant !",
+    'stoneHint': "La pierre est dure ! Améliore la tête de forage pour la traverser plus facilement",
     'fuelLow': "Carburant faible !",
     'cargoFull': "Soute pleine ! Les meilleurs minerais remplacent les moins chers",
     'full': "PLEIN",

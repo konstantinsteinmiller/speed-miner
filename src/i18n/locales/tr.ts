@@ -43,6 +43,7 @@ export default {
     'best': "Rekor",
     'surface': "Yüzeye çık",
     'hardRock': "Sert kaya daha çok yakıt yakar!",
+    'stoneHint': "Taş sert! Daha kolay geçmek için matkap ucunu geliştir",
     'fuelLow': "Yakıt azaldı!",
     'cargoFull': "Depo dolu! Daha iyi madenler ucuzların yerini alır",
     'full': "DOLU",

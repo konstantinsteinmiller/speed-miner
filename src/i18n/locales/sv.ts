@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Yta",
     'hardRock': "Hård sten drar mer bränsle!",
+    'stoneHint': "Sten är hård! Uppgradera borrhuvudet för att ta dig igenom lättare",
     'fuelLow': "Lite bränsle!",
     'cargoFull': "Lasten är full! Bättre malm ersätter billig malm",
     'full': "FULL",

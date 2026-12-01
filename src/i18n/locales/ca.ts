@@ -43,6 +43,7 @@ export default {
     'best': "Rècord",
     'surface': "Superfície",
     'hardRock': "La roca dura gasta més combustible!",
+    'stoneHint': "La pedra és dura! Millora el cap de perforació per travessar-la més fàcilment",
     'fuelLow': "Poc combustible!",
     'cargoFull': "Càrrega plena! Els millors minerals substitueixen els barats",
     'full': "PLE",

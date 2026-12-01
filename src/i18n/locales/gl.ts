@@ -43,6 +43,7 @@ export default {
     'best': "Mellor",
     'surface': "Superficie",
     'hardRock': "A rocha dura gasta máis combustible!",
+    'stoneHint': "A pedra é dura! Mellora o cabezal de perforación para atravesala máis doado",
     'fuelLow': "Pouco combustible!",
     'cargoFull': "Carga chea! Os mellores minerais substitúen os baratos",
     'full': "CHEO",

@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Wynurz się",
     'hardRock': "Twarda skała zużywa więcej paliwa!",
+    'stoneHint': "Kamień jest twardy! Ulepsz głowicę wiertła, by łatwiej przez niego przejść",
     'fuelLow': "Mało paliwa!",
     'cargoFull': "Ładownia pełna! Lepsze rudy zastępują tańsze",
     'full': "PEŁNO",

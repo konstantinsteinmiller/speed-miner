@@ -43,6 +43,7 @@ export default {
     'best': "Rekordas",
     'surface': "Paviršius",
     'hardRock': "Kieta uoliena sudegina daugiau kuro!",
+    'stoneHint': "Akmuo kietas! Patobulink grąžto galvutę, kad lengviau prasiskverbtum",
     'fuelLow': "Mažai kuro!",
     'cargoFull': "Krovinys pilnas! Geresnės rūdos pakeičia pigias",
     'full': "PILNA",

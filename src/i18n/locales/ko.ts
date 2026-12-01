@@ -43,6 +43,7 @@ export default {
     'best': "최고",
     'surface': "지표",
     'hardRock': "단단한 암석은 연료를 더 많이 씁니다!",
+    'stoneHint': "돌은 단단해요! 드릴 헤드를 업그레이드하면 더 쉽게 뚫어요",
     'fuelLow': "연료 부족!",
     'cargoFull': "화물 가득! 좋은 광석이 싼 광석을 대체합니다",
     'full': "가득",

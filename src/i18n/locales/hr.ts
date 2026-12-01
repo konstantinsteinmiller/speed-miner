@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Površina",
     'hardRock': "Tvrda stijena troši više goriva!",
+    'stoneHint': "Kamen je tvrd! Nadogradi glavu bušilice da lakše prođeš",
     'fuelLow': "Malo goriva!",
     'cargoFull': "Teret pun! Bolje rude zamjenjuju jeftine",
     'full': "PUNO",

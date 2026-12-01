@@ -43,6 +43,7 @@ export default {
     'best': "Rekords",
     'surface': "Virsma",
     'hardRock': "Ciets iezis tērē vairāk degvielas!",
+    'stoneHint': "Akmens ir ciets! Uzlabo urbja galvu, lai tiktu cauri vieglāk",
     'fuelLow': "Maz degvielas!",
     'cargoFull': "Krava pilna! Labākas rūdas aizstāj lētās",
     'full': "PILNS",

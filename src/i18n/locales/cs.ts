@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Povrch",
     'hardRock': "Tvrdá hornina spaluje víc paliva!",
+    'stoneHint': "Kámen je tvrdý! Vylepši vrtnou hlavu, ať jím projedeš snáz",
     'fuelLow': "Málo paliva!",
     'cargoFull': "Náklad plný! Lepší rudy nahradí levné",
     'full': "PLNO",

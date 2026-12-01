@@ -43,6 +43,7 @@ export default {
     'best': "Terbaik",
     'surface': "Permukaan",
     'hardRock': "Batuan keras membakar lebih banyak bahan bakar!",
+    'stoneHint': "Batu itu keras! Tingkatkan mata bor agar lebih mudah menembusnya",
     'fuelLow': "Bahan bakar menipis!",
     'cargoFull': "Muatan penuh! Bijih lebih bagus menggantikan yang murah",
     'full': "PENUH",

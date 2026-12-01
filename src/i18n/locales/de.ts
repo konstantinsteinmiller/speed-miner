@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Auftauchen",
     'hardRock': "Hartes Gestein frisst mehr Sprit!",
+    'stoneHint': "Stein ist zäh! Verbessere den Bohrkopf, um leichter durchzukommen",
     'fuelLow': "Sprit knapp!",
     'cargoFull': "Laderaum voll! Bessere Erze ersetzen billige",
     'full': "VOLL",

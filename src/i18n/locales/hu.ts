@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Felszín",
     'hardRock': "A kemény kőzet több üzemanyagot éget!",
+    'stoneHint': "A kő kemény! Fejleszd a fúrófejet, hogy könnyebben átjuss rajta",
     'fuelLow': "Fogy az üzemanyag!",
     'cargoFull': "Tele a rakomány! A jobb ércek kiváltják az olcsókat",
     'full': "TELE",

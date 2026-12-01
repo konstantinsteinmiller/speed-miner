@@ -47,6 +47,7 @@ export default {
     'best': "Best",
     'surface': "Surface",
     'hardRock': "Hard rock burns more fuel!",
+    'stoneHint': "Stone is tough! Upgrade your Drill Head to get through it faster",
     'fuelLow': "Fuel low!",
     'cargoFull': "Cargo full! Better ores replace cheap ones",
     'full': "FULL",

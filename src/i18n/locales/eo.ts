@@ -43,6 +43,7 @@ export default {
     'best': "Plej bona",
     'surface': "Surfaco",
     'hardRock': "Malmola roko ekspluatas pli da brulaĵo!",
+    'stoneHint': "Ŝtono estas malmola! Plibonigu la borkapon por trapasi pli facile",
     'fuelLow': "Malmulte da brulaĵo!",
     'cargoFull': "Kargo plena! Pli bonaj ercoj anstataŭas malmultekostajn",
     'full': "PLENA",

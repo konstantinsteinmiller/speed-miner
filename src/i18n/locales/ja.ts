@@ -43,6 +43,7 @@ export default {
     'best': "ベスト",
     'surface': "地上",
     'hardRock': "硬い岩は燃料を多く消費する!",
+    'stoneHint': "石は硬い!ドリルヘッドを強化すればラクに掘り進める",
     'fuelLow': "燃料わずか!",
     'cargoFull': "積荷いっぱい!良い鉱石が安い鉱石と入れ替わる",
     'full': "満載",

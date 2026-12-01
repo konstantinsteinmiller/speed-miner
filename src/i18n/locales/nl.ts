@@ -43,6 +43,7 @@ export default {
     'best': "Record",
     'surface': "Naar boven",
     'hardRock': "Hard gesteente kost meer brandstof!",
+    'stoneHint': "Steen is taai! Upgrade de boorkop om er makkelijker doorheen te komen",
     'fuelLow': "Brandstof bijna op!",
     'cargoFull': "Laadruim vol! Betere ertsen vervangen goedkope",
     'full': "VOL",

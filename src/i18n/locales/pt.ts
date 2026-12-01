@@ -43,6 +43,7 @@ export default {
     'best': "Recorde",
     'surface': "Subir",
     'hardRock': "Rocha dura gasta mais combustível!",
+    'stoneHint': "A pedra é dura! Melhore a cabeça da broca para atravessá-la mais fácil",
     'fuelLow': "Pouco combustível!",
     'cargoFull': "Compartimento cheio! Minérios melhores substituem os baratos",
     'full': "CHEIO",

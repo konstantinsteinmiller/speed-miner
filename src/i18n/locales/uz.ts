@@ -43,6 +43,7 @@ export default {
     'best': "Rekord",
     'surface': "Yer usti",
     'hardRock': "Qattiq tosh ko'proq yoqilg'i yeydi!",
+    'stoneHint': "Tosh qattiq! Osonroq o'tish uchun burg'u kallagini yaxshila",
     'fuelLow': "Yoqilg'i kam!",
     'cargoFull': "Yuk to'la! Yaxshiroq rudalar arzonlarini almashtiradi",
     'full': "TO'LA",

@@ -43,6 +43,7 @@ export default {
     'best': "Kỷ lục",
     'surface': "Mặt đất",
     'hardRock': "Đá cứng tốn nhiều nhiên liệu hơn!",
+    'stoneHint': "Đá rất cứng! Nâng cấp mũi khoan để xuyên qua dễ hơn",
     'fuelLow': "Sắp hết nhiên liệu!",
     'cargoFull': "Hàng đầy! Quặng tốt hơn thay thế quặng rẻ",
     'full': "ĐẦY",

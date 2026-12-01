@@ -29,7 +29,7 @@ export function newState() {
     freeRushUsed: false, // the first last dash is on the house
     rushTokens: 0,      // free last dashes earned from daily missions
     introT: 0,          // seconds since the first dive began, until then
-    tut: 0,             // Tutorial-Bits: 1 = erster Lauf vorbei, 2 = Hinweis hartes Gestein
+    tut: 0,             // Tutorial-Bits: 1 = erster Lauf vorbei, 2 = Hinweis hartes Gestein, 8 = Hinweis Steinschicht -> Bohrkopf
     lang: null,
     shards: 0,          // Kernsplitter
     core: Object.fromEntries(CORE_UPGRADES.map(u => [u.id, 0])),
