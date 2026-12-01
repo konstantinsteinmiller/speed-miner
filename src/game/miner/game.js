@@ -39,7 +39,7 @@ import { lazyList } from './lazy.js'
 import { REFILL, isTeaseRun, jackpotValue, teaseDistance } from './almost.js'
 import { prependBaseUrl } from '@/utils/function'
 import { drawPlanetGlobe } from './sprites2.js'
-import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore } from './oneButton.js'
+import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore, settleBore } from './oneButton.js'
 import { createTeachGate } from './teachGate.js'
 import { FpsWatch, MAX_TIER, TIER2_DPR, initialTier, isMediumDevice, quality, rememberTier } from './quality.js'
 import { newState, sanitize, stats, rigPerMin, buy, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
@@ -296,6 +296,7 @@ export class Game {
     if (this.mode === 'surface' || this.mode === 'shop') this.startRun()
     else if (this.mode === 'drill') {
       this.input.cycle = nextBore(this.input.cycle)
+      this.input.cycleAt = this.run ? this.run.time : 0
       this.input.pointerActive = false
     } else if (this.mode === 'return' && this.ret && this.ret.t > SKIP_AFTER_SECONDS) this.ret.t = Math.max(this.ret.t, this.ret.dur)
   }
@@ -307,7 +308,10 @@ export class Game {
 
   getSteer() {
     const i = this.input
-    if (this.oneButton && i.cycle != null && !(i.down && i.pointerActive)) return { axis: BORE_CYCLE[i.cycle] }
+    if (this.oneButton && i.cycle != null && !(i.down && i.pointerActive)) {
+      if (this.run) i.cycle = settleBore(i.cycle, this.run.time - (i.cycleAt ?? 0)) // a turn ends by itself
+      return { axis: BORE_CYCLE[i.cycle] }
+    }
     if (i.left || i.right) return { axis: (i.right ? 1 : 0) - (i.left ? 1 : 0) }
     if (i.kbd) return { axis: 0 }
     if (i.pointerActive && i.pointerX != null) {

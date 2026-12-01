@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Game } from '@/game/miner/game.js'
-import { BORE_CYCLE, nextBore, SKIP_AFTER_SECONDS } from '@/game/miner/oneButton.js'
+import { BORE_CYCLE, nextBore, settleBore, SKIP_AFTER_SECONDS, SWERVE_SECONDS } from '@/game/miner/oneButton.js'
 
 const fake = (over: Record<string, unknown> = {}) => Object.assign(Object.create(Game.prototype), {
   oneButton: true,
@@ -50,5 +50,28 @@ describe('one-button play', () => {
     const g = fake({ oneButton: false })
     Object.assign(g.input, { cycle: null, pointerActive: true, pointerX: 5 })
     expect(g.getSteer()).toEqual({ target: 5 })
+  })
+})
+
+describe('one-button turns end by themselves', () => {
+  it('goes straight down again after a swerve and the next press turns the other way', () => {
+    const g = fake({ run: { time: 10 } })
+    g.input.cycleAt = 10
+    g.pressSpace()                                   // down -> left
+    expect(g.getSteer().axis).toBe(-1)
+    g.run.time = 10 + SWERVE_SECONDS - 0.1
+    expect(g.getSteer().axis).toBe(-1)               // still turning
+    g.run.time = 10 + SWERVE_SECONDS + 0.1
+    expect(g.getSteer().axis).toBe(0)                // the turn ran out
+    g.pressSpace()
+    expect(g.getSteer().axis).toBe(1)                // the other way
+  })
+
+  it('keeps a straight step straight however long it lasts', () => {
+    expect(settleBore(0, 99)).toBe(0)
+    expect(settleBore(2, 99)).toBe(2)
+    expect(settleBore(1, 0.5)).toBe(1)
+    expect(settleBore(1, SWERVE_SECONDS)).toBe(2)
+    expect(settleBore(3, SWERVE_SECONDS)).toBe(0)
   })
 })
