@@ -13,7 +13,8 @@ export const surfaceArt = (s) => artKeys().filter((k) =>
   || k === 'ground/topsoil' || k === 'ore/coal' || k === 'ore/copper' || k === 'ui/runman')
 
 /** The next moment: the drill turning and its sparks. Fetched first, right as the loader clears. */
-export const diveArt = (s) => artKeys().filter((k) => k.startsWith('fx/') || k.startsWith('crack/') || k === `headanim/${s.machine || 'driller'}`)
+// (the laser's beam and hit sprites wait for the 'soon' tier: that head is earned at about 6 minutes)
+export const diveArt = (s) => artKeys().filter((k) => (k.startsWith('fx/') && (s.machine === 'laser' || !k.startsWith('fx/laser'))) || k.startsWith('crack/') || k === `headanim/${s.machine || 'driller'}`)
 
 /** The look ahead at the Moon: its sky, ridges and ground edge. */
 export const moonArt = () => artKeys().filter((k) => k.startsWith('surface/moon-'))
@@ -33,7 +34,7 @@ export const zoneArt = (zi, s) => {
 /** After the first frame: blocks, drill heads, and every zone down to one past the player's record. */
 export const soonArt = (s) => {
   const deepest = zoneIndexAt(Math.max(0, s.best || 0)) + 1
-  const keys = artKeys().filter((k) => k.startsWith('block/') || k.startsWith('head/') || k.startsWith('headanim/'))
+  const keys = artKeys().filter((k) => k.startsWith('block/') || k.startsWith('head/') || k.startsWith('headanim/') || k.startsWith('fx/laser'))
   for (let zi = 0; zi <= deepest; zi++) keys.push(...zoneArt(zi, s))
   return keys
 }
