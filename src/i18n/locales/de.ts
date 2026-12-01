@@ -32,6 +32,7 @@ export default {
     'workshop': "Werkstatt",
     'tapToDrill': "Klicken zum Bohren!",
     'tapToDrillTouch': "Tippen zum Bohren!",
+    'clickToPlay': "Zum Spielen klicken",
     'steerHint': "Maus bewegen oder A/D zum Lenken",
     'steerHintTouch': "Gedrückt halten und ziehen zum Lenken",
     'tapToDrillSpace': "Leertaste drücken zum Bohren!",

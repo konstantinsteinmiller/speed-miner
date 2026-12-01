@@ -32,6 +32,7 @@ export default {
     'workshop': "Шеберхана",
     'tapToDrill': "Бұрғылау үшін бас!",
     'tapToDrillTouch': "Бұрғылау үшін түртіңіз!",
+    'clickToPlay': "Ойнау үшін басыңыз",
     'steerHint': "Басқару үшін тінтуірді жылжыт немесе A/D қолдан",
     'steerHintTouch': "Басқару үшін басып ұстап, сүйре",
     'tapToDrillSpace': "Бұрғылау үшін бос орын пернесін бас!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "Xưởng",
     'tapToDrill': "Nhấp để khoan!",
     'tapToDrillTouch': "Chạm để khoan!",
+    'clickToPlay': "Nhấp để chơi",
     'steerHint': "Di chuyển chuột hoặc dùng A/D để lái",
     'steerHintTouch': "Giữ và kéo để lái",
     'tapToDrillSpace': "Nhấn phím cách để khoan!",

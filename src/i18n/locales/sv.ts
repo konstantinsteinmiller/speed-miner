@@ -32,6 +32,7 @@ export default {
     'workshop': "Verkstad",
     'tapToDrill': "Klicka för att borra!",
     'tapToDrillTouch': "Tryck för att borra!",
+    'clickToPlay': "Klicka för att spela",
     'steerHint': "Flytta musen eller använd A/D för att styra",
     'steerHintTouch': "Håll och dra för att styra",
     'tapToDrillSpace': "Tryck på mellanslag för att borra!",

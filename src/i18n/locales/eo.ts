@@ -32,6 +32,7 @@ export default {
     'workshop': "Laborejo",
     'tapToDrill': "Alklaku por bori!",
     'tapToDrillTouch': "Tuŝu por bori!",
+    'clickToPlay': "Alklaku por ludi",
     'steerHint': "Movu la muson aŭ uzu A/D por stiri",
     'steerHintTouch': "Tenu kaj ŝovu por stiri",
     'tapToDrillSpace': "Premu spacoklavon por bori!",

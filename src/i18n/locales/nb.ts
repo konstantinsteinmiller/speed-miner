@@ -32,6 +32,7 @@ export default {
     'workshop': "Verksted",
     'tapToDrill': "Klikk for å bore!",
     'tapToDrillTouch': "Trykk for å bore!",
+    'clickToPlay': "Klikk for å spille",
     'steerHint': "Beveg musen eller bruk A/D for å styre",
     'steerHintTouch': "Hold og dra for å styre",
     'tapToDrillSpace': "Trykk mellomrom for å bore!",

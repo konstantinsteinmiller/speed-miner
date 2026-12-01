@@ -32,6 +32,7 @@ export default {
     'workshop': "Radionica",
     'tapToDrill': "Klikni za bušenje!",
     'tapToDrillTouch': "Dodirni za bušenje!",
+    'clickToPlay': "Klikni za igru",
     'steerHint': "Miči miš ili koristi A/D za upravljanje",
     'steerHintTouch': "Drži i povuci za upravljanje",
     'tapToDrillSpace': "Pritisni razmaknicu za bušenje!",

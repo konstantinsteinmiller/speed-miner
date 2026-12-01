@@ -32,6 +32,7 @@ export default {
     'workshop': "الورشة",
     'tapToDrill': "انقر للحفر!",
     'tapToDrillTouch': "المس للحفر!",
+    'clickToPlay': "انقر للعب",
     'steerHint': "حرّك الفأرة أو استخدم A/D للتوجيه",
     'steerHintTouch': "اضغط مطوّلاً واسحب للتوجيه",
     'tapToDrillSpace': "اضغط مفتاح المسافة للحفر!",

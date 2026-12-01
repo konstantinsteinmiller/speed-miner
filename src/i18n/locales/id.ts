@@ -32,6 +32,7 @@ export default {
     'workshop': "Bengkel",
     'tapToDrill': "Klik untuk mengebor!",
     'tapToDrillTouch': "Ketuk untuk mengebor!",
+    'clickToPlay': "Klik untuk bermain",
     'steerHint': "Gerakkan mouse atau pakai A/D untuk mengemudi",
     'steerHintTouch': "Tahan dan geser untuk mengemudi",
     'tapToDrillSpace': "Tekan Spasi untuk mengebor!",

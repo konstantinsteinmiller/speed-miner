@@ -19,6 +19,7 @@ import GoalsHud from '@/components/miner/GoalsHud.vue'
 import ResultModal from '@/components/miner/ResultModal.vue'
 import MinerModals from '@/components/miner/MinerModals.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
+import ClickToPlay from '@/components/miner/ClickToPlay.vue'
 import { Game } from '@/game/miner/game.js'
 import { createUiBridge, minerGame, resetScreens } from '@/game/miner/host'
 import { loadMiner, saveMiner } from '@/game/miner/progress'
@@ -35,6 +36,7 @@ import { sendEvent } from '@/use/useTelemetry'
 import { reportRun } from '@/use/useLeaderboard'
 import { isPlatformAudioMuted } from '@/use/useGamePauseAudio'
 import useUser, { isOneButton } from '@/use/useUser'
+import { armClickToPlay } from '@/use/useClickToPlay'
 
 const { t } = useI18n()
 const { userSoundVolume, userMusicVolume } = useUser()
@@ -80,6 +82,9 @@ onMounted(() => {
     void game.loadSoonArt() // everything below the surface streams in behind the game
   })
 
+  // itch.io on a mouse device: the first click (before any key) hands the frame its focus, so Space never scrolls the page
+  stopWatchers.push(armClickToPlay(() => game.audio.unlock()))
+
   stopWatchers.push(
     // the last thing a leaving player does is put the page in the background: report where they were
     watch(isVisibilityHidden, (hidden) => { if (hidden) { game.tm.away(game.mode); game.quit('hidden') } else game.back() }),
@@ -112,6 +117,7 @@ onBeforeUnmount(() => {
     ResultModal
     MinerModals
     OptionsModal(:is-open="showOptions" @close="showOptions = false")
+    ClickToPlay
 </template>
 
 <style scoped lang="sass">

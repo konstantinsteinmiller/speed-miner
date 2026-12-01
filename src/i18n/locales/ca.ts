@@ -32,6 +32,7 @@ export default {
     'workshop': "Taller",
     'tapToDrill': "Fes clic per foradar!",
     'tapToDrillTouch': "Toca per foradar!",
+    'clickToPlay': "Fes clic per jugar",
     'steerHint': "Mou el ratolí o fes servir A/D per girar",
     'steerHintTouch': "Mantén premut i arrossega per girar",
     'tapToDrillSpace': "Prem Espai per perforar!",

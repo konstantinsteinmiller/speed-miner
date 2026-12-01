@@ -32,6 +32,7 @@ export default {
     'workshop': "작업장",
     'tapToDrill': "클릭해서 굴착!",
     'tapToDrillTouch': "탭해서 굴착!",
+    'clickToPlay': "클릭하여 플레이",
     'steerHint': "마우스를 움직이거나 A/D로 조종",
     'steerHintTouch': "길게 누르고 드래그해서 조종",
     'tapToDrillSpace': "스페이스 키를 눌러 굴착!",

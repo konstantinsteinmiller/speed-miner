@@ -32,6 +32,7 @@ export default {
     'workshop': "Майстерня",
     'tapToDrill': "Клікни, щоб бурити!",
     'tapToDrillTouch': "Торкнись, щоб бурити!",
+    'clickToPlay': "Натисни, щоб грати",
     'steerHint': "Рухай мишею або користуйся A/D для керування",
     'steerHintTouch': "Утримуй і тягни для керування",
     'tapToDrillSpace': "Натисни пробіл, щоб бурити!",

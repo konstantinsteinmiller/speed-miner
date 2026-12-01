@@ -32,6 +32,7 @@ export default {
     'workshop': "โรงงาน",
     'tapToDrill': "คลิกเพื่อขุด!",
     'tapToDrillTouch': "แตะเพื่อขุด!",
+    'clickToPlay': "คลิกเพื่อเล่น",
     'steerHint': "ขยับเมาส์หรือกด A/D เพื่อบังคับทิศทาง",
     'steerHintTouch': "กดค้างแล้วลากเพื่อบังคับทิศทาง",
     'tapToDrillSpace': "กด Space เพื่อขุด!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "Verstas",
     'tapToDrill': "Klikkaa porataksesi!",
     'tapToDrillTouch': "Napauta porataksesi!",
+    'clickToPlay': "Klikkaa pelataksesi",
     'steerHint': "Liikuta hiirtä tai käytä A/D-näppäimiä ohjaamiseen",
     'steerHintTouch': "Pidä pohjassa ja vedä ohjataksesi",
     'tapToDrillSpace': "Poraa painamalla välilyöntiä!",

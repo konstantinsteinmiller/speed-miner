@@ -32,6 +32,7 @@ export default {
     'workshop': "Værksted",
     'tapToDrill': "Klik for at bore!",
     'tapToDrillTouch': "Tryk for at bore!",
+    'clickToPlay': "Klik for at spille",
     'steerHint': "Flyt musen eller brug A/D til at styre",
     'steerHintTouch': "Hold og træk for at styre",
     'tapToDrillSpace': "Tryk på mellemrum for at bore!",

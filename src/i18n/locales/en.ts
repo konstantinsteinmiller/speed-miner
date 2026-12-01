@@ -36,6 +36,7 @@ export default {
     'workshop': "Workshop",
     'tapToDrill': "Click to drill!",
     'tapToDrillTouch': "Tap to drill!",
+    'clickToPlay': "Click to play",
     'steerHint': "Move the mouse or use A/D to steer",
     'steerHintTouch': "Hold and drag to steer",
     'tapToDrillSpace': "Press Space to drill!",

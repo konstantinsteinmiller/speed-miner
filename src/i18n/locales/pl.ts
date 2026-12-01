@@ -32,6 +32,7 @@ export default {
     'workshop': "Warsztat",
     'tapToDrill': "Kliknij, aby wiercić!",
     'tapToDrillTouch': "Dotknij, aby wiercić!",
+    'clickToPlay': "Kliknij, aby zagrać",
     'steerHint': "Ruszaj myszą lub użyj A/D, aby sterować",
     'steerHintTouch': "Przytrzymaj i przeciągnij, aby sterować",
     'tapToDrillSpace': "Naciśnij spację, aby wiercić!",

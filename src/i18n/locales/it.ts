@@ -32,6 +32,7 @@ export default {
     'workshop': "Officina",
     'tapToDrill': "Clicca per trivellare!",
     'tapToDrillTouch': "Tocca per trivellare!",
+    'clickToPlay': "Clicca per giocare",
     'steerHint': "Muovi il mouse o usa A/D per sterzare",
     'steerHintTouch': "Tieni premuto e trascina per sterzare",
     'tapToDrillSpace': "Premi Spazio per trivellare!",

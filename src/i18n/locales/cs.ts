@@ -32,6 +32,7 @@ export default {
     'workshop': "Dílna",
     'tapToDrill': "Kliknutím vrtej!",
     'tapToDrillTouch': "Klepnutím vrtej!",
+    'clickToPlay': "Klikni a hraj",
     'steerHint': "Hýbej myší nebo řiď klávesami A/D",
     'steerHintTouch': "Podrž a táhni pro řízení",
     'tapToDrillSpace': "Stiskni mezerník a vrtej!",

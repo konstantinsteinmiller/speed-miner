@@ -32,6 +32,7 @@ export default {
     'workshop': "Műhely",
     'tapToDrill': "Kattints a fúráshoz!",
     'tapToDrillTouch': "Koppints a fúráshoz!",
+    'clickToPlay': "Kattints a játékhoz",
     'steerHint': "Mozgasd az egeret vagy használd az A/D-t a kormányzáshoz",
     'steerHintTouch': "Tartsd lenyomva és húzd a kormányzáshoz",
     'tapToDrillSpace': "Nyomd meg a szóközt a fúráshoz!",

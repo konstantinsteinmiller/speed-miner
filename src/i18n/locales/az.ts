@@ -32,6 +32,7 @@ export default {
     'workshop': "Emalatxana",
     'tapToDrill': "Qazmaq üçün klikləyin!",
     'tapToDrillTouch': "Qazmaq üçün toxunun!",
+    'clickToPlay': "Oynamaq üçün klikləyin",
     'steerHint': "İdarə etmək üçün siçanı hərəkət etdir və ya A/D istifadə et",
     'steerHintTouch': "İdarə etmək üçün basıb saxla və sürüşdür",
     'tapToDrillSpace': "Qazmaq üçün boşluq düyməsini bas!",

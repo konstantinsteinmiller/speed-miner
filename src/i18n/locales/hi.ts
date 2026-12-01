@@ -32,6 +32,7 @@ export default {
     'workshop': "वर्कशॉप",
     'tapToDrill': "ड्रिल करने के लिए क्लिक करो!",
     'tapToDrillTouch': "ड्रिल करने के लिए टैप करो!",
+    'clickToPlay': "खेलने के लिए क्लिक करें",
     'steerHint': "माउस हिलाओ या A/D से दिशा बदलो",
     'steerHintTouch': "पकड़कर खींचो और दिशा बदलो",
     'tapToDrillSpace': "ड्रिल करने के लिए स्पेस दबाएँ!",

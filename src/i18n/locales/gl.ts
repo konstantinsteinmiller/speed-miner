@@ -32,6 +32,7 @@ export default {
     'workshop': "Taller",
     'tapToDrill': "Fai clic para furar!",
     'tapToDrillTouch': "Toca para furar!",
+    'clickToPlay': "Fai clic para xogar",
     'steerHint': "Move o rato ou usa A/D para dirixir",
     'steerHintTouch': "Mantén premido e arrastra para dirixir",
     'tapToDrillSpace': "Preme Espazo para perforar!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "Werkplaats",
     'tapToDrill': "Klik om te boren!",
     'tapToDrillTouch': "Tik om te boren!",
+    'clickToPlay': "Klik om te spelen",
     'steerHint': "Beweeg de muis of gebruik A/D om te sturen",
     'steerHintTouch': "Houd vast en sleep om te sturen",
     'tapToDrillSpace': "Druk op spatie om te boren!",

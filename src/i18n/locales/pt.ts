@@ -32,6 +32,7 @@ export default {
     'workshop': "Oficina",
     'tapToDrill': "Clique para perfurar!",
     'tapToDrillTouch': "Toque para perfurar!",
+    'clickToPlay': "Clique para jogar",
     'steerHint': "Mova o mouse ou use A/D para dirigir",
     'steerHintTouch': "Segure e arraste para dirigir",
     'tapToDrillSpace': "Aperte Espaço para perfurar!",

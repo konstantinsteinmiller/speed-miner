@@ -32,6 +32,7 @@ export default {
     'workshop': "Работилница",
     'tapToDrill': "Кликни, за да пробиваш!",
     'tapToDrillTouch': "Докосни, за да пробиваш!",
+    'clickToPlay': "Кликни, за да играеш",
     'steerHint': "Движи мишката или ползвай A/D за управление",
     'steerHintTouch': "Задръж и плъзни за управление",
     'tapToDrillSpace': "Натисни интервал, за да копаеш!",

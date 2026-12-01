@@ -32,6 +32,7 @@ export default {
     'workshop': "Atelier",
     'tapToDrill': "Clique pour forer !",
     'tapToDrillTouch': "Touche pour forer !",
+    'clickToPlay': "Clique pour jouer",
     'steerHint': "Bouge la souris ou utilise A/D pour diriger",
     'steerHintTouch': "Maintiens et glisse pour diriger",
     'tapToDrillSpace': "Appuie sur Espace pour forer !",

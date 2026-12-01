@@ -32,6 +32,7 @@ export default {
     'workshop': "工坊",
     'tapToDrill': "点击钻探!",
     'tapToDrillTouch': "点按钻探!",
+    'clickToPlay': "点击开始游戏",
     'steerHint': "移动鼠标或用 A/D 控制方向",
     'steerHintTouch': "按住并拖动控制方向",
     'tapToDrillSpace': "按空格键钻探!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "Dirbtuvė",
     'tapToDrill': "Spustelėk, kad gręžtum!",
     'tapToDrillTouch': "Paliesk, kad gręžtum!",
+    'clickToPlay': "Spustelėk, kad žaistum",
     'steerHint': "Judink pelę arba naudok A/D vairavimui",
     'steerHintTouch': "Laikyk ir tempk vairuoti",
     'tapToDrillSpace': "Spausk tarpą ir gręžk!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "ワークショップ",
     'tapToDrill': "クリックで掘ろう!",
     'tapToDrillTouch': "タップで掘ろう!",
+    'clickToPlay': "クリックしてプレイ",
     'steerHint': "マウスを動かすか A/D で操作",
     'steerHintTouch': "長押ししてドラッグで操作",
     'tapToDrillSpace': "スペースキーで掘ろう!",

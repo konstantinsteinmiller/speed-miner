@@ -32,6 +32,7 @@ export default {
     'workshop': "Ustaxona",
     'tapToDrill': "Burg'ulash uchun bosing!",
     'tapToDrillTouch': "Burg'ulash uchun teging!",
+    'clickToPlay': "O‘ynash uchun bosing",
     'steerHint': "Boshqarish uchun sichqonchani siljiting yoki A/D dan foydalaning",
     'steerHintTouch': "Boshqarish uchun bosib turing va suring",
     'tapToDrillSpace': "Burgʻilash uchun Probel tugmasini bos!",

@@ -32,6 +32,7 @@ export default {
     'workshop': "Atölye",
     'tapToDrill': "Kazmak için tıkla!",
     'tapToDrillTouch': "Kazmak için dokun!",
+    'clickToPlay': "Oynamak için tıkla",
     'steerHint': "Yönlendirmek için fareyi oynat veya A/D kullan",
     'steerHintTouch': "Yönlendirmek için basılı tut ve sürükle",
     'tapToDrillSpace': "Kazmak için Boşluk tuşuna bas!",

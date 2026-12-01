@@ -32,6 +32,7 @@ export default {
     'workshop': "Darbnīca",
     'tapToDrill': "Noklikšķini, lai urbtu!",
     'tapToDrillTouch': "Pieskaries, lai urbtu!",
+    'clickToPlay': "Noklikšķini, lai spēlētu",
     'steerHint': "Kustini peli vai izmanto A/D, lai vadītu",
     'steerHintTouch': "Turi un velc, lai vadītu",
     'tapToDrillSpace': "Spied atstarpi, lai urbtu!",

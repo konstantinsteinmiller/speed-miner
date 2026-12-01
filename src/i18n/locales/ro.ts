@@ -32,6 +32,7 @@ export default {
     'workshop': "Atelier",
     'tapToDrill': "Dă clic să sapi!",
     'tapToDrillTouch': "Atinge ca să sapi!",
+    'clickToPlay': "Dă clic pentru a juca",
     'steerHint': "Mișcă mouse-ul sau folosește A/D pentru a vira",
     'steerHintTouch': "Ține apăsat și trage pentru a vira",
     'tapToDrillSpace': "Apasă Space ca să forezi!",
