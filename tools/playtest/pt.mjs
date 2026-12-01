@@ -2,7 +2,7 @@
 // Playtest driver: one private headless Chrome per tester, controlled over a tiny local HTTP daemon.
 //   node tools/playtest/pt.mjs start <id> <url> [--phone|--landscape|--desktop|--tablet] [--lang de] [--cpu 4]
 //   node tools/playtest/pt.mjs <id> shot <file.png>          screenshot of the viewport
-//   node tools/playtest/pt.mjs <id> tap <x> <y>               touch/mouse tap (CSS px)
+//   node tools/playtest/pt.mjs <id> tap <x> <y>               tap (CSS px): real touch on phone/landscape/tablet profiles, mouse on desktop
 //   node tools/playtest/pt.mjs <id> drag <x1> <y1> <x2> <y2> [steps=14] [holdMs=250]   press, move, hold, release
 //   node tools/playtest/pt.mjs <id> wait <ms>
 //   node tools/playtest/pt.mjs <id> key <Key>                 e.g. Escape, Space, a
@@ -98,6 +98,8 @@ async function serve(id, url, profile, lang, cpu) {
   })
   page.on('pageerror', (e) => logs.push(`[pageerror] ${String(e.message).slice(0, 300)}`))
   page.on('requestfailed', (r) => logs.push(`[requestfailed] ${r.url().slice(0, 160)}`))
+  const TOUCH = !!PROFILES[profile].hasTouch
+  const touchCdp = TOUCH ? await ctx.newCDPSession(page) : null
   await page.goto(url, { waitUntil: 'domcontentloaded' })
   const srv = http.createServer(async (req, res) => {
     let body = ''
@@ -106,10 +108,18 @@ async function serve(id, url, profile, lang, cpu) {
     const out = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)) }
     try {
       if (cmd === 'shot') { mkdirSync(dirname(resolve(a[0])), { recursive: true }); await page.screenshot({ path: resolve(a[0]) }); return out({ ok: true, file: resolve(a[0]) }) }
+      // a phone profile gets real touch input (pointerType 'touch'); mouse events there are a different input path (the one-button build ignores them on purpose)
+      if (cmd === 'tap' && TOUCH) { await page.touchscreen.tap(+a[0], +a[1]); return out({ ok: true }) }
       if (cmd === 'tap') { await page.mouse.move(+a[0], +a[1]); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); return out({ ok: true }) }
       if (cmd === 'drag') {
         const [x1, y1, x2, y2] = a.slice(0, 4).map(Number)
         const steps = +(a[4] || 14), hold = +(a[5] || 250)
+        if (TOUCH) {
+          const touch = (type, x, y) => touchCdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+          await touch('touchStart', x1, y1)
+          for (let i = 1; i <= steps; i++) { await touch('touchMove', x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps); await page.waitForTimeout(16) }
+          await page.waitForTimeout(hold); await touch('touchEnd'); return out({ ok: true })
+        }
         await page.mouse.move(x1, y1); await page.mouse.down()
         for (let i = 1; i <= steps; i++) { await page.mouse.move(x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps); await page.waitForTimeout(16) }
         await page.waitForTimeout(hold); await page.mouse.up(); return out({ ok: true })
