@@ -170,8 +170,8 @@ export class World {
             // Startbonus: in den ersten Metern mehr Erz, damit der erste Lauf sofort belohnt
             const bonus = y < 30 ? (1 - y / 30) * 0.09 : 0;
             const list = this.extra[zi].length ? this.extra[zi].concat(ZT.ores) : ZT.ores;
-            for (let i = 0; i < list.length; i++) {
-              const [oi, th] = list[i];
+            for (let li = 0; li < list.length; li++) { // not `i`: that is this tile's slot in `ore`
+              const [oi, th] = list[li];
               if (vnoise(x * 0.43 + oi * 13.7, y * 0.43 + oi * 5.1, s + 10 + oi) > th - bonus) { k = T.ORE; ore[i] = oi; break; }
             }
             if (k === T.SOLID && y > 4) {
