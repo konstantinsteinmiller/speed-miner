@@ -117,11 +117,16 @@ export function buyMachine(s, id) {
   return true;
 }
 
-/** Heads without a price are earned by depth alone: hand over every one the player has dug far enough for. */
+/**
+ * Heads without a price are earned by depth alone, ONE per dive (the shallowest first): a big dive that passes two marks
+ * still gives two moments to celebrate, the second one on the very next dive.
+ */
 export function grantMachines(s) {
-  const fresh = MACHINES.filter(m => m.price === 0 && !s.machines.includes(m.id) && Math.max(s.best, s.bestEver || 0) >= m.depth).map(m => m.id);
-  s.machines.push(...fresh);
-  return fresh;
+  const reached = Math.max(s.best, s.bestEver || 0);
+  const next = MACHINES.filter(m => m.price === 0 && !s.machines.includes(m.id) && reached >= m.depth).sort((a, b) => a.depth - b.depth)[0];
+  if (!next) return [];
+  s.machines.push(next.id);
+  return [next.id];
 }
 
 export function stats(s) {

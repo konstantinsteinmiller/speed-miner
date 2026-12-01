@@ -23,9 +23,16 @@ describe('unlock depths and the way to the moon', () => {
   it('hands over the blast head at 450 m, without a price', () => {
     expect(machine('blaster').price).toBe(0)
     const s = { ...newState(), best: 449 }
-    expect(grantMachines(s)).not.toContain('blaster')
+    const all = () => { const got: string[] = []; for (let f = grantMachines(s); f.length; f = grantMachines(s)) got.push(...f); return got }
+    expect(all()).not.toContain('blaster')
     s.best = 450
-    expect(grantMachines(s)).toContain('blaster')
+    expect(all()).toContain('blaster')
+  })
+  it('hands over one head per dive, the shallowest first, so a deep dive still leaves the next one to celebrate', () => {
+    const s = { ...newState(), best: 400 }
+    expect(grantMachines(s)).toEqual(['magnet'])
+    expect(grantMachines(s)).toEqual(['laser'])
+    expect(grantMachines(s)).toEqual([])
   })
   it('asks 500 m for the moon and 1000 m for every later planet', () => {
     expect([coreDepth(0), coreDepth(1), coreDepth(3)]).toEqual([500, 1000, 1000])
