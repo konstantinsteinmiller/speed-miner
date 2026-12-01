@@ -1,0 +1,436 @@
+{
+ "game": "Speed Miner",
+ "date": "2026-12-01",
+ "build": "working tree after fb75359 (with painted crack art); dev server for real-input play, vite build --mode itch for startup and frame pacing",
+ "previous_report": "../playtest-2026-11-30/playtest.json",
+ "scores": {
+  "fun": {
+   "score": 6.0,
+   "before": 6.0,
+   "kind": "judgement",
+   "confidence": "low-medium",
+   "why": "Unchanged on purpose: a judgement score does not move without people. Under it, ore pays in the first dive, steering pays, the stretch around 450 m no longer stalls and the caves glow; whether that is fun needs human players."
+  },
+  "controls_clarity": {
+   "score": 8.5,
+   "before": 7.5,
+   "kind": "measured + judgement",
+   "confidence": "medium",
+   "why": "The \"DRILL\" tab and the twin coin pills are gone, the shop arrow points at the Drill Head, the wallet waits for the haul card, the right-hand buttons no longer touch each other, badges stay off them, and the overlap probe finds no lasting overlap in portrait, landscape or desktop."
+  },
+  "first_60_seconds": {
+   "score": 8.0,
+   "before": 7.0,
+   "kind": "measured + judgement",
+   "confidence": "medium",
+   "why": "Playable in about 6 s on the slow profile (was 10.8 s), cargo no longer fills 20 s in, the first purchase is the Drill Head, and a one-button tap is a short swerve. The laser art is off the start path."
+  },
+  "juice_feel": {
+   "score": 8.0,
+   "before": 7.5,
+   "kind": "judgement from frame sequences",
+   "confidence": "medium",
+   "why": "Painted cracks that match the art, a counting-up wallet on Collect, and teal spore lights in the Mushroom Caves. Every screenshot probed was SHARP except the soil in the phone's lower third (P3). Audio was muted and not judged."
+  },
+  "progression_pacing": {
+   "score": 8.0,
+   "before": 5.5,
+   "kind": "measured (simulation)",
+   "confidence": "medium",
+   "why": "Tuned for a CrazyGames session: magnet head at 3.6 min, laser 6.5, blaster 11.8, Moon 14.6 (middle half of players 12.0 to 16.7). No 50 m record takes a median of more than 3 minutes, steering reaches 300 m 1.5x sooner than not steering, and 2% of early dives are dead. Simulation only: no 10-minute live session was run this round."
+  },
+  "retention": {
+   "score": 6.0,
+   "before": 6.0,
+   "kind": "judgement",
+   "confidence": "low",
+   "why": "Unchanged: the daily reward, missions, relics, offline rig and leaderboard were not re-tested, and there is no D1 data. The Moon at about 15 minutes is meant to be the \"one more run\" goal that brings a player back for a second session."
+  },
+  "performance": {
+   "score": 7.5,
+   "before": 6.0,
+   "kind": "measured (emulated)",
+   "confidence": "medium",
+   "why": "With the CPU slowed 4x the phone ran at about 50 fps (37 to 56 over six alternating runs of the old and new build, same median) against 8 to 11 fps in the last report. Cold start is about 6 s on the slow profile (10.8 s before). Still an emulation on a fast laptop, not a phone."
+  },
+  "readiness": {
+   "score": 8.0,
+   "before": 7.5,
+   "kind": "measured",
+   "confidence": "medium-high",
+   "why": "783 of 783 tests pass in 100 files and the type check is clean. Ads/SDK flows, real devices, audio and the long-session checks (save/reload, languages, Firefox) were not repeated this round."
+  },
+  "hit_potential": {
+   "score": 5.5,
+   "before": 5.5,
+   "kind": "judgement",
+   "confidence": "low",
+   "why": "Unchanged on purpose. The early loop is in much better shape, but only portal data can say whether people click, stay and return."
+  }
+ },
+ "top_actions": [
+  {
+   "rank": 1,
+   "title": "Play the new pace for 15 minutes yourself",
+   "impact": "high",
+   "effort": "S",
+   "detail": "The tuning is simulation-backed (Moon about 15 min, a record every 3 minutes or less), not played. One live 15-minute session on a phone will show whether the 400-500 m stretch feels right now."
+  },
+  {
+   "rank": 2,
+   "title": "Test the start tap, frame rate and sharpness on a real phone",
+   "impact": "medium",
+   "effort": "M",
+   "detail": "Everything mobile here is emulation: touch tap, 4x CPU frame rate (about 50 fps) and the SOFT soil texture (P3)."
+  },
+  {
+   "rank": 3,
+   "title": "Decide on pre-scaling the soil texture (P3)",
+   "impact": "low",
+   "effort": "S-M",
+   "detail": "Sharper ground on phones at the cost of a small look change in every zone; it needs your eye on a side-by-side."
+  },
+  {
+   "rank": 4,
+   "title": "Watch the real funnel after launch",
+   "impact": "high",
+   "effort": "S",
+   "detail": "Playtime, D1 and conversion cannot be measured here. Use the portal numbers to move the three tuned knobs (drill fade, Frozen Layer hardness, early ramp), each pinned by tests/miner/hook.test.ts."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D1",
+   "tag": "design",
+   "severity": "high",
+   "title": "Cargo full 20 s into the first dive",
+   "status": "FIXED",
+   "evidence": "Cargo starts at 24 slots (HUD 0/24 at the start of dive 1 and 12/24 at 100 m; it was 10/10 at 42 m). The first dive paid 882 coins and a record at 102 m.",
+   "fix": "",
+   "image": "02-dive-start.jpg"
+  },
+  {
+   "id": "D2",
+   "tag": "design",
+   "severity": "high",
+   "title": "Steering does not change progress for 10-15 minutes",
+   "status": "FIXED",
+   "evidence": "Economy simulation (30 worlds): a player who steers reaches 300 m at 6.1 min, one who never steers at 9.2 min (1.5x), and the Moon at 14.6 against 22.7 min. First run: steering earns 636 coins (ore 400) against 382 (ore 93). Pinned by a new test (ratio at least 1.3).",
+   "fix": "tests/miner/hook.test.ts: \"rewards steering\".",
+   "image": ""
+  },
+  {
+   "id": "D3",
+   "tag": "design",
+   "severity": "medium",
+   "title": "Dead runs that pay almost nothing",
+   "status": "FIXED",
+   "evidence": "In the first twelve minutes 2.1% of dives (steering) and 2.4% (never steering) paid under 40% of the cheapest open upgrade; the first run pays at least 153 coins. Pinned by a new test (under 4%). New tool: scripts/sim/dead.mjs.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "D4",
+   "tag": "design",
+   "severity": "medium",
+   "title": "Wall at 400-480 m",
+   "status": "FIXED",
+   "evidence": "The cause was in the drill-power bonus: it rose to 2.2x at level 12 and faded to 1x by level 18, so levels 12 to 18 (minutes 10 to 30) added only about 29% power. The fade now runs over 12 levels, and the Frozen Layer is a little softer (hardness 22 to 19). Median wait between 50 m records from 250 m on is at most 3.0 min (slowest quarter 4.6), where the last 50 m took a median of 6.2 min (a quarter of players over 11) before. The Moon moved from 12.9-22.5 min (middle half) to 12.0-16.7.",
+   "fix": "tests/miner/hook.test.ts: gap test and the new Moon window.",
+   "image": ""
+  },
+  {
+   "id": "D5",
+   "tag": "design",
+   "severity": "low",
+   "title": "First-purchase arrow pointed at Engine",
+   "status": "FIXED",
+   "evidence": "The arrow goes to Cargo Bay after a dive that ran out of room, otherwise to the Drill Head (what the pacing is tuned for), otherwise the cheapest. Live: after run 1 the arrow was on Drill Head.",
+   "fix": "",
+   "image": "08-shop-drill-arrow.jpg"
+  },
+  {
+   "id": "D6",
+   "tag": "design",
+   "severity": "low",
+   "title": "Wallet showed the haul during the winch ride",
+   "status": "FIXED",
+   "evidence": "Live check: while the haul card is up the wallet shows 0 while the save holds 452; on Collect it counts 127, 258, 426, 452. The haul is still booked at the start of the ride, so a closed tab loses nothing.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "D7",
+   "tag": "design",
+   "severity": "low",
+   "title": "Mushroom Caves look empty",
+   "status": "FIXED",
+   "evidence": "Drifting teal spore lights now fill the open air of the zone (cheap glows, off on weak devices). The painted rock already carries its small mushrooms. A judgement fix: the economy is unchanged.",
+   "fix": "",
+   "image": "07-mushroom-caves.jpg"
+  },
+  {
+   "id": "D8",
+   "tag": "design",
+   "severity": "low",
+   "title": "One-button cycle made early runs worse than not steering",
+   "status": "FIXED",
+   "evidence": "A turn now ends by itself after 1.3 s and the next press turns the other way, so a tap is a short swerve instead of a mode. Covered by two unit tests; the itch build was not replayed live this round.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "C1",
+   "tag": "clarity",
+   "severity": "medium",
+   "title": "'DRILL' tab next to the 'DRILL!' start button",
+   "status": "FIXED",
+   "evidence": "The shop tabs are UPGRADES, GARAGE and CORE.",
+   "fix": "",
+   "image": "03-shop-after-buys.jpg"
+  },
+  {
+   "id": "C2",
+   "tag": "clarity",
+   "severity": "medium",
+   "title": "Two coin pills with the same icon",
+   "status": "FIXED",
+   "evidence": "The wallet keeps the coin; the run haul has a money-bag icon.",
+   "fix": "",
+   "image": "05-phone-dive.jpg"
+  },
+  {
+   "id": "C3",
+   "tag": "clarity",
+   "severity": "medium",
+   "title": "Too many teaching lines / overlapping hints in the first dive",
+   "status": "FIXED (checked)",
+   "evidence": "The message lane (one message at a time) and the lesson gate (one lesson per 9.5 s) were already in place. A new overlap probe (tools/playtest/overlap-probe.mjs) played 70 s dives in three viewports: portrait none, landscape and desktop one 0.2 s animation overshoot each. My earlier \"OPEN\" reading of the phone screenshot was wrong: the banner did not lie on the cargo bar, a flying ore sprite did, for an instant.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "C4",
+   "tag": "clarity",
+   "severity": "low",
+   "title": "Landscape phone: banner over the rig; shop shows 1.5 rows",
+   "status": "FIXED",
+   "evidence": "The zone name is one line and smaller (it covered the rig and the Free boost button), the Last Dash button has a clear gap under Surface, and the shop drops the long descriptions and pips on a short screen: 2 rows fully visible where it was 1. Portrait is 2 of 5 by the probe's strict count (the third is partly in view).",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "B1",
+   "tag": "bug",
+   "severity": "low",
+   "title": "Raw i18n keys as aria-labels (music, sound)",
+   "status": "FIXED",
+   "evidence": "miner.music and miner.sound exist in every locale; the probe finds no raw key in any aria-label in three viewports.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "B2",
+   "tag": "bug",
+   "severity": "low",
+   "title": "Two hint banners overlap",
+   "status": "FIXED (checked)",
+   "evidence": "One message at a time through the lane; the probe found no hint/toast/zone/relic pair overlapping for more than one sample.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "B3",
+   "tag": "bug",
+   "severity": "low",
+   "title": "Floating 'FULL' label hidden behind the Surface button (portrait)",
+   "status": "FIXED",
+   "evidence": "Badges beside the rig now keep out of the right-hand button rail on an upright screen (a pure function with three tests). The label is drawn on the canvas, so it was not re-photographed live.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "P1",
+   "tag": "perf",
+   "severity": "was high-if-confirmed",
+   "title": "Phone-sized viewports at 8-11 fps under 4x CPU throttle",
+   "status": "FIXED (emulated)",
+   "evidence": "Built itch game, 4x CPU, phone portrait: about 50 fps (37 to 56 in six alternating runs of the old and new build; same median), landscape about 43 to 55, desktop about 46 to 60. A real mid-range Android is still the check that counts.",
+   "fix": "",
+   "image": "fps-phone.jpg"
+  },
+  {
+   "id": "P2",
+   "tag": "perf",
+   "severity": "low",
+   "title": "Laser art and UI sounds load before the game is playable",
+   "status": "FIXED",
+   "evidence": "The laser beam and hit sprites moved from the first-dive tier to the \"soon\" tier (still first if the laser is the head in use); the UI sounds already wait for the loader to clear and start at about 6.1 s, after \"playable\". Request list checked with startup.mjs --list. Two tests.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "P3",
+   "tag": "perf",
+   "severity": "info",
+   "title": "Phone sharpness borderline in the lower third",
+   "status": "UNCHANGED",
+   "evidence": "Reproduced: live 390x844 at 3x, 4x CPU: SOFT overall (0.168), bottom cells SOFT/BLURRY. The canvas is at the full 3x (ratio 1.00), so it is not a resolution problem; the painted soil is drawn at about 0.75 of its own pixels with plain bilinear filtering. A pre-scaled soil texture would be the fix; it was not done because it changes the look of every zone and wants a side-by-side with you.",
+   "fix": "Optional: pre-scale ground textures to the tile size once per resize.",
+   "image": ""
+  },
+  {
+   "id": "X1",
+   "tag": "bug",
+   "severity": "low",
+   "title": "Starting vite rewrites the tracked leaderboard snapshot",
+   "status": "FIXED",
+   "evidence": "Only a real \"vite build\" refreshes data/leaderboard-snapshot.json now. The dev server and a preview leave it alone (checked: unchanged after the dev server and probe runs). A build still refreshes it on purpose.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "N1",
+   "tag": "design",
+   "severity": "info",
+   "title": "Painted cracks (new)",
+   "status": "NEW, verified",
+   "evidence": "Three families (earth, stone, gem) of three wear stages in the boulder's ink style; in a real dive the earth crack is dark brown on the soil and the gem crack is cream on iron ore; the frame probes SHARP (0.257).",
+   "fix": "",
+   "image": "04-cracks-in-dive.jpg"
+  },
+  {
+   "id": "N2",
+   "tag": "design",
+   "severity": "info",
+   "title": "Pace \"too fast\" (withdrawn: wrong tool)",
+   "status": "WITHDRAWN",
+   "evidence": "The first version of this report said the Moon came after 5-10 minutes. That came from tools/balance/balance.mjs, which is stale (it buys the pump rig and core upgrades, never uses the Drill Head arrow, and has an old target curve). The calibrated simulator (scripts/sim/economy.mjs, pinned by tests) said about 17 minutes. The balance tool now carries a stale warning at its top.",
+   "fix": "",
+   "image": ""
+  },
+  {
+   "id": "N3",
+   "tag": "bug",
+   "severity": "info",
+   "title": "Phone start tap did not start a dive (withdrawn: my test tool)",
+   "status": "WITHDRAWN",
+   "evidence": "The playtest tool sent mouse events for \"tap\" even on a phone profile, and the one-button (itch) build ignores mouse clicks on purpose. With real touch the first tap starts the dive on both builds. The tool now sends real touch on phone, landscape and tablet profiles.",
+   "fix": "",
+   "image": ""
+  }
+ ],
+ "not_rechecked": [],
+ "measured": [
+  {
+   "metric": "Tests",
+   "before": "718 / 87 files",
+   "now": "783 / 100 files"
+  },
+  {
+   "metric": "Cold start to playable (4x CPU, 4 Mbps)",
+   "before": "10.76 s",
+   "now": "about 6.0 s (5.8 / 6.2 / 6.2)"
+  },
+  {
+   "metric": "Returning start to playable",
+   "before": "6.63 s",
+   "now": "about 3.4 s (3.5 / 3.4 / 4.6)"
+  },
+  {
+   "metric": "Laser art before playable",
+   "before": "yes (24 KB)",
+   "now": "no"
+  },
+  {
+   "metric": "Frame rate, phone portrait, 4x CPU (built itch game)",
+   "before": "8-11 fps",
+   "now": "about 50 fps (37-56 over six runs)"
+  },
+  {
+   "metric": "Frame rate, phone landscape, 4x CPU",
+   "before": "8-11 fps",
+   "now": "43-55 fps"
+  },
+  {
+   "metric": "Frame rate, desktop 1280x720, 4x CPU",
+   "before": "25-33 fps",
+   "now": "46-60 fps"
+  },
+  {
+   "metric": "Cargo at the start of dive 1",
+   "before": "10 slots, full at 42 m",
+   "now": "24 slots, 12/24 at 100 m"
+  },
+  {
+   "metric": "Live first run (light steering)",
+   "before": "135 m, 1,040 coins (steering); 77 m, 431 coins (passive)",
+   "now": "102 m, 882 coins"
+  },
+  {
+   "metric": "First-run sim, never steers / steers",
+   "before": "-",
+   "now": "382 coins (ore 93) / 636 coins (ore 400)"
+  },
+  {
+   "metric": "Magnet head (target 3-4 min)",
+   "before": "-",
+   "now": "median 3.6 min (30/30)"
+  },
+  {
+   "metric": "Laser head (target 6-8 min)",
+   "before": "-",
+   "now": "median 6.5 min (30/30)"
+  },
+  {
+   "metric": "Blaster head (450 m)",
+   "before": "12.9-16 min window",
+   "now": "median 11.8 min"
+  },
+  {
+   "metric": "Moon, steering player: median and middle half",
+   "before": "17.3 min; 15.1-24.1",
+   "now": "14.6 min; 12.0-16.7"
+  },
+  {
+   "metric": "Moon, never steers",
+   "before": "-",
+   "now": "22.7 min"
+  },
+  {
+   "metric": "Longest median wait between 50 m records (from 250 m)",
+   "before": "last 50 m: 6.2 min, quarter over 11",
+   "now": "3.0 min, slowest quarter 4.6"
+  },
+  {
+   "metric": "300 m: steering vs never steering",
+   "before": "-",
+   "now": "6.1 vs 9.2 min (1.5x)"
+  },
+  {
+   "metric": "Dives under 40% of the cheapest upgrade (first 12 min)",
+   "before": "dead runs 31-163 coins",
+   "now": "2.1% / 2.4%"
+  },
+  {
+   "metric": "Overlap probe, 70 s dives, 3 viewports",
+   "before": "-",
+   "now": "no lasting overlap; raw aria keys: none"
+  },
+  {
+   "metric": "Sharpness, live desktop 1x / phone 3x",
+   "before": "SHARP 0.206 / SHARP 0.184",
+   "now": "SHARP 0.200 / SOFT 0.168 (soil, P3)"
+  }
+ ],
+ "not_checked": [
+  "10-14 minute live sessions",
+  "Firefox smoke run",
+  "languages",
+  "save/reload, hidden tab, one-button build",
+  "real portal SDKs and ads",
+  "audio",
+  "real phones"
+ ],
+ "cleanup": "Dev (3201) and preview (3202) servers stopped by PID; tester browsers closed; data/leaderboard-snapshot.json restored from its pre-run copy."
+}
