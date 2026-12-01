@@ -659,6 +659,16 @@ html.miner-art .uico.core
 
 // a phone on its side: three tabs in half a screen. Labels shrink and may take two lines rather than being cut off
 @media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  // the list is what the player came for: three upgrades should be on screen, so the long text and the decorative pips go
+  .udesc, .pips
+    display: none
+  .row .buy
+    margin-top: 0.5rem
+  .pane
+    gap: 0.25rem
+    padding-top: 0.25rem
+  .shop-panel
+    gap: 0.15rem
   .tabs .tab
     font-size: 0.68rem
     letter-spacing: 0

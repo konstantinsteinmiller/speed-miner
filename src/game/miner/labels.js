@@ -85,6 +85,16 @@ export const popScale = (t) => {
 }
 
 /** Draw one label (`t` from FX.text) centred on (x, y); `ts` = pixels per tile. */
+/**
+ * Where a label of width `w` may be centred: on screen, and (a badge beside the rig, `pinned`) off the Surface / Last Dash
+ * buttons that stand on the right edge of an upright screen, so "FULL" is never hidden behind them.
+ */
+export const RAIL_SHARE = 0.215
+export const labelCenterX = (x, w, cw, ch, pinned) => {
+  const rail = pinned && ch > cw ? cw * RAIL_SHARE : 0
+  return Math.max(w / 2 + 4, Math.min(cw - w / 2 - 4 - rail, x))
+}
+
 export const drawLabel = (g, label, x, y, ts, reduced, alpha = 1, pinned = false) => {
   const px = Math.max(12, Math.round(label.size * ts * 1.04))
   if (!label.canvas || label.px !== px) {
@@ -100,8 +110,7 @@ export const drawLabel = (g, label, x, y, ts, reduced, alpha = 1, pinned = false
   const cw = g.canvas.width
   const fit = Math.min(1, (cw * 0.9) / (c.width / PEAK)) // a long name never runs off a narrow screen
   const w = (c.width / PEAK) * fit, h = (c.height / PEAK) * fit
-  // keep it on screen
-  const cx = Math.max(w / 2 + 4, Math.min(cw - w / 2 - 4, x))
+  const cx = labelCenterX(x, w, cw, g.canvas.height, pinned)
   const cyy = pinned ? y : Math.max(h / 2 + g.canvas.height * (g.canvas.height > cw ? 0.24 : 0.11), y) // never up behind the HUD or off the top
   g.save()
   g.translate(cx, cyy)

@@ -1101,7 +1101,7 @@ button.rank-chip
       height: 1.9rem
       margin-block: 0
   .rush
-    top: calc(27% + 5.6rem)
+    top: calc(27% + 6.4rem)
     bottom: auto
     right: calc(0.5rem + env(safe-area-inset-right, 0px))
     flex-direction: column
@@ -1170,7 +1170,7 @@ button.rank-chip
     top: calc(5.1rem + env(safe-area-inset-top, 0px))
     bottom: auto
   .rush
-    top: calc(10rem + env(safe-area-inset-top, 0px))
+    top: calc(10.8rem + env(safe-area-inset-top, 0px))
     bottom: auto
 
 // ── the message lane ──
@@ -1225,6 +1225,12 @@ button.rank-chip
       line-height: 1.1
     > .zone, > .relic-pop
       font-size: 0.7em
+    // one line, so the name never lies over the rig and the free-boost button
+    > .zone .zname
+      font-size: 1.7rem
+      white-space: nowrap
+    > .zone em
+      font-size: 0.9rem
 
 // the two badges take taps (see adTap); quick ones must not zoom the page or select the number
 .pill.money, .pill.depth
