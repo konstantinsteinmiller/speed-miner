@@ -145,7 +145,7 @@ export function stats(s) {
 
 // First-timer relief: the first runs carry extra fuel so a new player reaches ore, a haul and a first upgrade before the
 // tank runs dry. Keyed on the run number in ONE place; it is 1 from the fourth run on, so veterans never see it.
-export const FIRST_RUN_FUEL = [1.6, 1.3, 1.15];
+export const FIRST_RUN_FUEL = [2.4, 1.8, 1.4, 1.15];
 export function firstRunFuelMult(runs) {
   return FIRST_RUN_FUEL[runs - 1] ?? 1;
 }

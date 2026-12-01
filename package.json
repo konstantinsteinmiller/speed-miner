@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sim:economy": "node --import ./scripts/sim/boot.mjs scripts/sim/economy.mjs",
     "dev": "vite",
     "dev-playgama": "vite --mode playgama",
     "build": "run-p type-check \"build-only {@}\" --",

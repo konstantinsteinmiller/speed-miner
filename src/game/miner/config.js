@@ -67,11 +67,11 @@ export const ZONES = [
     base: '#3d3460', light: '#5b4d8a', dark: '#251f3d', bg: '#120e22', speck: '#7d68c9',
     ores: [['silver', 0.015], ['gold', 0.04], ['amethyst', 0.025]], caves: 0.15, hard: 0.05, fuel: 0.0035, gas: 0.005, magma: 0,
     tint: 'rgba(150,110,255,0.07)', ambient: [65, 98], dim: 0.85 },
-  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 13,
+  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 22,
     base: '#5a7f9c', light: '#8fb6d2', dark: '#33506a', bg: '#101e2c', speck: '#e8f8ff',
     ores: [['gold', 0.018], ['sapphire', 0.035], ['amethyst', 0.01]], caves: 0.08, hard: 0.07, fuel: 0.0035, gas: 0.004, magma: 0,
     tint: 'rgba(180,230,255,0.07)', ambient: [82, 123], dim: 0.8 },
-  { id: 'magma', en: 'Magma Layer', start: 500, hp: 21,
+  { id: 'magma', en: 'Magma Layer', start: 500, hp: 30,
     base: '#5a2e26', light: '#86463a', dark: '#2e1410', bg: '#1a0806', speck: '#ff6a2a',
     ores: [['gold', 0.01], ['ruby', 0.035], ['emerald', 0.01]], caves: 0.08, hard: 0.06, fuel: 0.004, gas: 0.004, magma: 0.06,
     heat: 1.6, tint: 'rgba(255,80,30,0.08)', ambient: [55, 82] },
@@ -133,22 +133,34 @@ export const SET_BONUS = 0.15;   // +15 % Erlös pro vollständigem Set
 // room for ore in a first dive: 10 filled up about 20 s in, after which nothing picked up paid
 export const CARGO_START = 24;
 
+/** Extra drill power of the first levels: +10 % a level up to level 12, then fading back to 1 by level 18. */
+export const DRILL_EARLY = { levels: 12, step: 0.1, fade: 6 };
+export function drillEarly(L) {
+  const E = DRILL_EARLY, top = 1 + E.step * E.levels;
+  return L <= E.levels ? 1 + E.step * L : Math.max(1, top - (top - 1) * (L - E.levels) / E.fade);
+}
+
 export const UPGRADES = [
+  // The first levels carry extra power (see drillEarly) and the first dives extra fuel: the hook of the first minutes
+  // (magnet ~3-4 min, laser ~6-8 min; measured by scripts/sim/economy.mjs) without touching the late curve.
   { id: 'drill',  en: 'Drill Head', base: 40,  growth: 1.55, max: 70,
-    value: L => 4.5 * Math.pow(1.19, L), fmt: v => v.toFixed(v < 10 ? 1 : 0) },
+    value: L => 4.5 * Math.pow(1.19, L) * drillEarly(L), fmt: v => v.toFixed(v < 10 ? 1 : 0) },
   // Motor und Tank wachsen logarithmisch: große Sprünge am Anfang, später kleinere (Läufe bleiben unter ~100 s)
   { id: 'engine', en: 'Engine',     base: 30,  growth: 1.5,  max: 50,
-    value: L => 3.0 + 2.4 * Math.log(1 + L / 4), fmt: v => v.toFixed(1) },
+    value: L => 3.8 + 2.4 * Math.log(1 + L / 3), fmt: v => v.toFixed(1) },
   { id: 'tank',   en: 'Fuel Tank',  base: 35,  growth: 1.48, max: 50,
-    value: L => 22 + 30 * Math.log(1 + L / 4), fmt: v => v.toFixed(0) },
+    value: L => 36 + 34 * Math.log(1 + L / 3), fmt: v => v.toFixed(0) },
   { id: 'cargo',  en: 'Cargo Bay',  base: 30,  growth: 1.45, max: 70,
     value: L => CARGO_START + 4 * L, fmt: v => v.toFixed(0) },
   { id: 'rig',    en: 'Pump Rig',   base: 120, growth: 1.62, max: 50,
     value: L => (L === 0 ? 0 : 4 * Math.pow(1.55, L - 1)), fmt: v => fmtMoney(v) },
 ];
 
+/** The first levels are the hook: they are priced on a ramp up to the full curve, which is untouched from `levels` on. */
+export const EARLY_RAMP = { levels: 8, from: 0.35 };
 export function upgradeCost(up, level) {
-  return Math.round(up.base * Math.pow(up.growth, level));
+  const r = EARLY_RAMP, ramp = level >= r.levels ? 1 : r.from + (1 - r.from) * level / r.levels;
+  return Math.round(up.base * Math.pow(up.growth, level) * ramp);
 }
 
 // Dauerhafte Upgrades für Kernsplitter (bleiben bei neuer Bohrstelle erhalten)
@@ -290,7 +302,7 @@ export const MILESTONE_STEP = 50;    // Tiefenrekord-Bonus alle 50 m
 // One-time chests through the Frozen Layer, where records used to stall for 10 minutes and more: paid with the depth
 // bonus the first time a record passes each mark.
 export const DEEP_CHESTS = [375, 400, 425, 450, 475];
-export const DEEP_CHEST_VALUE = 24000;
+export const DEEP_CHEST_VALUE = 6000;
 export const PRESTIGE_BONUS = 0.5;   // +50 % Erlös je neue Bohrstelle (zusätzlich Kernsplitter)
 
 export function fmtMoney(v) {
