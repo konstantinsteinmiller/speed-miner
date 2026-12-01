@@ -40,9 +40,9 @@ const URL_ARG = arg('url', '')
 /** --cpu N: throttle the main thread N x (a weak playtester PC is 3-6 x slower than a dev machine) */
 const CPU = +arg('cpu', 1)
 const SNAP_MS = 2500
-/** Worst 12 px cell a recorded frame may differ from the screen by (0..1). The DOM layer is up to ~2 s older than the canvas
+/** Worst 12 px cell a recorded frame may differ from the screen by (0..1). The snapshot cannot draw backdrop blur or border-image frames (a modal over the blurred game scores ~0.31). The DOM layer is up to ~2 s older than the canvas
  *  layer, so moving pieces differ a little; a layer covering the playfield, or a black hole, differs by far more. */
-const WORST_CELL = +arg('worst-cell', 0.3)
+const WORST_CELL = +arg('worst-cell', 0.35)
 const PROFILES = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.25, isMobile: false, hasTouch: false },
   phone: {
