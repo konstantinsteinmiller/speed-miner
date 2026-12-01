@@ -69,3 +69,9 @@ Exact Poki labels. Judgement, not measured: test the lead against Skill Games wh
 - Poki: no logo and no text (`promotion/speed-miner-800x800.jpg`, or the one in `promotion/A/`). A 5 s square hover loop is still to be made.
 - Screenshots: `promotion/screenshots/`. Gameplay clips: `pnpm preview:video`.
 - Trailer: diamond smash hook, first dig, upgrades, new bore heads, dwarf town, Last Dash, Moon, so close, one more run (`pnpm cinematic-trailer`).
+
+
+- [] #set-genre please go to https://app.poki.dev/hyperg8/games/d1/settings/categories  
+and choose the absolute best fit genre, additional    
+genres, mechanics, themes to maximize players         
+average play time for this game title. use the same profile as the deploy poki script
