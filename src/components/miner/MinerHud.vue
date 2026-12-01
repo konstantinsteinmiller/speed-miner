@@ -11,7 +11,7 @@ import KeyHint from './KeyHint.vue'
 import ControlsHint from './ControlsHint.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 /** Top bar, run bars, transient labels (toast, hint, zone banner, relic find) and the ores flying into the cargo bay. */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fmtMoney } from '@/game/miner/config.js'
 import { hud, icons, landFlyer, minerGame } from '@/game/miner/host'
@@ -24,7 +24,29 @@ const emit = defineEmits<{ (e: 'options'): void }>()
 const { t, locale } = useI18n()
 
 const state = computed(() => minerGame.value?.state)
-const money = computed(() => fmtMoney(state.value?.money ?? 0))
+// the wallet waits for the haul card: coins booked by the winch ride (hud.moneyHeld) show only after Collect, counting up
+const wallet = computed(() => Math.max(0, (state.value?.money ?? 0) - hud.moneyHeld))
+const shownMoney = ref(wallet.value)
+let counting = false
+let tween = 0
+watch(wallet, (to) => { if (!counting) shownMoney.value = to }, { flush: 'sync' })
+watch(() => hud.moneyHeld, (now, was) => {
+  if (!(was > 0 && now === 0)) return
+  // Collect: the held haul has just joined the wallet; count up from where the wallet stood
+  const to = wallet.value, from0 = Math.max(0, to - was), t0 = performance.now(), dur = Math.min(900, 350 + was * 0.02)
+  cancelAnimationFrame(tween)
+  counting = true
+  shownMoney.value = from0
+  const step = (tnow: number): void => {
+    const k = Math.min(1, (tnow - t0) / dur)
+    shownMoney.value = Math.round(from0 + (to - from0) * (1 - Math.pow(1 - k, 3)))
+    if (k < 1) tween = requestAnimationFrame(step)
+    else { counting = false; shownMoney.value = wallet.value }
+  }
+  tween = requestAnimationFrame(step)
+}, { flush: 'sync' })
+onBeforeUnmount(() => cancelAnimationFrame(tween))
+const money = computed(() => fmtMoney(shownMoney.value))
 const best = computed(() => Math.floor(state.value?.best ?? 0))
 
 // the badge's placing; the board is asked for once, after the loading screen has gone

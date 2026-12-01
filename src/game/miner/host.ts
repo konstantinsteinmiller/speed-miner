@@ -46,6 +46,8 @@ export const hud = reactive({
   comboTick: 0,
   /** Bumps whenever money is gained (the pill pops). */
   moneyTick: 0,
+  /** Coins already booked (safe against a closed tab) but not yet shown: the wallet counts them up when the haul card is collected. */
+  moneyHeld: 0,
   /** Bumps when an ore lands in the cargo bay (the bar pops). */
   cargoTick: 0,
   toast: null as { text: string; tick: number; dur: number; icon: string | null } | null,
@@ -120,6 +122,7 @@ export const createUiBridge = () => ({
     if (hud.combo !== v.combo) hud.combo = v.combo
   },
   bumpMoney(): void { hud.moneyTick++ },
+  holdMoney(n: number): void { hud.moneyHeld = n },
   bumpCargo(): void { hud.cargoTick++ },
   bumpCombo(n: number): void { hud.combo = n; hud.comboTick++ },
   // everything said over the scene goes through one lane: one at a time, never on top of each other
@@ -172,5 +175,5 @@ export const resetScreens = (): void => {
   lane.clear()
   screens.results = null; screens.offline = null; screens.collection = false; screens.prestige = false; screens.daily = false; screens.peek = false; screens.almost = null; screens.tab = 'up'
   hud.toast = null; hud.hint = null; hud.zone = null; hud.relic = null; hud.startPrompt = null; hud.worldPreview = null; hud.steerLesson = false; hud.giftRun = false; hud.rushOffer = false; hud.rushFree = false; hud.rushLeft = 0; hud.flyers.splice(0)
-  hud.mode = 'surface'; icons.ready = false
+  hud.moneyHeld = 0; hud.mode = 'surface'; icons.ready = false
 }

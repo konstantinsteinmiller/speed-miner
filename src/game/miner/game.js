@@ -1067,6 +1067,7 @@ export class Game {
     if (completeSets(s) > setsBefore) setTimeout(() => { this.toast(this.t('setDone'), 2.6, 'book'); this.audio.zone() }, 1200)
     if (depth >= coreDepth(s.prestige)) s.coreReached = true
     earn(s, total)
+    this.ui.holdMoney?.(total) // booked now, shown when the card is collected
     s.bestIncome = Math.max(s.bestIncome || 0, total)
     s.avgIncome = s.avgIncome ? s.avgIncome * 0.75 + total * 0.25 : total
     this.quest('runs')
@@ -1098,6 +1099,7 @@ export class Game {
 
   async closeResults(video) {
     const r = this.result
+    this.ui.holdMoney?.(0)
     if (video) {
       const ok = await this.host.rewarded()
       if (ok) {
