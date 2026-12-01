@@ -265,7 +265,9 @@ const run = async (name, srv) => {
     // The black check still covers every judged frame: a black or layer-less recording fails however the timing falls.
     const STALE_SHARE = +arg('stale-share', 0.5)
     const STALE_FROM = +arg('stale-from', 15)
-    const TAIL = +arg('tail', 2)
+    // The last frame must match; the one before may still be catching up with a toast that has just left the screen (a relic or fuel card shown for ~3 s is in
+    // the DOM layer for up to two snapshots after it is gone). A layer that is really wrong stays wrong, and the share rule above and the black check still catch it.
+    const TAIL = +arg('tail', 1)
     const settled = judged.filter(f => f.t > STALE_FROM)
     const tail = judged.slice(-TAIL)
     const staleN = settled.filter(off).length
