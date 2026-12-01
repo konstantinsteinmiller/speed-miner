@@ -325,8 +325,11 @@ const settle = async (what) => {
     if (calm < 3 && !said && Date.now() - t0 > 2500) { said = true; console.log(`(${what}: the machine is busy (${Math.round(busy * 100)} % CPU), waiting for it to settle before recording)`) }
   }
 }
-/** A run the machine starved: the game under 8 fps, or a DOM snapshot over 5 s (alone: ~20-28 fps and 1-2 s). Its verdict says nothing about the build. */
-const starved = (r) => !!r.fps && (r.fps.avg < 8 || r.fps.msPerSnapshot > 5000)
+const SLOW_CALIB_MS = 45 // keep in step with SLOW_CALIB_MS in src/utils/pokiRecording.ts
+/** A run the machine starved: the game under 8 fps, a DOM snapshot over 5 s (alone: ~20-28 fps and 1-2 s), or a snapshot-cost calibration the game read as
+ *  "slow machine" (45 ms and up; 16-27 ms when quiet) - then it takes no in-play DOM snapshots BY DESIGN, so the missing HUD says nothing about the build. */
+const slowCalib = (r) => (r.calibMs ?? 0) >= SLOW_CALIB_MS
+const starved = (r) => !!r.fps && (r.fps.avg < 8 || r.fps.msPerSnapshot > 5000) || slowCalib(r)
 const TRIES = +arg('tries', 3)
 
 const main = async () => {
@@ -342,11 +345,11 @@ const main = async () => {
         r = await run(p, srv)
         if (r.ok) break
         // the SDK's support check gives its probe worker 1 s; on a loaded machine that times out ("not supported in this browser")
-        const why = r.notes.some(n => /not supported in this browser/.test(n)) ? 'recorder support check timed out' : starved(r) ? `the machine starved the game (${r.fps.avg} fps, ${r.fps.msPerSnapshot} ms per DOM snapshot)` : ''
+        const why = r.notes.some(n => /not supported in this browser/.test(n)) ? 'recorder support check timed out' : slowCalib(r) ? `the game read this machine as slow (snapshot calibration ${r.calibMs.toFixed(0)} ms, limit ${SLOW_CALIB_MS}) and took no DOM snapshots` : starved(r) ? `the machine starved the game (${r.fps.avg} fps, ${r.fps.msPerSnapshot} ms per DOM snapshot)` : ''
         if (!why || k === TRIES) break
         console.log(`(${p}: ${why}, trying again ${k + 1}/${TRIES})`)
       }
-      if (!r.ok && starved(r)) r.notes.push(`the machine starved this run (${r.fps.avg} fps, ${r.fps.msPerSnapshot} ms per DOM snapshot, still after ${TRIES} tries): close the dev servers and browsers and run it again`)
+      if (!r.ok && starved(r)) r.notes.push(`the machine starved this run (${r.fps ? `${r.fps.avg} fps, ${r.fps.msPerSnapshot} ms per DOM snapshot` : 'no fps'}${slowCalib(r) ? `, snapshot calibration ${r.calibMs.toFixed(0)} ms` : ''}, still after ${TRIES} tries): close the dev servers and browsers and run it again`)
       results.push(r)
     }
   } finally { srv?.close() }

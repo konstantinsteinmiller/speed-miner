@@ -215,10 +215,28 @@ export const calibrateSnapshotCost = (): number => {
     return performance.now() - t0
   } catch { return 0 }
 }
+/** One more calibration sample; keeps the fastest and decides from it whether this is a slow machine. */
+const sampleCalibration = (now: number): void => {
+  calibSamples++
+  calibAt = now
+  calibBest = Math.min(calibBest, calibrateSnapshotCost())
+  ;(window as unknown as { __pokiRecCalibMs?: number }).__pokiRecCalibMs = calibBest
+  slowMachine = calibBest >= SLOW_CALIB_MS
+  FRAME_MS = slowMachine ? 1000 / 15 : 1000 / 30
+}
 const SLOW_CALIB_MS = 45 // 1x dev machine: 16-27 ms (snapshot 0.2-0.5 s); a 4x slower CPU reads ~100 ms (snapshot 4.4 s)
 let playGapK = 1
+/** The machine is slow (the calibration says so): no in-play snapshots, half the composite rate. Can be lifted again by a calmer sample. */
+let slowMachine = false
+/** The snapshots proved too costly in play (see `judgeLastSnapshot`): off for good. */
 let playHtmlOff = false
 let idleHtmlOff = false
+/** Fastest calibration sample so far. Load only ever makes a sample slower (the game booting, a second browser, an encode), so the minimum is the machine. */
+let calibBest = Infinity
+let calibSamples = 0
+let calibAt = 0
+const CALIB_SAMPLES = 4
+const CALIB_GAP_MS = 1500
 /** What the last snapshot cost (ms of long task): the next one waits at least 4x that, so the recorder never holds the game more than a fifth of the time. */
 let lastCostMs = 0
 let pendingSince = 0
@@ -269,14 +287,14 @@ const startHtml = (): void => {
     })
     htmlObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'src', 'disabled'] })
   }
-  const calib = calibrateSnapshotCost()
-  ;(window as unknown as { __pokiRecCalibMs?: number }).__pokiRecCalibMs = calib
-  if (calib >= SLOW_CALIB_MS) { playHtmlOff = true; FRAME_MS = 1000 / 15 } // a slow machine: no in-play DOM snapshots, half the composite rate
   const startedAt = performance.now()
+  sampleCalibration(startedAt)
   lastHtmlAt = startedAt
   htmlTimer = setInterval(() => {
     if (!live()) { stopHtml(); return }
     const now = performance.now()
+    // a few more samples while the game settles: the first one is taken as the page boots and reads slow on a machine that is not
+    if (calibSamples < CALIB_SAMPLES && now - calibAt >= CALIB_GAP_MS) sampleCalibration(now)
     if (now - startedAt < (isAwaitingPlayer.value ? FIRST_IDLE_MS : FIRST_HTML_MS)) return // the first one is due FIRST_HTML_MS after the recorder starts
     if (pendingSince && now - pendingSince > 5000) judgeLastSnapshot() // the snapshot is done by now: read its cost before the next one is due
     const since = now - lastHtmlAt
@@ -292,7 +310,7 @@ const startHtml = (): void => {
       if (!idleHtmlOff && (calm || changed)) requestHtml()
       return
     }
-    if (playHtmlOff) return
+    if (playHtmlOff || slowMachine) return
     const k = playGapK
     if ((structDirty && since >= PLAY_STRUCT_MS * k) || (textDirty && since >= PLAY_TEXT_MS * k) || since >= PLAY_IDLE_MS * k) requestHtml()
   }, HTML_TICK_MS)
