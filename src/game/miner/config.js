@@ -67,7 +67,7 @@ export const ZONES = [
     base: '#3d3460', light: '#5b4d8a', dark: '#251f3d', bg: '#120e22', speck: '#7d68c9',
     ores: [['silver', 0.015], ['gold', 0.04], ['amethyst', 0.025]], caves: 0.15, hard: 0.05, fuel: 0.0035, gas: 0.005, magma: 0,
     tint: 'rgba(150,110,255,0.07)', ambient: [65, 98], dim: 0.85 },
-  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 22,
+  { id: 'ice', en: 'Frozen Layer', start: 390, hp: 19,
     base: '#5a7f9c', light: '#8fb6d2', dark: '#33506a', bg: '#101e2c', speck: '#e8f8ff',
     ores: [['gold', 0.018], ['sapphire', 0.035], ['amethyst', 0.01]], caves: 0.08, hard: 0.07, fuel: 0.0035, gas: 0.004, magma: 0,
     tint: 'rgba(180,230,255,0.07)', ambient: [82, 123], dim: 0.8 },
@@ -133,8 +133,8 @@ export const SET_BONUS = 0.15;   // +15 % Erlös pro vollständigem Set
 // room for ore in a first dive: 10 filled up about 20 s in, after which nothing picked up paid
 export const CARGO_START = 24;
 
-/** Extra drill power of the first levels: +10 % a level up to level 12, then fading back to 1 by level 18. */
-export const DRILL_EARLY = { levels: 12, step: 0.1, fade: 6 };
+/** Extra drill power of the first levels: +10 % a level up to level 12, then fading back to 1 by level 24 (a fade over 6 levels left a plateau at 450-500 m: some players waited 10+ minutes for the Moon). */
+export const DRILL_EARLY = { levels: 12, step: 0.1, fade: 12 };
 export function drillEarly(L) {
   const E = DRILL_EARLY, top = 1 + E.step * E.levels;
   return L <= E.levels ? 1 + E.step * L : Math.max(1, top - (top - 1) * (L - E.levels) / E.fade);

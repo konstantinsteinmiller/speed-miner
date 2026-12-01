@@ -1,3 +1,7 @@
+// STALE (2026-12-01): this bot buys the cheapest upgrade of everything including the pump rig and the core upgrades, never uses the
+// drill-first shop arrow, and its target curve predates the early-hook rebalance. It reaches the Moon after 5-10 minutes where
+// the players the game is tuned for need about 15. For the first twenty minutes use scripts/sim/economy.mjs (pnpm sim:economy
+// --until 500), which tests/miner/hook.test.ts pins. This tool is only still useful for the late game and prestige loops.
 // Balancing-Simulation: Bots spielen das echte Spiel (gleiche Welt-, Lauf- und Wirtschaftslogik) im Schnelldurchlauf.
 // Misst Rekordtiefe, Upgrades und Lauflängen über die Spielzeit und vergleicht mit der Zielkurve
 //   Tiefe(t) = A · ln(1 + t/τ)   (logarithmisch: am Anfang schnell, später langsamer, aber nie Stillstand)
