@@ -40,6 +40,7 @@ function signFont() {
   return signFam;
 }
 
+const MUSHROOM_ZONE = ZONES.findIndex((z) => z.id === 'mushroom');
 function renderZone(x, y) {
   return zoneIndexAt(y + Math.sin(x * 0.55) * 2.2 + Math.sin(x * 1.7 + 1) * 1.2);
 }
@@ -685,7 +686,11 @@ export class Renderer {
         if ((x >> 5) !== chx) { chx = x >> 5; ch = world.chunk(x, y); }
         const ci = x & 31;
         const k = ch.t[ci];
-        if (k === T.EMPTY) continue;
+        if (k === T.EMPTY) {
+          // the Mushroom Caves hold drifting teal spore lights in their open air (the painted rock has no mushrooms of its own)
+          if (hash(x, y, 21) < 0.05 && renderZone(x, y) === MUSHROOM_ZONE) this.glows.push([x + 0.5 + Math.sin(t * 0.6 + x) * 0.25, y + 0.5 + Math.cos(t * 0.5 + y * 1.3) * 0.25, 1.5, 'rgba(110,255,200,', 0.26 + Math.sin(t * 1.7 + x * 2.1 + y) * 0.1]);
+          continue;
+        }
         const mx = ch.max[ci];
         const dmg = mx > 0 ? Math.max(0, 1 - ch.hp[ci] / mx) : 0;
         if (k === T.TOWN) continue; // the town paints its own buildings
