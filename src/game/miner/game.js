@@ -40,6 +40,7 @@ import { prependBaseUrl } from '@/utils/function'
 import { drawPlanetGlobe } from './sprites2.js'
 import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore } from './oneButton.js'
 import { createTeachGate } from './teachGate.js'
+import { FpsWatch, MAX_TIER, TIER2_DPR, initialTier, isMediumDevice, quality, rememberTier } from './quality.js'
 import { newState, sanitize, stats, rigPerMin, buy, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
   checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin, grantMachines, lifetimeMetres } from './state.js'
 
@@ -73,6 +74,8 @@ export class Game {
     this.last = performance.now()
     this.zoneDark = 1
     this.dpr = 1
+    this.watch = new FpsWatch()
+    this.tierLocked = false
     this.held = null // 'all' = nothing runs (loader); 'sim' = paint only
     this.isTouch = !!host.isTouch
     this.oneButton = !!host.oneButton
@@ -93,6 +96,9 @@ export class Game {
     Object.assign(this.state, raw ? sanitize(raw) : newState())
     this.tm.session(this.state.runs > 0)
     this.bindInput()
+    const t0 = initialTier()
+    this.tierLocked = t0.locked
+    this.setTier(t0.tier)
     this.resize()
     // A window being dragged asks dozens of times a second, from two sources, and every new size rebuilds the canvas:
     // only the last request counts. (CSS stretches the old picture over the scene meanwhile.)
@@ -176,11 +182,31 @@ export class Game {
   toggleMute() { this.state.mute = !this.state.mute; this.applyAudio(); this.save() }
   toggleMusic() { this.state.music = !this.state.music; this.applyAudio(); this.save() }
 
+  /** Apply a quality tier (quality.js) to the effects, the renderer and the DOM side. */
+  setTier(t) {
+    const was = quality.tier
+    quality.tier = t
+    quality.noFx = t >= 1 || isMediumDevice()
+    this.fx.low = quality.noFx
+    this.fx.debrisKeep = t >= 1 ? 0 : isMediumDevice() ? 0.25 : 1 // weak: no debris, medium: a quarter, the rest: all
+    this.r.setTier(t)
+    this.watch.reset()
+    if (t !== was && this.r.W > 0) this.resize()
+  }
+
+  stepTier() {
+    if (this.tierLocked || quality.tier >= MAX_TIER) return
+    this.setTier(quality.tier + 1)
+    rememberTier(quality.tier)
+    this.tm.emit('quality', 'tier', String(quality.tier))
+  }
+
   releaseInput() { this.input.left = this.input.right = false; this.input.down = false }
 
   resize() {
     // never below the display's own pixel ratio (render-sharpness-guard): the cap only trims 4K-class screens
-    const dpr = Math.min(3, window.devicePixelRatio || 1)
+    let dpr = Math.min(3, window.devicePixelRatio || 1)
+    if (quality.tier >= 2) dpr = Math.min(dpr, TIER2_DPR) // the last-resort step of the weak-device ladder (quality.js)
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight
     if (!this.r.resize(w, h, dpr)) return
     this.dpr = dpr
@@ -1112,10 +1138,12 @@ export class Game {
   frame(now) {
     if (!this.alive) return
     this.raf = requestAnimationFrame((ts) => this.frame(ts))
-    const dt = Math.min(0.1, (now - this.last) / 1000)
+    const rawMs = now - this.last
+    const dt = Math.min(0.1, rawMs / 1000)
     this.last = now
     if (this.held === 'all') return
     if (this.host.isPaused()) return
+    if (!this.held && !document.hidden && this.watch.feed(rawMs)) this.stepTier()
     if (!this.held) this.tm.tick(dt)
     const slow = this.fx.slowmo > 0 ? SLOW : 1
     if (this.held !== 'sim') {

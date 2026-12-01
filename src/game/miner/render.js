@@ -10,6 +10,7 @@ import { Rope } from './rope.js';
 import { warmTownArt } from './dwarf.js';
 import { lazyList, lazyProps } from './lazy.js';
 import { AT, drawPaintedGrass, drawPaintedHills, drawPaintedPumpjack, drawPaintedSky, drawRopeAndWheel, drawTower } from './paintedSurface.js';
+import { TerrainCache } from './terrainCache.js';
 import { applyPaint, drawPaintedRig, headTips, paintedGround, rigReady } from './paintedSprites.js';
 
 // Ursprüngliche Zonenfarben (Planeten färben sie um)
@@ -93,6 +94,18 @@ function pebbleSprites(zi, zone = ZONES[zi]) {
   return out;
 }
 
+/** One tile as a path: a plain rectangle when buried on all sides, else with the rounded corners a/b/c/d (top-left, top-right, bottom-right, bottom-left). */
+const addCell = (p, X, Y, DW, a, b, c, d) => {
+  // most tiles are buried on all sides: a plain rectangle, a fraction of the path work
+  if (!(a || b || c || d)) { p.rect(X, Y, DW, DW); return; }
+  p.moveTo(X + a, Y);
+  p.lineTo(X + DW - b, Y); if (b) p.arcTo(X + DW, Y, X + DW, Y + b, b);
+  p.lineTo(X + DW, Y + DW - c); if (c) p.arcTo(X + DW, Y + DW, X + DW - c, Y + DW, c);
+  p.lineTo(X + d, Y + DW); if (d) p.arcTo(X, Y + DW, X, Y + DW - d, d);
+  p.lineTo(X, Y + a); if (a) p.arcTo(X, Y, X + a, Y, a);
+  p.closePath();
+};
+
 export class Renderer {
   constructor(canvas) {
     this.c = canvas;
@@ -107,10 +120,13 @@ export class Renderer {
     lazyProps(this, { patBed: () => g.createPattern(this.sp.bedrock, 'repeat'), patLava: () => g.createPattern(this.sp.lava, 'repeat') });
     this.patGrass = g.createPattern(this.grass, 'repeat-x');
     this.light = document.createElement('canvas');
+    // the ground, painted once and scrolled (terrainCache.js); `?tcache=0` paints it straight onto the screen every frame (measuring only)
+    this.tcache = new URLSearchParams(location.search).get('tcache') === '0' ? null : new TerrainCache((g, x0, y0, x1, y1, ox, oy, ts) => this.paintStatic(this.paintWorld, g, x0, y0, x1, y1, ox, oy, ts, 1));
     this.lg = this.light.getContext('2d');
     this.camX = SPAWN_X + 0.5; this.camY = -2;
     this.ts = 48;
     this.time = 0;
+    this.tier = 0; this.lightK = 0.5; // quality tier (quality.js): 0 = full look
     this.clouds = Array.from({ length: 7 }, (_, i) => ({ x: i / 7 + Math.random() * 0.1, y: Math.random(), s: 0.7 + Math.random() * 0.7, v: 0.003 + Math.random() * 0.004 }));
     this.drillAng = 0;
     this.glows = [];
@@ -131,6 +147,7 @@ export class Renderer {
     });
     this.sp = applyPaint(buildSprites());
     this.makePatterns();
+    if (this.tcache) this.tcache.invalidate();
     if (planet.tint) ZONES.forEach((_, i) => {
       const ground = paintedGround(i, planet.tint, planet.tintAmt);
       if (!ground) return;
@@ -150,6 +167,7 @@ export class Renderer {
     if (!b || (this.biomeSet && this.biome.id === b.id)) return;
     this.biomeSet = true;
     this.biome = b;
+    if (this.tcache) this.tcache.invalidate(); // (the top soil's texture changes with the biome)
     const g = this.g;
     this.grass = grassSprite(b.grass);
     this.patGrass = g.createPattern(this.grass, 'repeat-x');
@@ -169,14 +187,27 @@ export class Renderer {
     if (!(w > 0 && h > 0)) return false;
     this.W = Math.round(w * dpr); this.H = Math.round(h * dpr);
     this.c.width = this.W; this.c.height = this.H;
-    this.g.imageSmoothingQuality = 'high';
+    this.g.imageSmoothingQuality = this.smoothing();
     // NO inline size on the canvas: CSS stretches it over the scene. A pixel size set here would be what the next
     // resize measures, and the game would keep its first size for good.
-    this.light.width = Math.ceil(this.W / 2); this.light.height = Math.ceil(this.H / 2);
-    this.baseTs = Math.min(this.H / 10, this.W / 9);
+    this.light.width = Math.ceil(this.W * this.lightK); this.light.height = Math.ceil(this.H * this.lightK);
+    // whole pixels: the terrain cache copies tiles 1:1, and a tile edge never lands between two pixels (up to half a pixel off the old size)
+    this.baseTs = Math.max(1, Math.floor(Math.min(this.H / 10, this.W / 9)));
+    if (this.tcache) this.tcache.invalidate();
     this.ts = this.baseTs * (this.zoom || 1);
     this.vig = null;
     return true;
+  }
+
+  /** Resampling quality of every drawImage: 'high' (bicubic) is the costliest setting there is, and paid on every painted sprite every frame. */
+  smoothing() { return this.tier >= 2 ? 'low' : this.tier >= 1 ? 'medium' : 'high'; }
+
+  /** Tier 1+: no glows, twinkles or vignette, and the darkness layer at a quarter of the size (it is a soft gradient anyway). */
+  setTier(t) {
+    this.tier = t;
+    this.lightK = t >= 1 ? 0.25 : 0.5;
+    this.g.imageSmoothingQuality = this.smoothing();
+    if (this.W > 0) { this.light.width = Math.ceil(this.W * this.lightK); this.light.height = Math.ceil(this.H * this.lightK); }
   }
 
   get ready() { return this.W > 0 && this.H > 0 && this.ts > 0; }
@@ -230,6 +261,7 @@ export class Renderer {
       this.sp.wall[i] = paintedGround(i, planet.tint, planet.tintAmt, 0.62);
     });
     this.makePatterns();
+    if (this.tcache) this.tcache.invalidate();
     this.biomeSet = false;
     if (this.biome) this.setBiome(this.biome);
     this.iconCache.clear();
@@ -335,7 +367,7 @@ export class Renderer {
       rg.addColorStop(0, 'rgba(255,140,60,1)'); rg.addColorStop(0.5, 'rgba(255,80,20,0.9)'); rg.addColorStop(0.56, 'rgba(255,60,10,0.35)'); rg.addColorStop(1, 'rgba(255,40,0,0)');
       g.fillStyle = rg; g.fillRect(rx - rr2 * 1.8, ry - rr2 * 1.8, rr2 * 3.6, rr2 * 3.6);
     }
-    if (B.sun) for (const c of this.clouds) {
+    if (B.sun && this.tier < 1) for (const c of this.clouds) { // (no clouds on weak devices)
       c.x += c.v * 0.016; if (c.x > 1.15) c.x = -0.25;
       this.drawCloud(g, c.x * W, horizon - ts * (4.2 + c.y * 4.5), ts * 0.55 * c.s);
     }
@@ -402,16 +434,37 @@ export class Renderer {
     return r;
   }
 
-  drawPaintedSurface(game, g, tx, ty, ts) {
-    this.runs = game.state.runs;
+  /** The things that stand on the ground and never move: workshop with its sign, barrels, sign post, bush and the tower's body. */
+  drawStaticProps(game, g, tx, ty, ts, hasRig) {
     const hx = SPAWN_X - 7.4, hw = 4.8;
     const shop = this.stand(g, 'surface/workshop2', hx + hw / 2, hw + 0.9, tx, ty, ts);
     if (shop) this.drawSignText(game, g, shop.x + shop.w * AT.workshop.x, shop.y + shop.h * AT.workshop.y, shop.w * AT.workshop.w, ts);
     this.stand(g, 'surface/barrels', hx + hw + 0.8, 1.5, tx, ty, ts);
-    if (game.state.levels.rig > 0) this.drawPumpjack(g, tx(SPAWN_X + 4.8), ty(0), ts, game.state.levels.rig);
-    else this.stand(g, 'surface/sign', SPAWN_X + 6.2, 1.5, tx, ty, ts);
+    if (!hasRig) this.stand(g, 'surface/sign', SPAWN_X + 6.2, 1.5, tx, ty, ts);
     if (this.biome.id !== 'moon') this.stand(g, 'surface/bush', SPAWN_X + 8.4, 1.9, tx, ty, ts); // nothing grows up there
-    drawTower(this, g, tx, ty, ts);
+    drawTower(this, g, tx, ty, ts, 'body');
+  }
+
+  drawPaintedSurface(game, g, tx, ty, ts) {
+    this.runs = game.state.runs;
+    const hasRig = game.state.levels.rig > 0;
+    if (Number.isInteger(ts)) {
+      // painted once per size / language / art state, then one 1:1 copy a frame (the tower alone is a 1016x1948 painting)
+      const bx0 = Math.floor(SPAWN_X - 8.5), by0 = -8, bw = 20, bh = 9; // tiles; the tower is the tallest thing (6.4)
+      const have = ['workshop2', 'derrick2', 'barrels', 'sign', 'bush', 'wheel'].map((k) => (art('surface/' + k) ? 1 : 0)).join('');
+      const key = [ts, game.t('workshop'), this.biome.id, hasRig ? 1 : 0, have, this.smoothing()].join('|');
+      let P = this.props;
+      if (!P || P.key !== key) {
+        if (!P) { const c = document.createElement('canvas'); P = this.props = { c, g: c.getContext('2d'), key: '' }; }
+        P.c.width = bw * ts; P.c.height = bh * ts; // (also clears it)
+        P.g.imageSmoothingQuality = this.smoothing();
+        this.drawStaticProps(game, P.g, (x) => (x - bx0) * ts, (y) => (y - by0) * ts, ts, hasRig);
+        P.key = key;
+      }
+      g.drawImage(P.c, tx(bx0), ty(by0));
+    } else this.drawStaticProps(game, g, tx, ty, ts, hasRig); // (mid zoom: painted straight, as before)
+    if (hasRig && this.tier < 1) this.drawPumpjack(g, tx(SPAWN_X + 4.8), ty(0), ts, game.state.levels.rig); // (gone on weak devices)
+    drawTower(this, g, tx, ty, ts, 'flag');
   }
 
   drawSignText(game, g, cx, cy, maxW, ts) {
@@ -557,11 +610,137 @@ export class Renderer {
   drawTerrain(world, g, tx, ty, ts) {
     const y0 = Math.max(0, Math.floor(this.camY)), y1 = Math.ceil(this.camY + this.viewH);
     const x0 = Math.floor(this.camX) - 1, x1 = Math.ceil(this.camX + this.viewW);
-    const D = ts, r = ts * 0.34, t = this.time;
+    const D = ts, t = this.time;
+    const type = (x, y) => (y < 0 ? T.EMPTY : world.type(x, y));
+    const solid = (x, y) => type(x, y) !== T.EMPTY;
+    const ox = this.ox, oy = this.oy;
+
+    // 1+2+crumbs) the ground: from the cache when it can serve this size (whole-pixel tiles), else painted straight onto the screen
+    this.paintWorld = world;
+    if (this.tcache) this.tcache.quality = this.smoothing();
+    if (this.tcache && this.tcache.ensure(world, ts, Math.ceil(this.viewW) + 5, Math.ceil(this.viewH) + 4, x0 - 1, y0, x1 + 1, y1)) {
+      this.tcache.blit(g, x0 - 1, y0, x1 + 1, y1, ox, oy);
+    } else {
+      world.dirty.length = 0; world.dirtyAll = false;
+      this.paintStatic(world, g, x0, y0, x1, y1, ox, oy, ts, 0);
+    }
+
+    // Lava-Becken: eine zusammenhängende Form wie bei den Tunneln – Außenecken gerundet,
+    // Innenecken ausgerundet, Kruste nur auf den echten Rändern (so treffen sich die Linien an jeder Ecke).
+    // is there any lava near the view at all? (a flat scan of the blocks: the shapes below cost ~3000 tile lookups a frame)
+    let magmaSeen = false;
+    for (let y = Math.max(0, y0 - 2); y <= y1 + 2 && !magmaSeen; y++) {
+      let ch = null, chx = NaN;
+      for (let x = x0 - 2; x <= x1 + 2; x++) {
+        if ((x >> 5) !== chx) { chx = x >> 5; ch = world.chunk(x, y); }
+        if (ch.t[x & 31] === T.MAGMA) { magmaSeen = true; break; }
+      }
+    }
+    const lava = new Path2D(), lavaEdge = new Path2D();
+    let anyLava = false;
+    const lr = ts * 0.3;
+    const isM = (x, y) => type(x, y) === T.MAGMA;
+    // Füllecke in einer festen Nicht-Lava-Kachel, die zwischen drei Lava-Kacheln liegt
+    const lfil = (ex, ey, dx, dy) => ey >= 0 && !isM(ex, ey) && solid(ex, ey) && isM(ex + dx, ey) && isM(ex, ey + dy) && isM(ex + dx, ey + dy);
+    for (let y = y0 - 1; magmaSeen && y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+      const X = tx(x), Y = ty(y);
+      if (!isM(x, y)) {
+        if (y < 0) continue;
+        for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          if (!lfil(x, y, dx, dy)) continue;
+          const cx = dx < 0 ? X : X + D, cy = dy < 0 ? Y : Y + D;
+          const ax = cx - dx * lr, by = cy - dy * lr;
+          lava.moveTo(cx, cy); lava.lineTo(ax, cy); lava.arcTo(cx, cy, cx, by, lr); lava.closePath();
+          lavaEdge.moveTo(ax, cy); lavaEdge.arcTo(cx, cy, cx, by, lr);
+        }
+        continue;
+      }
+      anyLava = true;
+      const eT = !isM(x, y - 1), eB = !isM(x, y + 1), eL = !isM(x - 1, y), eR = !isM(x + 1, y);
+      const rTL = eT && eL ? lr : 0, rTR = eT && eR ? lr : 0, rBR = eB && eR ? lr : 0, rBL = eB && eL ? lr : 0;
+      addCell(lava, X - 0.4, Y - 0.4, D + 0.8, rTL, rTR, rBR, rBL);
+      if (eT) { const p = rTL || (lfil(x, y - 1, -1, 1) ? lr : 0), q = rTR || (lfil(x, y - 1, 1, 1) ? lr : 0); lavaEdge.moveTo(X + p, Y); lavaEdge.lineTo(X + D - q, Y); }
+      if (eB) { const p = rBL || (lfil(x, y + 1, -1, -1) ? lr : 0), q = rBR || (lfil(x, y + 1, 1, -1) ? lr : 0); lavaEdge.moveTo(X + p, Y + D); lavaEdge.lineTo(X + D - q, Y + D); }
+      if (eL) { const p = rTL || (lfil(x - 1, y, 1, -1) ? lr : 0), q = rBL || (lfil(x - 1, y, 1, 1) ? lr : 0); lavaEdge.moveTo(X, Y + p); lavaEdge.lineTo(X, Y + D - q); }
+      if (eR) { const p = rTR || (lfil(x + 1, y, -1, -1) ? lr : 0), q = rBR || (lfil(x + 1, y, -1, 1) ? lr : 0); lavaEdge.moveTo(X + D, Y + p); lavaEdge.lineTo(X + D, Y + D - q); }
+      if (rTL) { lavaEdge.moveTo(X, Y + rTL); lavaEdge.arcTo(X, Y, X + rTL, Y, rTL); }
+      if (rTR) { lavaEdge.moveTo(X + D - rTR, Y); lavaEdge.arcTo(X + D, Y, X + D, Y + rTR, rTR); }
+      if (rBR) { lavaEdge.moveTo(X + D, Y + D - rBR); lavaEdge.arcTo(X + D, Y + D, X + D - rBR, Y + D, rBR); }
+      if (rBL) { lavaEdge.moveTo(X + rBL, Y + D); lavaEdge.arcTo(X, Y + D, X, Y + D - rBL, rBL); }
+    }
+    if (anyLava) {
+      g.fillStyle = this.setPat(this.patLava, ox, oy, Math.sin(t * 0.5) * ts * 0.3, t * ts * 0.12);
+      g.fill(lava);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(255,200,90,0.55)'; g.lineWidth = Math.max(4, ts * 0.2); g.stroke(lavaEdge);
+      g.strokeStyle = '#2a0c05'; g.lineWidth = Math.max(2, ts * 0.08); g.stroke(lavaEdge);
+      g.lineCap = 'butt';
+    }
+
+    // 3) Objekte im Gestein
+    const sp = this.sp;
+    for (let y = y0; y <= y1; y++) {
+      let ch = null, chx = NaN; // (a row of the world is made of 32-wide blocks: one lookup per block, not three per tile)
+      for (let x = x0; x <= x1; x++) {
+        if ((x >> 5) !== chx) { chx = x >> 5; ch = world.chunk(x, y); }
+        const ci = x & 31;
+        const k = ch.t[ci];
+        if (k === T.EMPTY) continue;
+        const mx = ch.max[ci];
+        const dmg = mx > 0 ? Math.max(0, 1 - ch.hp[ci] / mx) : 0;
+        if (k === T.TOWN) continue; // the town paints its own buildings
+        if (k === T.SOLID) { if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts); continue; }
+        const cx = tx(x + 0.5), cy = ty(y + 0.5);
+        const j = dmg > 0 ? (Math.random() - 0.5) * ts * 0.06 * (0.5 + dmg) : 0;
+        const v = (hash(x, y, 1) * 3) | 0;
+        let img = null, size = ts * 1.32;
+        switch (k) {
+          case T.ORE: {
+            img = sp.ore[world.ore(x, y)][v];
+            const o = ORES[world.ore(x, y)];
+            if (o.glow) this.glows.push([x + 0.5, y + 0.5, 1.6, hexRgba(o.glow), 0.38 + Math.sin(t * 3 + x * 2 + y) * 0.1]);
+            break;
+          }
+          case T.HARD: img = sp.boulder[renderZone(x, y)][v]; size = ts * 1.15; break;
+          case T.TIME: img = art('block/timemachine') || sp.chest; size = ts * (1.45 + Math.sin(t * 5) * 0.08); this.glows.push([x + 0.5, y + 0.5, 3, 'rgba(110,235,255,', 0.75 + Math.sin(t * 6) * 0.2]); break;
+          case T.JACKPOT:
+            img = art('load/gem') || sp.chest; size = ts * (1.7 + Math.sin(t * 6) * 0.1);
+            this.glows.push([x + 0.5, y + 0.5, 3.6, 'rgba(255,240,150,', 0.8 + Math.sin(t * 7) * 0.2]);
+            this.drawTwinkle(g, cx + Math.sin(t * 2.3) * ts * 0.7, cy - ts * 0.5, ts * (0.22 + 0.12 * Math.sin(t * 9)));
+            this.drawTwinkle(g, cx - Math.cos(t * 3.1) * ts * 0.6, cy + ts * 0.4, ts * (0.18 + 0.1 * Math.cos(t * 8)));
+            break;
+          case T.CHEST: img = sp.chest; size = ts * 1.25; this.glows.push([x + 0.5, y + 0.5, 1.8, 'rgba(255,210,90,', 0.5 + Math.sin(t * 4 + x) * 0.12]); break;
+          case T.FUEL: img = sp.fuel; size = ts * 1.05; this.glows.push([x + 0.5, y + 0.5, 1.2, 'rgba(255,90,60,', 0.25]); break;
+          case T.GAS: img = sp.gas; size = ts * 1.1; this.glows.push([x + 0.5, y + 0.5, 1.5, 'rgba(170,255,90,', 0.32 + Math.sin(t * 3 + x) * 0.08]); break;
+          case T.MAGMA: {
+            const edge = world.type(x - 1, y) !== T.MAGMA || world.type(x + 1, y) !== T.MAGMA || world.type(x, y - 1) !== T.MAGMA || world.type(x, y + 1) !== T.MAGMA;
+            if (edge && ((x + y) & 1) === 0) this.glows.push([x + 0.5, y + 0.5, 1.7, 'rgba(255,120,30,', 0.55 + Math.sin(t * 2.3 + x * 1.7 + y) * 0.12]);
+            break;
+          }
+          case T.RELIC: img = sp.relic[world.ore(x, y)]; size = ts * 1.35 * (1 + Math.sin(t * 3) * 0.04); this.glows.push([x + 0.5, y + 0.5, 2.4, 'rgba(255,215,110,', 0.6 + Math.sin(t * 4) * 0.15]); break;
+        }
+        if (img) g.drawImage(img, cx - size / 2 + j, cy - size / 2 + j, size, size);
+        if (k === T.ORE) {
+          const tw = (t * 0.8 + hash(x, y, 9) * 10) % 3;
+          if (tw < 0.4) this.drawTwinkle(g, cx + ts * (hash(x, y, 10) - 0.5) * 0.6, cy + ts * (hash(x, y, 11) - 0.5) * 0.6, ts * 0.26 * Math.sin(tw / 0.4 * Math.PI));
+        }
+        if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts);
+      }
+    }
+  }
+
+  /**
+   * The ground that only changes when a tile is dug: tunnel walls, cave-edge shadows, rock fills, inked edges, crumbs. Paints the tiles of
+   * the box [bx0..bx1] x [by0..by1] and a ring of `ring` tiles round it, with tile (0, 0) at (ox, oy). Called for the cache's strips
+   * (ring 1: a neighbour's edge and shadow spill a pixel or two over the border) and, with ring 0, for the direct fallback.
+   */
+  paintStatic(world, g, bx0, by0, bx1, by1, ox, oy, ts, ring) {
+    const y0 = Math.max(0, by0 - ring), y1 = by1 + ring, x0 = bx0 - ring, x1 = bx1 + ring;
+    const tx = x => x * ts + ox, ty = y => y * ts + oy;
+    const D = ts, r = ts * 0.34;
     const type = (x, y) => (y < 0 ? T.EMPTY : world.type(x, y));
     const solid = (x, y) => type(x, y) !== T.EMPTY;
     const mat = (x, y) => renderZone(x, y);
-    const ox = this.ox, oy = this.oy;
 
     // 1) Tunnelwände (leere Kacheln) je Zone + Umgebungsverdeckung
     const wallPaths = []; // by zone, only for the zones with open tiles on screen
@@ -590,16 +769,6 @@ export class Renderer {
     const edges = new Path2D();
     const hiEdges = new Path2D();
     const crumbs = [];
-    const addCell = (p, X, Y, DW, a, b, c, d) => {
-      // most tiles are buried on all sides: a plain rectangle, a fraction of the path work
-      if (!(a || b || c || d)) { p.rect(X, Y, DW, DW); return; }
-      p.moveTo(X + a, Y);
-      p.lineTo(X + DW - b, Y); if (b) p.arcTo(X + DW, Y, X + DW, Y + b, b);
-      p.lineTo(X + DW, Y + DW - c); if (c) p.arcTo(X + DW, Y + DW, X + DW - c, Y + DW, c);
-      p.lineTo(X + d, Y + DW); if (d) p.arcTo(X, Y + DW, X, Y + DW - d, d);
-      p.lineTo(X, Y + a); if (a) p.arcTo(X, Y, X + a, Y, a);
-      p.closePath();
-    };
     const filletAt = (ex, ey, dx, dy) => ey >= 0 && !solid(ex, ey) && solid(ex + dx, ey) && solid(ex, ey + dy) && solid(ex + dx, ey + dy);
 
     for (let y = y0; y <= y1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
@@ -660,49 +829,6 @@ export class Renderer {
     g.strokeStyle = OUTLINE; g.lineWidth = Math.max(2, ts * 0.065); g.stroke(edges);
     g.lineCap = 'butt';
 
-    // Lava-Becken: eine zusammenhängende Form wie bei den Tunneln – Außenecken gerundet,
-    // Innenecken ausgerundet, Kruste nur auf den echten Rändern (so treffen sich die Linien an jeder Ecke).
-    const lava = new Path2D(), lavaEdge = new Path2D();
-    let anyLava = false;
-    const lr = ts * 0.3;
-    const isM = (x, y) => type(x, y) === T.MAGMA;
-    // Füllecke in einer festen Nicht-Lava-Kachel, die zwischen drei Lava-Kacheln liegt
-    const lfil = (ex, ey, dx, dy) => ey >= 0 && !isM(ex, ey) && solid(ex, ey) && isM(ex + dx, ey) && isM(ex, ey + dy) && isM(ex + dx, ey + dy);
-    for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
-      const X = tx(x), Y = ty(y);
-      if (!isM(x, y)) {
-        if (y < 0) continue;
-        for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-          if (!lfil(x, y, dx, dy)) continue;
-          const cx = dx < 0 ? X : X + D, cy = dy < 0 ? Y : Y + D;
-          const ax = cx - dx * lr, by = cy - dy * lr;
-          lava.moveTo(cx, cy); lava.lineTo(ax, cy); lava.arcTo(cx, cy, cx, by, lr); lava.closePath();
-          lavaEdge.moveTo(ax, cy); lavaEdge.arcTo(cx, cy, cx, by, lr);
-        }
-        continue;
-      }
-      anyLava = true;
-      const eT = !isM(x, y - 1), eB = !isM(x, y + 1), eL = !isM(x - 1, y), eR = !isM(x + 1, y);
-      const rTL = eT && eL ? lr : 0, rTR = eT && eR ? lr : 0, rBR = eB && eR ? lr : 0, rBL = eB && eL ? lr : 0;
-      addCell(lava, X - 0.4, Y - 0.4, D + 0.8, rTL, rTR, rBR, rBL);
-      if (eT) { const p = rTL || (lfil(x, y - 1, -1, 1) ? lr : 0), q = rTR || (lfil(x, y - 1, 1, 1) ? lr : 0); lavaEdge.moveTo(X + p, Y); lavaEdge.lineTo(X + D - q, Y); }
-      if (eB) { const p = rBL || (lfil(x, y + 1, -1, -1) ? lr : 0), q = rBR || (lfil(x, y + 1, 1, -1) ? lr : 0); lavaEdge.moveTo(X + p, Y + D); lavaEdge.lineTo(X + D - q, Y + D); }
-      if (eL) { const p = rTL || (lfil(x - 1, y, 1, -1) ? lr : 0), q = rBL || (lfil(x - 1, y, 1, 1) ? lr : 0); lavaEdge.moveTo(X, Y + p); lavaEdge.lineTo(X, Y + D - q); }
-      if (eR) { const p = rTR || (lfil(x + 1, y, -1, -1) ? lr : 0), q = rBR || (lfil(x + 1, y, -1, 1) ? lr : 0); lavaEdge.moveTo(X + D, Y + p); lavaEdge.lineTo(X + D, Y + D - q); }
-      if (rTL) { lavaEdge.moveTo(X, Y + rTL); lavaEdge.arcTo(X, Y, X + rTL, Y, rTL); }
-      if (rTR) { lavaEdge.moveTo(X + D - rTR, Y); lavaEdge.arcTo(X + D, Y, X + D, Y + rTR, rTR); }
-      if (rBR) { lavaEdge.moveTo(X + D, Y + D - rBR); lavaEdge.arcTo(X + D, Y + D, X + D - rBR, Y + D, rBR); }
-      if (rBL) { lavaEdge.moveTo(X + rBL, Y + D); lavaEdge.arcTo(X, Y + D, X, Y + D - rBL, rBL); }
-    }
-    if (anyLava) {
-      g.fillStyle = this.setPat(this.patLava, ox, oy, Math.sin(t * 0.5) * ts * 0.3, t * ts * 0.12);
-      g.fill(lava);
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(255,200,90,0.55)'; g.lineWidth = Math.max(4, ts * 0.2); g.stroke(lavaEdge);
-      g.strokeStyle = '#2a0c05'; g.lineWidth = Math.max(2, ts * 0.08); g.stroke(lavaEdge);
-      g.lineCap = 'butt';
-    }
-
     // Bröckelkante
     const pebSize = ts * 0.3;
     for (let i = 0; i < crumbs.length; i += 4) {
@@ -720,54 +846,6 @@ export class Renderer {
         g.drawImage(img, tx(px) - s / 2, ty(py) - s / 2, s, s);
       }
     }
-
-    // 3) Objekte im Gestein
-    const sp = this.sp;
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const k = world.type(x, y);
-        if (k === T.EMPTY) continue;
-        const mx = world.maxHp(x, y);
-        const dmg = mx > 0 ? Math.max(0, 1 - world.hp(x, y) / mx) : 0;
-        if (k === T.TOWN) continue; // the town paints its own buildings
-        if (k === T.SOLID) { if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts); continue; }
-        const cx = tx(x + 0.5), cy = ty(y + 0.5);
-        const j = dmg > 0 ? (Math.random() - 0.5) * ts * 0.06 * (0.5 + dmg) : 0;
-        const v = (hash(x, y, 1) * 3) | 0;
-        let img = null, size = ts * 1.32;
-        switch (k) {
-          case T.ORE: {
-            img = sp.ore[world.ore(x, y)][v];
-            const o = ORES[world.ore(x, y)];
-            if (o.glow) this.glows.push([x + 0.5, y + 0.5, 1.6, hexRgba(o.glow), 0.38 + Math.sin(t * 3 + x * 2 + y) * 0.1]);
-            break;
-          }
-          case T.HARD: img = sp.boulder[renderZone(x, y)][v]; size = ts * 1.15; break;
-          case T.TIME: img = art('block/timemachine') || sp.chest; size = ts * (1.45 + Math.sin(t * 5) * 0.08); this.glows.push([x + 0.5, y + 0.5, 3, 'rgba(110,235,255,', 0.75 + Math.sin(t * 6) * 0.2]); break;
-          case T.JACKPOT:
-            img = art('load/gem') || sp.chest; size = ts * (1.7 + Math.sin(t * 6) * 0.1);
-            this.glows.push([x + 0.5, y + 0.5, 3.6, 'rgba(255,240,150,', 0.8 + Math.sin(t * 7) * 0.2]);
-            this.drawTwinkle(g, cx + Math.sin(t * 2.3) * ts * 0.7, cy - ts * 0.5, ts * (0.22 + 0.12 * Math.sin(t * 9)));
-            this.drawTwinkle(g, cx - Math.cos(t * 3.1) * ts * 0.6, cy + ts * 0.4, ts * (0.18 + 0.1 * Math.cos(t * 8)));
-            break;
-          case T.CHEST: img = sp.chest; size = ts * 1.25; this.glows.push([x + 0.5, y + 0.5, 1.8, 'rgba(255,210,90,', 0.5 + Math.sin(t * 4 + x) * 0.12]); break;
-          case T.FUEL: img = sp.fuel; size = ts * 1.05; this.glows.push([x + 0.5, y + 0.5, 1.2, 'rgba(255,90,60,', 0.25]); break;
-          case T.GAS: img = sp.gas; size = ts * 1.1; this.glows.push([x + 0.5, y + 0.5, 1.5, 'rgba(170,255,90,', 0.32 + Math.sin(t * 3 + x) * 0.08]); break;
-          case T.MAGMA: {
-            const edge = world.type(x - 1, y) !== T.MAGMA || world.type(x + 1, y) !== T.MAGMA || world.type(x, y - 1) !== T.MAGMA || world.type(x, y + 1) !== T.MAGMA;
-            if (edge && ((x + y) & 1) === 0) this.glows.push([x + 0.5, y + 0.5, 1.7, 'rgba(255,120,30,', 0.55 + Math.sin(t * 2.3 + x * 1.7 + y) * 0.12]);
-            break;
-          }
-          case T.RELIC: img = sp.relic[world.ore(x, y)]; size = ts * 1.35 * (1 + Math.sin(t * 3) * 0.04); this.glows.push([x + 0.5, y + 0.5, 2.4, 'rgba(255,215,110,', 0.6 + Math.sin(t * 4) * 0.15]); break;
-        }
-        if (img) g.drawImage(img, cx - size / 2 + j, cy - size / 2 + j, size, size);
-        if (k === T.ORE) {
-          const tw = (t * 0.8 + hash(x, y, 9) * 10) % 3;
-          if (tw < 0.4) this.drawTwinkle(g, cx + ts * (hash(x, y, 10) - 0.5) * 0.6, cy + ts * (hash(x, y, 11) - 0.5) * 0.6, ts * 0.26 * Math.sin(tw / 0.4 * Math.PI));
-        }
-        if (dmg > 0) this.drawCracks(g, dmg, x, y, tx, ty, ts);
-      }
-    }
   }
 
   drawCracks(g, f, x, y, tx, ty, ts) {
@@ -776,6 +854,7 @@ export class Renderer {
   }
 
   drawTwinkle(g, x, y, r) {
+    if (this.tier >= 1) return;
     if (r <= 0) return;
     g.save(); g.globalCompositeOperation = 'lighter';
     g.fillStyle = 'rgba(255,255,255,0.95)';
@@ -832,12 +911,19 @@ export class Renderer {
     this.ropeAcc += Math.min(0.05, this.time - this.ropeLast);
     this.ropeLast = this.time;
     rope.feed(tip, reeling);
-    while (this.ropeAcc >= 1 / 90) { rope.step(1 / 90, tip, solid); this.ropeAcc -= 1 / 90; }
-    return rope.p.concat([tip]);
+    // the crossing check is the costly part (60 points squared): once per frame, not once per physics step
+    let stepped = false;
+    while (this.ropeAcc >= 1 / 90) { rope.step(1 / 90, tip, solid, false); this.ropeAcc -= 1 / 90; stepped = true; }
+    if (stepped) rope.untangle(tip, solid);
+    const out = this.ropePts || (this.ropePts = []);
+    const n = rope.p.length;
+    for (let i = 0; i < n; i++) out[i] = rope.p[i];
+    out[n] = tip; out.length = n + 1;
+    return out;
   }
 
   drawRunCable(game, g, tx, ty, ts) {
-    drawRopeAndWheel(this, g, tx, ty, ts, this.ropePoints(game, false));
+    drawRopeAndWheel(this, g, tx, ty, ts, this.tier >= 1 ? null : this.ropePoints(game, false));
   }
 
   drawRigCable(game, g, tx, ty, ts) {
@@ -849,6 +935,7 @@ export class Renderer {
 
   drawCable(game, g, tx, ty, ts) {
     if (!game.returnPath || !game.run) return;
+    if (this.tier >= 1) { drawRopeAndWheel(this, g, tx, ty, ts, null); return; }
     const points = this.ropePoints(game, true);
     if (drawRopeAndWheel(this, g, tx, ty, ts, points)) return;
     g.strokeStyle = OUTLINE; g.lineWidth = Math.max(2, ts * 0.07); g.lineJoin = 'round';
@@ -1233,7 +1320,7 @@ export class Renderer {
   drawLight(game, g, tx, ty, ts, camDepth) {
     const dark = Math.min(1, Math.max(0, (camDepth - 3) / 25)) * (0.28 + 0.34 * Math.min(1, camDepth / 520)) * (game.zoneDark ?? 1);
     if (dark <= 0.01) return;
-    const l = this.lg, k = 0.5;
+    const l = this.lg, k = this.lightK;
     l.globalCompositeOperation = 'source-over';
     l.clearRect(0, 0, this.light.width, this.light.height);
     l.fillStyle = `rgba(3,2,8,${dark})`;
@@ -1242,13 +1329,9 @@ export class Renderer {
     const d = game.drillPos;
     const cx = tx(d.x) * k, cy = ty(d.y) * k;
     const R = ts * k * 6;
-    let gr = l.createRadialGradient(cx, cy, R * 0.15, cx, cy, R);
+    const gr = l.createRadialGradient(cx, cy, R * 0.15, cx, cy, R);
     gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     l.fillStyle = gr; l.beginPath(); l.arc(cx, cy, R, 0, 7); l.fill();
-    const a = Math.PI / 2 - this.drillAng, cone = 0.55, CR = ts * k * 9;
-    gr = l.createRadialGradient(cx, cy, 0, cx, cy, CR);
-    gr.addColorStop(0, 'rgba(0,0,0,0.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    l.fillStyle = gr; l.beginPath(); l.moveTo(cx, cy); l.arc(cx, cy, CR, a - cone, a + cone); l.closePath(); l.fill();
     const hole = glowSprite('rgba(0,0,0,');
     for (const [x, y, r, col, a2] of this.glows) {
       const gx = tx(x) * k, gy = ty(y) * k, rr = r * ts * k;
@@ -1261,7 +1344,7 @@ export class Renderer {
   }
 
   drawGlows(g) {
-    if (!this.glows.length) return;
+    if (!this.glows.length || this.tier >= 1) return; // (the light layer still punches its holes from the same list)
     g.save(); g.globalCompositeOperation = 'lighter';
     const ts = this.ts, ox = this.ox, oy = this.oy;
     for (const [x, y, r, col, a] of this.glows) {
@@ -1274,6 +1357,7 @@ export class Renderer {
   }
 
   drawVignette(g, f) {
+    if (this.tier >= 1) return;
     if (!this.vig || this.vig.w !== this.W || this.vig.h !== this.H) {
       const c = document.createElement('canvas'); c.width = this.W; c.height = this.H;
       const x = c.getContext('2d');
