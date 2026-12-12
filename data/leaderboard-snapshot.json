@@ -1,545 +1,663 @@
 {
   "source": "https://speed-miner-leaderboard.hyperg8.workers.dev",
-  "fetchedAt": 1796152763524,
-  "updatedAt": 1796152763425,
-  "total": 89,
+  "fetchedAt": 1797116450373,
+  "updatedAt": 1797116450269,
+  "total": 151,
   "entries": [
     {
       "rank": 1,
+      "name": "Pebble740338",
+      "score": 6011,
+      "flair": 6
+    },
+    {
+      "rank": 2,
+      "name": "Driller556893",
+      "score": 2837,
+      "flair": 4
+    },
+    {
+      "rank": 3,
+      "name": "Granite777417",
+      "score": 2400,
+      "flair": 3
+    },
+    {
+      "rank": 4,
+      "name": "Cobalt443695",
+      "score": 1508,
+      "flair": 2
+    },
+    {
+      "rank": 5,
+      "name": "Driller488960",
+      "score": 1490,
+      "flair": 2
+    },
+    {
+      "rank": 6,
+      "name": "Digger569456",
+      "score": 1480,
+      "flair": 2
+    },
+    {
+      "rank": 7,
+      "name": "Gemcutter651883",
+      "score": 1397,
+      "flair": 2
+    },
+    {
+      "rank": 8,
+      "name": "Pebble271045",
+      "score": 1365,
+      "flair": 2
+    },
+    {
+      "rank": 9,
+      "name": "Miner641102",
+      "score": 1353,
+      "flair": 2
+    },
+    {
+      "rank": 10,
+      "name": "Tunneler802709",
+      "score": 1325,
+      "flair": 2
+    },
+    {
+      "rank": 11,
+      "name": "Pebble106098",
+      "score": 1264,
+      "flair": 2
+    },
+    {
+      "rank": 12,
+      "name": "Nugget321970",
+      "score": 1254,
+      "flair": 2
+    },
+    {
+      "rank": 13,
+      "name": "Quartz749703",
+      "score": 1218,
+      "flair": 2
+    },
+    {
+      "rank": 14,
       "name": "Driller492554",
       "score": 964,
       "flair": 2
     },
     {
-      "rank": 2,
+      "rank": 15,
       "name": "Quartz154844",
       "score": 782,
       "flair": 2
     },
     {
-      "rank": 3,
+      "rank": 16,
       "name": "Boulder867971",
       "score": 650,
       "flair": 2
     },
     {
-      "rank": 4,
+      "rank": 17,
+      "name": "Pebble966048",
+      "score": 637,
+      "flair": 1
+    },
+    {
+      "rank": 18,
+      "name": "Gemcutter416661",
+      "score": 611,
+      "flair": 1
+    },
+    {
+      "rank": 19,
+      "name": "Pebble458367",
+      "score": 604,
+      "flair": 2
+    },
+    {
+      "rank": 20,
       "name": "Pebble144604",
       "score": 591,
       "flair": 2
     },
     {
-      "rank": 5,
-      "name": "Miner641102",
-      "score": 547,
+      "rank": 21,
+      "name": "Digger445300",
+      "score": 573,
+      "flair": 1
+    },
+    {
+      "rank": 22,
+      "name": "Digger995853",
+      "score": 571,
       "flair": 2
     },
     {
-      "rank": 6,
+      "rank": 23,
       "name": "Boulder252563",
       "score": 544,
       "flair": 1
     },
     {
-      "rank": 7,
+      "rank": 24,
       "name": "Nugget691360",
       "score": 533,
       "flair": 1
     },
     {
-      "rank": 8,
+      "rank": 25,
       "name": "Tunneler941304",
       "score": 505,
       "flair": 1
     },
     {
-      "rank": 9,
+      "rank": 26,
       "name": "Shovel338240",
       "score": 496,
       "flair": 1
     },
     {
-      "rank": 10,
+      "rank": 27,
+      "name": "Digger271317",
+      "score": 444,
+      "flair": 1
+    },
+    {
+      "rank": 28,
+      "name": "Digger564999",
+      "score": 421,
+      "flair": 1
+    },
+    {
+      "rank": 29,
+      "name": "Nugget369269",
+      "score": 379,
+      "flair": 1
+    },
+    {
+      "rank": 30,
       "name": "Miner576959",
       "score": 370,
       "flair": 1
     },
     {
-      "rank": 11,
+      "rank": 31,
+      "name": "Shovel591402",
+      "score": 354,
+      "flair": 1
+    },
+    {
+      "rank": 32,
       "name": "Quartz931642",
       "score": 352,
       "flair": 1
     },
     {
-      "rank": 12,
+      "rank": 33,
       "name": "Nugget872884",
       "score": 337,
       "flair": 1
     },
     {
-      "rank": 13,
+      "rank": 34,
+      "name": "Pebble369882",
+      "score": 336,
+      "flair": 1
+    },
+    {
+      "rank": 35,
       "name": "Boulder421612",
       "score": 330,
       "flair": 1
     },
     {
-      "rank": 14,
+      "rank": 36,
+      "name": "Pebble496858",
+      "score": 285,
+      "flair": 1
+    },
+    {
+      "rank": 37,
       "name": "Shovel925893",
       "score": 280,
       "flair": 1
     },
     {
-      "rank": 15,
+      "rank": 38,
+      "name": "Boulder340915",
+      "score": 268,
+      "flair": 1
+    },
+    {
+      "rank": 39,
       "name": "Granite164974",
       "score": 204,
       "flair": 1
     },
     {
-      "rank": 16,
+      "rank": 40,
       "name": "Gemcutter940248",
       "score": 177,
       "flair": 1
     },
     {
-      "rank": 17,
+      "rank": 41,
       "name": "Quartz492294",
       "score": 172,
       "flair": 1
     },
     {
-      "rank": 18,
+      "rank": 42,
       "name": "Miner636723",
       "score": 169,
       "flair": 1
     },
     {
-      "rank": 19,
+      "rank": 43,
       "name": "Gemcutter952434",
       "score": 141,
       "flair": 1
     },
     {
-      "rank": 20,
+      "rank": 44,
+      "name": "Shovel454688",
+      "score": 137,
+      "flair": 1
+    },
+    {
+      "rank": 45,
       "name": "Quartz618812",
       "score": 133,
       "flair": 1
     },
     {
-      "rank": 21,
+      "rank": 46,
       "name": "Miner809206",
       "score": 131,
       "flair": 1
     },
     {
-      "rank": 22,
+      "rank": 47,
       "name": "Miner100828",
       "score": 130,
       "flair": 1
     },
     {
-      "rank": 23,
+      "rank": 47,
+      "name": "Tunneler865136",
+      "score": 130,
+      "flair": 1
+    },
+    {
+      "rank": 49,
       "name": "Nugget302671",
       "score": 125,
       "flair": 1
     },
     {
-      "rank": 24,
+      "rank": 50,
       "name": "Miner742368",
       "score": 123,
       "flair": 1
     },
     {
-      "rank": 25,
+      "rank": 51,
+      "name": "Boulder977048",
+      "score": 120,
+      "flair": 1
+    },
+    {
+      "rank": 52,
       "name": "Miner285660",
       "score": 118,
       "flair": 1
     },
     {
-      "rank": 26,
+      "rank": 52,
+      "name": "Driller435538",
+      "score": 118,
+      "flair": 1
+    },
+    {
+      "rank": 54,
+      "name": "Granite304724",
+      "score": 117,
+      "flair": 1
+    },
+    {
+      "rank": 55,
       "name": "Shovel952226",
       "score": 112,
       "flair": 1
     },
     {
-      "rank": 27,
+      "rank": 55,
+      "name": "Quartz322264",
+      "score": 112,
+      "flair": 1
+    },
+    {
+      "rank": 57,
+      "name": "Nugget243084",
+      "score": 110,
+      "flair": 1
+    },
+    {
+      "rank": 58,
       "name": "Shovel617472",
       "score": 107,
       "flair": 1
     },
     {
-      "rank": 27,
+      "rank": 58,
       "name": "Digger904525",
       "score": 107,
       "flair": 1
     },
     {
-      "rank": 29,
+      "rank": 60,
+      "name": "Boulder418819",
+      "score": 105,
+      "flair": 1
+    },
+    {
+      "rank": 61,
+      "name": "Digger308519",
+      "score": 104,
+      "flair": 1
+    },
+    {
+      "rank": 62,
       "name": "Pebble178204",
       "score": 101,
       "flair": 1
     },
     {
-      "rank": 30,
+      "rank": 63,
       "name": "Nugget351004",
       "score": 99,
       "flair": 1
     },
     {
-      "rank": 31,
+      "rank": 64,
       "name": "Granite402327",
       "score": 98,
       "flair": 1
     },
     {
-      "rank": 32,
+      "rank": 64,
+      "name": "Driller749529",
+      "score": 98,
+      "flair": 1
+    },
+    {
+      "rank": 66,
       "name": "Granite730566",
       "score": 97,
       "flair": 1
     },
     {
-      "rank": 33,
+      "rank": 66,
+      "name": "Gemcutter674352",
+      "score": 97,
+      "flair": 1
+    },
+    {
+      "rank": 68,
+      "name": "Gemcutter877094",
+      "score": 96,
+      "flair": 1
+    },
+    {
+      "rank": 69,
       "name": "Quartz746925",
       "score": 95,
       "flair": 1
     },
     {
-      "rank": 33,
+      "rank": 69,
       "name": "Boulder207716",
       "score": 95,
       "flair": 1
     },
     {
-      "rank": 35,
+      "rank": 69,
+      "name": "Cobalt301310",
+      "score": 95,
+      "flair": 1
+    },
+    {
+      "rank": 69,
+      "name": "Nugget936402",
+      "score": 95,
+      "flair": 1
+    },
+    {
+      "rank": 73,
       "name": "Pebble229277",
       "score": 94,
       "flair": 1
     },
     {
-      "rank": 36,
+      "rank": 73,
+      "name": "Shovel934142",
+      "score": 94,
+      "flair": 1
+    },
+    {
+      "rank": 75,
       "name": "Gemcutter266657",
       "score": 92,
       "flair": 1
     },
     {
-      "rank": 37,
+      "rank": 76,
+      "name": "Driller720355",
+      "score": 90,
+      "flair": 1
+    },
+    {
+      "rank": 77,
       "name": "Gemcutter651530",
       "score": 86,
       "flair": 1
     },
     {
-      "rank": 38,
+      "rank": 77,
+      "name": "Nugget258086",
+      "score": 86,
+      "flair": 1
+    },
+    {
+      "rank": 79,
       "name": "Nugget815699",
       "score": 85,
       "flair": 1
     },
     {
-      "rank": 39,
+      "rank": 80,
       "name": "Tunneler115387",
       "score": 84,
       "flair": 1
     },
     {
-      "rank": 40,
+      "rank": 80,
+      "name": "Nugget350599",
+      "score": 84,
+      "flair": 1
+    },
+    {
+      "rank": 82,
+      "name": "Shovel507217",
+      "score": 82,
+      "flair": 1
+    },
+    {
+      "rank": 83,
       "name": "Digger641750",
       "score": 81,
       "flair": 1
     },
     {
-      "rank": 40,
+      "rank": 83,
       "name": "Pebble423654",
       "score": 81,
       "flair": 1
     },
     {
-      "rank": 40,
+      "rank": 83,
       "name": "Driller326740",
       "score": 81,
       "flair": 1
     },
     {
-      "rank": 43,
+      "rank": 83,
+      "name": "Quartz173384",
+      "score": 81,
+      "flair": 1
+    },
+    {
+      "rank": 83,
+      "name": "Pebble484731",
+      "score": 81,
+      "flair": 1
+    },
+    {
+      "rank": 83,
+      "name": "Nugget915899",
+      "score": 81,
+      "flair": 1
+    },
+    {
+      "rank": 89,
+      "name": "Gemcutter830013",
+      "score": 80,
+      "flair": 1
+    },
+    {
+      "rank": 89,
+      "name": "Tunneler499689",
+      "score": 80,
+      "flair": 1
+    },
+    {
+      "rank": 91,
       "name": "Nugget997642",
       "score": 77,
       "flair": 1
     },
     {
-      "rank": 43,
+      "rank": 91,
       "name": "Shovel208975",
       "score": 77,
       "flair": 1
     },
     {
-      "rank": 43,
+      "rank": 91,
       "name": "Boulder135437",
       "score": 77,
       "flair": 1
     },
     {
-      "rank": 43,
+      "rank": 91,
       "name": "Shovel881321",
       "score": 77,
       "flair": 1
     },
     {
-      "rank": 47,
+      "rank": 95,
       "name": "Shovel398912",
       "score": 75,
       "flair": 1
     },
     {
-      "rank": 48,
+      "rank": 96,
       "name": "Granite806796",
       "score": 72,
       "flair": 1
     },
     {
-      "rank": 49,
+      "rank": 97,
       "name": "Nugget759119",
       "score": 70,
       "flair": 1
     },
     {
-      "rank": 49,
+      "rank": 97,
       "name": "Cobalt182061",
       "score": 70,
       "flair": 1
     },
     {
-      "rank": 51,
+      "rank": 99,
+      "name": "Quartz668814",
+      "score": 69,
+      "flair": 1
+    },
+    {
+      "rank": 100,
       "name": "Miner964213",
       "score": 66,
-      "flair": 1
-    },
-    {
-      "rank": 52,
-      "name": "Digger736355",
-      "score": 65,
-      "flair": 1
-    },
-    {
-      "rank": 52,
-      "name": "Driller101390",
-      "score": 65,
-      "flair": 1
-    },
-    {
-      "rank": 54,
-      "name": "Digger833353",
-      "score": 64,
-      "flair": 1
-    },
-    {
-      "rank": 54,
-      "name": "Gemcutter172824",
-      "score": 64,
-      "flair": 1
-    },
-    {
-      "rank": 56,
-      "name": "Shovel598022",
-      "score": 63,
-      "flair": 1
-    },
-    {
-      "rank": 57,
-      "name": "Pebble866918",
-      "score": 62,
-      "flair": 1
-    },
-    {
-      "rank": 58,
-      "name": "Miner281788",
-      "score": 61,
-      "flair": 1
-    },
-    {
-      "rank": 58,
-      "name": "Pebble699391",
-      "score": 61,
-      "flair": 1
-    },
-    {
-      "rank": 58,
-      "name": "Pebble938402",
-      "score": 61,
-      "flair": 1
-    },
-    {
-      "rank": 61,
-      "name": "Digger720098",
-      "score": 60,
-      "flair": 1
-    },
-    {
-      "rank": 61,
-      "name": "Miner413252",
-      "score": 60,
-      "flair": 1
-    },
-    {
-      "rank": 63,
-      "name": "Driller400452",
-      "score": 57,
-      "flair": 1
-    },
-    {
-      "rank": 63,
-      "name": "Cobalt414732",
-      "score": 57,
-      "flair": 1
-    },
-    {
-      "rank": 65,
-      "name": "Shovel770164",
-      "score": 56,
-      "flair": 1
-    },
-    {
-      "rank": 65,
-      "name": "Miner812839",
-      "score": 56,
-      "flair": 1
-    },
-    {
-      "rank": 67,
-      "name": "Nugget242802",
-      "score": 54,
-      "flair": 1
-    },
-    {
-      "rank": 68,
-      "name": "Boulder306226",
-      "score": 53,
-      "flair": 1
-    },
-    {
-      "rank": 69,
-      "name": "Quartz369221",
-      "score": 52,
-      "flair": 1
-    },
-    {
-      "rank": 69,
-      "name": "Miner350619",
-      "score": 52,
-      "flair": 1
-    },
-    {
-      "rank": 71,
-      "name": "Tunneler423635",
-      "score": 51,
-      "flair": 1
-    },
-    {
-      "rank": 71,
-      "name": "Digger502594",
-      "score": 51,
-      "flair": 1
-    },
-    {
-      "rank": 71,
-      "name": "Cobalt686204",
-      "score": 51,
-      "flair": 1
-    },
-    {
-      "rank": 74,
-      "name": "Miner221393",
-      "score": 50,
-      "flair": 1
-    },
-    {
-      "rank": 75,
-      "name": "Pebble354475",
-      "score": 49,
-      "flair": 1
-    },
-    {
-      "rank": 76,
-      "name": "Tunneler106988",
-      "score": 48,
-      "flair": 1
-    },
-    {
-      "rank": 77,
-      "name": "Pebble371395",
-      "score": 47,
-      "flair": 1
-    },
-    {
-      "rank": 78,
-      "name": "Cobalt101331",
-      "score": 46,
-      "flair": 1
-    },
-    {
-      "rank": 79,
-      "name": "Tunneler991749",
-      "score": 45,
-      "flair": 1
-    },
-    {
-      "rank": 79,
-      "name": "Driller946207",
-      "score": 45,
-      "flair": 1
-    },
-    {
-      "rank": 81,
-      "name": "Gemcutter194704",
-      "score": 44,
-      "flair": 1
-    },
-    {
-      "rank": 82,
-      "name": "Nugget602363",
-      "score": 43,
-      "flair": 1
-    },
-    {
-      "rank": 83,
-      "name": "Quartz950162",
-      "score": 42,
-      "flair": 1
-    },
-    {
-      "rank": 84,
-      "name": "Nugget448688",
-      "score": 41,
-      "flair": 1
-    },
-    {
-      "rank": 85,
-      "name": "Boulder858986",
-      "score": 40,
-      "flair": 1
-    },
-    {
-      "rank": 85,
-      "name": "Digger117153",
-      "score": 40,
-      "flair": 1
-    },
-    {
-      "rank": 87,
-      "name": "Quartz441466",
-      "score": 32,
-      "flair": 1
-    },
-    {
-      "rank": 87,
-      "name": "Pebble975140",
-      "score": 32,
-      "flair": 1
-    },
-    {
-      "rank": 89,
-      "name": "Driller755139",
-      "score": 9,
       "flair": 1
     }
   ],
   "dist": [
+    [
+      6011,
+      1
+    ],
+    [
+      2837,
+      1
+    ],
+    [
+      2400,
+      1
+    ],
+    [
+      1508,
+      1
+    ],
+    [
+      1490,
+      1
+    ],
+    [
+      1480,
+      1
+    ],
+    [
+      1397,
+      1
+    ],
+    [
+      1365,
+      1
+    ],
+    [
+      1353,
+      1
+    ],
+    [
+      1325,
+      1
+    ],
+    [
+      1264,
+      1
+    ],
+    [
+      1254,
+      1
+    ],
+    [
+      1218,
+      1
+    ],
     [
       964,
       1
@@ -553,11 +671,27 @@
       1
     ],
     [
+      637,
+      1
+    ],
+    [
+      611,
+      1
+    ],
+    [
+      604,
+      1
+    ],
+    [
       591,
       1
     ],
     [
-      547,
+      573,
+      1
+    ],
+    [
+      571,
       1
     ],
     [
@@ -577,7 +711,23 @@
       1
     ],
     [
+      444,
+      1
+    ],
+    [
+      421,
+      1
+    ],
+    [
+      379,
+      1
+    ],
+    [
       370,
+      1
+    ],
+    [
+      354,
       1
     ],
     [
@@ -589,11 +739,23 @@
       1
     ],
     [
+      336,
+      1
+    ],
+    [
       330,
       1
     ],
     [
+      285,
+      1
+    ],
+    [
       280,
+      1
+    ],
+    [
+      268,
       1
     ],
     [
@@ -617,6 +779,10 @@
       1
     ],
     [
+      137,
+      1
+    ],
+    [
       133,
       1
     ],
@@ -626,7 +792,7 @@
     ],
     [
       130,
-      1
+      2
     ],
     [
       125,
@@ -637,16 +803,36 @@
       1
     ],
     [
+      120,
+      1
+    ],
+    [
       118,
+      2
+    ],
+    [
+      117,
       1
     ],
     [
       112,
+      2
+    ],
+    [
+      110,
       1
     ],
     [
       107,
       2
+    ],
+    [
+      105,
+      1
+    ],
+    [
+      104,
+      1
     ],
     [
       101,
@@ -658,27 +844,35 @@
     ],
     [
       98,
-      1
+      2
     ],
     [
       97,
+      2
+    ],
+    [
+      96,
       1
     ],
     [
       95,
-      2
+      4
     ],
     [
       94,
-      1
+      2
     ],
     [
       92,
       1
     ],
     [
-      86,
+      90,
       1
+    ],
+    [
+      86,
+      2
     ],
     [
       85,
@@ -686,11 +880,19 @@
     ],
     [
       84,
+      2
+    ],
+    [
+      82,
       1
     ],
     [
       81,
-      3
+      6
+    ],
+    [
+      80,
+      2
     ],
     [
       77,
@@ -709,12 +911,16 @@
       2
     ],
     [
-      66,
+      69,
       1
     ],
     [
-      65,
+      66,
       2
+    ],
+    [
+      65,
+      3
     ],
     [
       64,
@@ -722,7 +928,7 @@
     ],
     [
       63,
-      1
+      2
     ],
     [
       62,
@@ -730,7 +936,7 @@
     ],
     [
       61,
-      3
+      5
     ],
     [
       60,
@@ -742,11 +948,11 @@
     ],
     [
       56,
-      2
+      3
     ],
     [
       54,
-      1
+      2
     ],
     [
       53,
@@ -774,7 +980,7 @@
     ],
     [
       47,
-      1
+      2
     ],
     [
       46,
@@ -805,11 +1011,31 @@
       2
     ],
     [
+      37,
+      1
+    ],
+    [
       32,
       2
     ],
     [
+      17,
+      1
+    ],
+    [
+      14,
+      1
+    ],
+    [
       9,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      4,
       1
     ]
   ]

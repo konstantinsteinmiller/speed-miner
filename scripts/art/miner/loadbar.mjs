@@ -15,9 +15,11 @@ const out = (n) => join(root, 'public/images/brand', `load-${n}.webp`)
 // sized for a high-density phone (the bar is up to 400 css px wide), never beyond what was painted
 const webp = { quality: 80, alphaQuality: 90, effort: 6 }
 
-await sharp(art('load/frame')).resize({ width: 760 }).sharpen({ sigma: 1.1, m1: 1, m2: 2.4 }).webp(webp).toFile(out('frame'))
-await sharp(art('load/stone')).resize({ width: 760, kernel: 'lanczos3' }).sharpen({ sigma: 1.1, m1: 1, m2: 2.4 }).webp(webp).toFile(out('stone'))
-await sharp(art('load/gem')).resize({ width: 180 }).webp(webp).toFile(out('gem'))
+// a phone at 3x draws the bar ~1000-1200 device px wide: upscale here with lanczos + unsharp rather than leave the
+// browser to stretch a 760 px picture bilinearly (that read soft on a phone)
+await sharp(art('load/frame')).resize({ width: 1216, kernel: 'lanczos3' }).sharpen({ sigma: 1.2, m1: 1, m2: 2.6 }).webp(webp).toFile(out('frame'))
+await sharp(art('load/stone')).resize({ width: 1216, kernel: 'lanczos3' }).sharpen({ sigma: 1.2, m1: 1, m2: 2.6 }).webp(webp).toFile(out('stone'))
+await sharp(art('load/gem')).resize({ width: 300, kernel: 'lanczos3' }).sharpen({ sigma: 0.8, m1: 0.8, m2: 2 }).webp(webp).toFile(out('gem'))
 
 // eight boring frames, each turned a quarter so the bit points right
 const sheet = await sharp(art('headanim/driller')).metadata()
