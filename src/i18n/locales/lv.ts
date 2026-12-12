@@ -64,6 +64,7 @@ export default {
     'drill': "URBJ!",
     'upgrades': "Uzlabojumi",
     'max': "MAKS",
+    'adUpgrade': "Uzlabot",
     'level': "Līm.",
     'collection': "Kolekcija",
     'collectionBonus': "Katrs atradums: +4 % visiem pārdevumiem. Katrs pilns komplekts: +15 %.",

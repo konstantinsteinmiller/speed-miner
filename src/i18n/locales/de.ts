@@ -64,6 +64,7 @@ export default {
     'drill': "BOHREN!",
     'upgrades': "Upgrades",
     'max': "MAX",
+    'adUpgrade': "Upgrade",
     'level': "St.",
     'collection': "Sammlung",
     'collectionBonus': "Jeder Fund: +4 % auf alle Verkäufe. Jedes volle Set: +15 %.",

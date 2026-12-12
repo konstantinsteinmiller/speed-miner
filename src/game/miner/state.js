@@ -15,6 +15,7 @@ export function newState() {
     metres: 0,          // the records of the planets left behind, added up (see lifetimeMetres)
     runs: 0,
     lastFull: false,    // the last dive filled the cargo bay
+    adUpRun: 0,         // the run whose finish already paid its one video upgrade (see adUpgradeOpen)
     winchTold: false,   // the winch lesson has been given
     relics: [],
     prestige: 0,
@@ -63,6 +64,7 @@ export function sanitize(s) {
   if (!out.machines.includes(out.machine)) out.machine = 'driller';
   out.money = Number.isFinite(out.money) ? Math.max(0, out.money) : 0;
   out.rushTokens = Math.max(0, Math.min(9, out.rushTokens | 0));
+  out.adUpRun = Math.max(0, Math.min(out.runs | 0, out.adUpRun | 0));
   out.shards = Number.isFinite(out.shards) ? Math.max(0, out.shards | 0) : 0;
   out.bestEver = Math.max(out.bestEver || 0, out.best || 0);
   // saves from before the sum existed: every planet left behind was dug at least to its goal
@@ -169,6 +171,30 @@ export function buy(s, id) {
   if (s.money < c) return false;
   s.money -= c;
   s.levels[id] = L + 1;
+  return true;
+}
+
+/**
+ * Every finished dive pays for one upgrade by video, on a row the player cannot afford yet. `runs` counts the dive the
+ * moment it starts, and the workshop only opens between dives, so "this dive's video is unspent" is adUpRun < runs.
+ */
+export function adUpgradeOpen(s) {
+  return (s.runs | 0) > 0 && (s.adUpRun | 0) < (s.runs | 0);
+}
+
+/** May the video pay for this upgrade: one is left for this dive, the upgrade is not maxed and the coins are short. */
+export function canAdUpgrade(s, id) {
+  const u = UPGRADES.find(u => u.id === id);
+  if (!u || !adUpgradeOpen(s)) return false;
+  const L = s.levels[id];
+  return L < u.max && s.money < upgradeCost(u, L);
+}
+
+/** The level the video paid for: no coins change hands, and this dive's video is spent. */
+export function adUpgrade(s, id) {
+  if (!canAdUpgrade(s, id)) return false;
+  s.levels[id] += 1;
+  s.adUpRun = s.runs | 0;
   return true;
 }
 

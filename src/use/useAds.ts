@@ -56,6 +56,9 @@ const dlog = (...args: unknown[]): void => {
 
 export const adProviderName = provider.name
 /**
+ * QUIET PERIOD — REWARDED IS EXEMPT: a rewarded video only ever plays because the player pressed a button that says so, so its buttons
+ * show and work from the first second. Everything below applies to the ads the game opens by itself (interstitial, break, first-load).
+ *
  * QUIET PERIOD: no ad request of any kind (rewarded, interstitial, first-load, break, welcome-back x2, free playtest grant) leaves the game
  * during the first AD_QUIET_MS of PLAY (see `useAdQuiet`: a clock that only runs while the player has acted and the game is unpaused).
  * Every placement funnels through `showRewardedAd` / `showMidgameAd`, so this one gate covers all of them, whatever calls in.
@@ -78,7 +81,7 @@ export const isAdsReady = computed(() => provider.isReady.value)
 // same UX as a no-fill SDK state. Anti-abuse for kids audience: caps
 // the watch-only reward farming pattern.
 export const isRewardedReady = computed(() =>
-  provider.isRewardedReady.value && !isRewardedThrottled.value && !adsQuiet.value
+  provider.isRewardedReady.value && !isRewardedThrottled.value
 )
 export const isInterstitialReady = computed(() => provider.isInterstitialReady.value)
 /** True once the active ad provider has detected a browser-extension
@@ -127,7 +130,6 @@ export const dismissAdsBlockedModal = (): void => {
 export const initAds = (): Promise<void> => provider.init()
 
 export const showRewardedAd = async (opts?: AdCallOpts): Promise<boolean> => {
-  if (quietBlocks(opts)) { dlog(`${TAG} ⏭ rewarded BLOCKED — quiet period`); return false }
   // Throttle gate: refuse the SDK call once the player has burned
   // their 10-min budget. Returning `false` here matches the
   // contract callers already handle (no grant). The reward UI is

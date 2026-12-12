@@ -1,6 +1,7 @@
 // ─── Ad quiet period: no ad of any kind until the player has really played ───
 //
-// The first AD_QUIET_MS of PLAY are ad-free: no rewarded break, no interstitial, no first-load ad, no welcome-back x2.
+// The first AD_QUIET_MS of PLAY have no ad the game opens by itself: no interstitial, no first-load ad. Rewarded videos are exempt
+// (useAds.ts, pokiPlugin.ts): one only plays because the player pressed a button that says a video follows.
 //
 // Two portals' review asks for the opposite, so the rule is per build:
 //   • GameMonetize ("Ads should be shown the first time after the game loads"): no quiet period at all (EARLY_ADS);

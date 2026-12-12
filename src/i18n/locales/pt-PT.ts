@@ -64,6 +64,7 @@ export default {
     'drill': "PERFURAR!",
     'upgrades': "Melhorias",
     'max': "MÁX",
+    'adUpgrade': "Melhorar",
     'level': "Nv.",
     'collection': "Coleção",
     'collectionBonus': "Cada achado: +4% nas vendas. Cada conjunto completo: +15%.",

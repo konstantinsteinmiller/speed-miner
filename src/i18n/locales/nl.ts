@@ -64,6 +64,7 @@ export default {
     'drill': "BOREN!",
     'upgrades': "Upgrades",
     'max': "MAX",
+    'adUpgrade': "Upgrade",
     'level': "Nv.",
     'collection': "Collectie",
     'collectionBonus': "Elke vondst: +4% op verkopen. Elke volle set: +15%.",

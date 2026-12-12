@@ -64,6 +64,7 @@ export default {
     'drill': "BORU!",
     'upgrades': "Plibonigoj",
     'max': "MAKS",
+    'adUpgrade': "Plibonigi",
     'level': "Niv",
     'collection': "Kolekto",
     'collectionBonus': "Ĉiu trovaĵo: +4% al ĉiuj vendoj. Ĉiu plena aro: +15%.",

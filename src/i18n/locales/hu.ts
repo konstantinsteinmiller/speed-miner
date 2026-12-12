@@ -64,6 +64,7 @@ export default {
     'drill': "FÚRJ!",
     'upgrades': "Fejlesztések",
     'max': "MAX",
+    'adUpgrade': "Fejlesztés",
     'level': "Szt",
     'collection': "Gyűjtemény",
     'collectionBonus': "Minden lelet: +4% minden eladásra. Minden teljes sorozat: +15%.",

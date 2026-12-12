@@ -64,6 +64,7 @@ export default {
     'drill': "BOR!",
     'upgrades': "Oppgraderinger",
     'max': "MAKS",
+    'adUpgrade': "Oppgrader",
     'level': "Nivå",
     'collection': "Samling",
     'collectionBonus': "Hvert funn: +4 % på alt salg. Hvert komplette sett: +15 %.",

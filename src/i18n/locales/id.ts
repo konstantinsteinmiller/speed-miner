@@ -64,6 +64,7 @@ export default {
     'drill': "BOR!",
     'upgrades': "Peningkatan",
     'max': "MAKS",
+    'adUpgrade': "Tingkatkan",
     'level': "Lv",
     'collection': "Koleksi",
     'collectionBonus': "Tiap temuan: +4% di semua penjualan. Tiap set lengkap: +15%.",

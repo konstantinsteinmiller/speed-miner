@@ -64,6 +64,7 @@ export default {
     'drill': "FORADA!",
     'upgrades': "Millores",
     'max': "MÀX",
+    'adUpgrade': "Millora",
     'level': "Nv",
     'collection': "Col·lecció",
     'collectionBonus': "Cada troballa: +4% a totes les vendes. Cada joc complet: +15%.",

@@ -64,6 +64,7 @@ export default {
     'drill': "ขุด!",
     'upgrades': "อัปเกรด",
     'max': "สูงสุด",
+    'adUpgrade': "อัปเกรด",
     'level': "เลเวล",
     'collection': "คอลเลกชัน",
     'collectionBonus': "ของที่พบแต่ละชิ้น: ขายได้ +4% ทุกอย่าง ครบชุดแต่ละชุด: +15%",

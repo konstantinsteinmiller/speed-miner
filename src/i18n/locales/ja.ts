@@ -64,6 +64,7 @@ export default {
     'drill': "掘れ!",
     'upgrades': "アップグレード",
     'max': "MAX",
+    'adUpgrade': "強化",
     'level': "Lv",
     'collection': "コレクション",
     'collectionBonus': "発見物ごとに全売上+4%。セットを完成させるごとに+15%。",

@@ -55,7 +55,7 @@ onMounted(() => {
     save: (s: object) => saveMiner(s),
     isPaused: () => isGamePaused.value,
     onPhase: (phase: string) => setDuelActive(phase === 'playing'),
-    onPlayTime: (dt: number) => { if (dt > 0) tickBreakInterstitial(dt) },
+    onPlayTime: (dt: number, drilling: boolean) => tickBreakInterstitial(dt, drilling),
     rewardedReady: () => isRewardedReady.value,
     rewarded: () => showRewardedAd(),
     resultBreak: () => playResultInterstitial(),

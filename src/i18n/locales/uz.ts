@@ -64,6 +64,7 @@ export default {
     'drill': "BURG'ULA!",
     'upgrades': "Yaxshilashlar",
     'max': "MAKS",
+    'adUpgrade': "Yaxshilash",
     'level': "Dar.",
     'collection': "To'plam",
     'collectionBonus': "Har bir topilma: barcha sotuvlarga +4%. Har bir to'liq to'plam: +15%.",

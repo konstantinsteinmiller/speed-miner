@@ -552,9 +552,8 @@ export const showRewardedAdPoki = async (
 ): Promise<boolean> => {
   const sdk = getSdk()
   if (!sdk || !isPokiSdkActive.value) return false
-  // LAST LINE OF DEFENCE, see `showMidgameAdPoki`: a Poki playtest recording must never open on a "Rewarded Break". Resolves `false`
-  // (no reward, no ad) exactly like a no-fill, and there is deliberately no `debug` escape hatch on this platform.
-  if (isAdQuiet()) return false
+  // (No quiet-period check here, unlike `showMidgameAdPoki`: a rewarded break only opens because the player pressed a button that says
+  // a video follows, so it is allowed from the first second.)
   try {
     return await sdk.rewardedBreak({
       size,

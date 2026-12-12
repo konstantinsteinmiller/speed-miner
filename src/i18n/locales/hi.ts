@@ -64,6 +64,7 @@ export default {
     'drill': "ड्रिल!",
     'upgrades': "अपग्रेड",
     'max': "अधिकतम",
+    'adUpgrade': "अपग्रेड",
     'level': "लेवल",
     'collection': "संग्रह",
     'collectionBonus': "हर खोज पर सभी बिक्री में +4%। हर पूरा सेट: +15%।",

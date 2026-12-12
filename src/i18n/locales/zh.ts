@@ -64,6 +64,7 @@ export default {
     'drill': "钻!",
     'upgrades': "升级",
     'max': "满级",
+    'adUpgrade': "升级",
     'level': "等级",
     'collection': "收藏",
     'collectionBonus': "每件发现物:所有出售 +4%。每套完整收藏:+15%。",

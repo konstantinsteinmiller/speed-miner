@@ -10,7 +10,7 @@
 //   load() / save(state)        the save blob's `miner` key (never localStorage directly)
 //   isPaused()                  ads, hidden tab, platform pause or an open modal
 //   onPhase('playing'|'idle')   portal gameplayStart/Stop
-//   onPlayTime(dt)              active-play clock for the break interstitial cadence
+//   onPlayTime(dt, drilling)    unpaused game time for the break interstitial cadence (the first ad counts all of it)
 //   rewardedReady() / rewarded()  rewarded ad availability / show (resolves true when granted)
 //   resultBreak()               the midgame break, played BEFORE the result card
 //   onHappy()                   portal "happy moment"
@@ -42,7 +42,7 @@ import { drawPlanetGlobe } from './sprites2.js'
 import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore, settleBore } from './oneButton.js'
 import { createTeachGate } from './teachGate.js'
 import { FpsWatch, MAX_TIER, TIER2_DPR, initialTier, isMediumDevice, quality, rememberTier } from './quality.js'
-import { newState, sanitize, stats, rigPerMin, buy, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
+import { newState, sanitize, stats, rigPerMin, buy, adUpgrade, canAdUpgrade, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
   checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin, grantMachines, lifetimeMetres } from './state.js'
 
 // slow motion runs the simulation at this rate; the town's break-in holds it for TOWN_SLOWMO real seconds
@@ -442,6 +442,24 @@ export class Game {
     }
     this.audio.deny()
     return false
+  }
+
+  /** The coins are short: a rewarded video pays for this one level instead (one per finished dive, see adUpgrade). */
+  async buyUpgradeAd(id) {
+    if (this.adUpBusy || this.mode !== 'shop' || !canAdUpgrade(this.state, id) || !this.host.rewardedReady()) return false
+    this.adUpBusy = true
+    let ok = false
+    try { ok = await this.host.rewarded() } finally { this.adUpBusy = false }
+    if (!this.alive) return false
+    if (!ok) { this.toast(this.t('notAvailable')); return false }
+    if (!adUpgrade(this.state, id)) return false
+    this.state.tut |= 4
+    this.tm.emit('upgrade', id, 'bought-video')
+    this.audio.buy()
+    this.fx.sparks(SPAWN_X - 4.9, -1.3, 14, '#ffd23f')
+    this.fx.text(this.drillPos.x, this.drillPos.y - 1.1, '▲ ' + this.nm(UPGRADES.find((u) => u.id === id)), '#7ede52', 0.48, { icon: this.icon(id) })
+    this.save()
+    return true
   }
 
   buyMachineAction(id) {
@@ -1186,7 +1204,7 @@ export class Game {
 
   update(dt) {
     const s = this.state
-    this.host.onPlayTime(this.mode === 'drill' ? dt : 0)
+    this.host.onPlayTime(dt, this.mode === 'drill')
     this.tickTownIntro(dt)
     if (this.preview > 0) { this.preview -= dt; if (this.preview <= 0) { this.preview = 1e-6; this.endMoonPreview() } }
     const rpm = rigPerMin(s)

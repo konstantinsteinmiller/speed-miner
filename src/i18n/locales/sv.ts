@@ -64,6 +64,7 @@ export default {
     'drill': "BORRA!",
     'upgrades': "Uppgraderingar",
     'max': "MAX",
+    'adUpgrade': "Uppgradera",
     'level': "Nv",
     'collection': "Samling",
     'collectionBonus': "Varje fynd: +4 % på all försäljning. Varje komplett set: +15 %.",

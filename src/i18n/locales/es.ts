@@ -64,6 +64,7 @@ export default {
     'drill': "¡PERFORAR!",
     'upgrades': "Mejoras",
     'max': "MÁX",
+    'adUpgrade': "Mejorar",
     'level': "Nv.",
     'collection': "Colección",
     'collectionBonus': "Cada hallazgo: +4 % en las ventas. Cada set completo: +15 %.",

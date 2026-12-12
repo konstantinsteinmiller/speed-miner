@@ -64,6 +64,7 @@ export default {
     'drill': "احفر!",
     'upgrades': "الترقيات",
     'max': "الحد الأقصى",
+    'adUpgrade': "ترقية",
     'level': "مستوى",
     'collection': "المجموعة",
     'collectionBonus': "كل مقتنى: +4% على كل المبيعات. كل طقم كامل: +15%.",

@@ -68,6 +68,7 @@ export default {
     'drill': "DRILL!",
     'upgrades': "Upgrades",
     'max': "MAX",
+    'adUpgrade': "Upgrade",
     'level': "Lv",
     'collection': "Collection",
     'collectionBonus': "Each find: +4% on all sales. Each complete set: +15%.",

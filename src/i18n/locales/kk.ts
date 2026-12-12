@@ -64,6 +64,7 @@ export default {
     'drill': "БҰРҒЫЛА!",
     'upgrades': "Жақсартулар",
     'max': "МАКС",
+    'adUpgrade': "Жақсарту",
     'level': "Дең",
     'collection': "Жинақ",
     'collectionBonus': "Әр табылған зат: барлық сатылымға +4%. Әр толық жиын: +15%.",

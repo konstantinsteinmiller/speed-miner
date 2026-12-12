@@ -64,6 +64,7 @@ export default {
     'drill': "FORER !",
     'upgrades': "Améliorations",
     'max': "MAX",
+    'adUpgrade': "Améliorer",
     'level': "Niv.",
     'collection': "Collection",
     'collectionBonus': "Chaque trouvaille : +4 % sur les ventes. Chaque set complet : +15 %.",

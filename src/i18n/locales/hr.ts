@@ -64,6 +64,7 @@ export default {
     'drill': "BUŠI!",
     'upgrades': "Nadogradnje",
     'max': "MAKS",
+    'adUpgrade': "Nadogradi",
     'level': "Razi",
     'collection': "Zbirka",
     'collectionBonus': "Svaki nalaz: +4 % na sve prodaje. Svaki cijeli set: +15 %.",

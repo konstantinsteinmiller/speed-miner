@@ -268,3 +268,31 @@ describe('countdown interstitial — build gating', () => {
     expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('break interstitial — what the clock counts', () => {
+  const idle = (ads: typeof import('@/use/useBreakInterstitial'), seconds: number): void => {
+    for (let i = 0; i < seconds * 10; i++) ads.tickBreakInterstitial(0.1, false)
+  }
+
+  it('counts every second in the game toward the FIRST ad, not only drilling', async () => {
+    const ads = await loadCadence()
+    idle(ads, FIRST_GAP_S - 60) // surface and workshop
+    play(ads, 61) // and a minute of drilling
+    ads.playCountdownInterstitial(); await vi.advanceTimersByTimeAsync(2_000)
+    expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts only drilling toward every later ad', async () => {
+    const ads = await loadCadence()
+    idle(ads, FIRST_GAP_S + 1)
+    ads.playCountdownInterstitial(); await vi.advanceTimersByTimeAsync(2_000)
+    expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
+    idle(ads, 600)
+    expect(ads.__breakAdElapsed()).toBe(0)
+    ads.playCountdownInterstitial(); await vi.advanceTimersByTimeAsync(2_000)
+    expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
+    play(ads, ads.__breakAdGap() + 1)
+    ads.playCountdownInterstitial(); await vi.advanceTimersByTimeAsync(2_000)
+    expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(2)
+  })
+})

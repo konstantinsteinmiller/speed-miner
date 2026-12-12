@@ -1,4 +1,5 @@
-// The first 2 minutes of PLAY are ad-free: no rewarded, no interstitial, whoever asks.
+// The first 2 minutes of PLAY have no ad the game opens by itself: no interstitial, whoever asks. Rewarded is exempt: it only plays
+// because the player pressed a button that says a video follows, so its buttons show and work from the first second.
 //  • the clock counts play (a real gesture, tab visible, game unpaused), never page age — a page that loaded long before the tester
 //    started cannot run it out;
 //  • the debug chords may pass { debug: true } on every portal EXCEPT Poki, where the quiet period has no bypass;
@@ -39,15 +40,21 @@ afterEach(() => {
 })
 
 describe('ad quiet period', () => {
-  it('blocks rewarded and interstitial requests and hides the reward UI', async () => {
+  it('blocks interstitial requests', async () => {
     quietOn()
     const { ads } = await importAds()
     expect(ads.adsQuiet.value).toBe(true)
-    expect(ads.isRewardedReady.value).toBe(false)
-    expect(await ads.showRewardedAd()).toBe(false)
     await ads.showMidgameAd()
-    expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
+  })
+
+  it('lets rewarded through: the reward UI shows and the video plays from the first second', async () => {
+    quietOn()
+    const { ads } = await importAds()
+    expect(ads.adsQuiet.value).toBe(true)
+    expect(ads.isRewardedReady.value).toBe(true)
+    expect(await ads.showRewardedAd()).toBe(true)
+    expect(mockProvider.showRewardedAd).toHaveBeenCalledTimes(1)
   })
 
   it('lets a debug chord through on a portal that has no recorded playtests', async () => {
@@ -59,13 +66,11 @@ describe('ad quiet period', () => {
     expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
   })
 
-  it('has NO bypass on Poki: a debug chord is refused like any other caller', async () => {
+  it('has NO interstitial bypass on Poki: a debug chord is refused like any other caller', async () => {
     quietOn()
     vi.stubEnv('VITE_APP_POKI', 'true')
     const { ads } = await importAds()
-    expect(await ads.showRewardedAd({ debug: true })).toBe(false)
     await ads.showMidgameAd({ debug: true })
-    expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
   })
 
@@ -75,7 +80,8 @@ describe('ad quiet period', () => {
     const real = performance.now.bind(performance)
     vi.spyOn(performance, 'now').mockImplementation(() => real() + ads.AD_QUIET_MS * 10)
     expect(ads.adsQuiet.value).toBe(true)
-    expect(await ads.showRewardedAd()).toBe(false)
+    await ads.showMidgameAd()
+    expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
   })
 
   describe('the play clock', () => {
@@ -86,7 +92,8 @@ describe('ad quiet period', () => {
       const { ads } = await importAds()
       await vi.advanceTimersByTimeAsync(ads.AD_QUIET_MS * 3)
       expect(ads.adsQuiet.value).toBe(true)
-      expect(await ads.showRewardedAd()).toBe(false)
+      await ads.showMidgameAd()
+      expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
     })
 
     it('does not run for a synthetic event: only a trusted gesture is a player', async () => {
@@ -113,10 +120,14 @@ describe('ad quiet period', () => {
       quiet.noteAdQuietGesture()
       await vi.advanceTimersByTimeAsync(ads.AD_QUIET_MS - 5_000)
       expect(ads.adsQuiet.value).toBe(true)
-      expect(await ads.showRewardedAd()).toBe(false)
+      await ads.showMidgameAd()
+      expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(6_000)
       expect(ads.adsQuiet.value).toBe(false)
-      expect(await ads.showRewardedAd()).toBe(true)
+      const shown = ads.showMidgameAd()
+      await vi.advanceTimersByTimeAsync(10_000)
+      await shown
+      expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
     })
 
     it('a frozen or throttled page cannot jump the clock forward', async () => {
@@ -153,16 +164,17 @@ describe('poki SDK wrapper: the last line of defence', () => {
   }
   afterEach(() => { delete (window as unknown as { PokiSDK?: unknown }).PokiSDK })
 
-  it('never reaches rewardedBreak / commercialBreak inside the quiet period, even when called directly', async () => {
+  it('never reaches commercialBreak inside the quiet period, even when called directly; a rewarded break the player asked for goes through', async () => {
     quietOn()
     const calls = installSdk()
     vi.resetModules()
     const plugin = await import('@/utils/pokiPlugin')
     await plugin.pokiPlugin()
     expect(plugin.isPokiSdkActive.value).toBe(true)
-    await expect(plugin.showRewardedAdPoki()).resolves.toBe(false)
     await plugin.showMidgameAdPoki()
-    expect(calls).toEqual({ rewarded: 0, commercial: 0 })
+    expect(calls.commercial).toBe(0)
+    await expect(plugin.showRewardedAdPoki()).resolves.toBe(true)
+    expect(calls.rewarded).toBe(1)
   })
 
   it('calls through once the quiet period is over', async () => {

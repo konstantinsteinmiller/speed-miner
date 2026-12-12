@@ -2,11 +2,14 @@
 import { btnIcon } from '@/game/miner/btnIcon'
 import KeyHint from './KeyHint.vue'
 import CoinIcon from './CoinIcon.vue'
+import RewardAdIcon from '@/components/atoms/RewardAdIcon.vue'
+import GameIcon from '@/components/icons/GameIcon.vue'
+import { isRewardedReady } from '@/use/useAds'
 /** The workshop: upgrades, drills & paints, core upgrades, goals, and the DRILL button. Reads the engine's reactive save. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CORE_UPGRADES, MACHINES, RELICS, SKINS, UPGRADES, fmtMoney, upgradeCost } from '@/game/miner/config.js'
-import { coreCost, dailyStatus, stats } from '@/game/miner/state.js'
+import { adUpgradeOpen, coreCost, dailyStatus, stats } from '@/game/miner/state.js'
 import { hud, minerGame, screens } from '@/game/miner/host'
 import { svgUrl, UP_ICONS } from './upIcons'
 import { artUrl, hasArt } from '@/game/miner/art.js'
@@ -16,6 +19,15 @@ const { t } = useI18n()
 const game = computed(() => minerGame.value)
 const s = computed(() => game.value?.state)
 const open = computed(() => hud.mode === 'shop' && !!s.value)
+
+// the coins are short: one level per finished dive can be paid with a video instead (state.js adUpgrade)
+const adOpen = computed(() => !!s.value && isRewardedReady.value && adUpgradeOpen(s.value))
+const adBusy = ref(false)
+const buyUpAd = async (id: string): Promise<void> => {
+  if (adBusy.value) return
+  adBusy.value = true
+  try { await game.value?.buyUpgradeAd(id) } finally { adBusy.value = false }
+}
 
 const mult = computed(() => (s.value ? stats(s.value).valueMult : 1))
 const ups = computed(() => {
@@ -27,7 +39,8 @@ const ups = computed(() => {
     const cost = upgradeCost(u, L)
     const k = u.id === 'rig' ? mult.value : 1
     const cur = u.value(L) * k, nxt = u.value(L + 1) * k
-    return { id: u.id, L, maxed, cost, can: !maxed && st.money >= cost, cur: u.fmt(cur), nxt: u.fmt(nxt), pips: Math.round((L / u.max) * 10), rigOff: u.id === 'rig' && L === 0 }
+    const can = !maxed && st.money >= cost
+    return { id: u.id, L, maxed, cost, can, ad: adOpen.value && !maxed && !can, cur: u.fmt(cur), nxt: u.fmt(nxt), pips: Math.round((L / u.max) * 10), rigOff: u.id === 'rig' && L === 0 }
   })
 })
 
@@ -157,11 +170,17 @@ Transition(name="slide")
               |  {{ t('miner.unit.' + u.id) }}
             .pips: i(v-for="i in 10" :key="i" :class="{ on: i <= u.pips }")
           span.lvl(:class="{ plain: !levelArt }" :style="levelArt" role="img" :aria-label="`${t('miner.level')} ${u.L}`") {{ u.L }}
-          button.buy(type="button" :disabled="u.maxed || !u.can" @click="buyUp(u.id)")
-            template(v-if="u.maxed") {{ t('miner.max') }}
-            template(v-else)
-              CoinIcon(sm)
-              |  {{ fmtMoney(u.cost) }}
+          .buys(:class="{ pair: u.ad }")
+            button.buy(type="button" :disabled="u.maxed || !u.can" @click="buyUp(u.id)")
+              template(v-if="u.maxed") {{ t('miner.max') }}
+              template(v-else)
+                CoinIcon(sm)
+                |  {{ fmtMoney(u.cost) }}
+            //- out of coins: this dive's one video upgrade, as the other way to pay
+            button.buy.ad(v-if="u.ad" type="button" :disabled="adBusy" :aria-label="t('miner.adUpgrade')" @click="buyUpAd(u.id)")
+              RewardAdIcon
+              span.adlabel {{ t('miner.adUpgrade') }}
+              GameIcon.adup(name="up")
 
       .pane(v-else-if="screens.tab === 'skin'")
         .list-head {{ t('miner.machines') }}
@@ -337,9 +356,31 @@ Transition(name="slide")
     background: #141c3a
     border: 2px solid #e0b04a
 // the button stands a little lower, clear of the medallion
-.row .buy
+.row .buys
   align-self: flex-end
   margin-top: 1.35rem
+  flex: none
+  display: flex
+  flex-direction: column
+  align-items: stretch
+  gap: 0.25rem
+  // two ways to pay share the card's height: both buttons shrink
+  &.pair
+    margin-top: 1.15rem
+    .buy
+      min-height: 2.1rem
+      padding-block: 0.2rem
+      font-size: 0.92em
+.buy.ad
+  white-space: nowrap
+  gap: 0.2rem
+  .adlabel
+    overflow: hidden
+    text-overflow: ellipsis
+  .adup
+    width: 1.1em
+    height: 1.1em
+    flex: none
 // room above the first card for its medallion
 .pane
   padding-top: 0.3rem
@@ -602,8 +643,10 @@ html.miner-art .uico.core
     width: 2.3rem
     height: 2.3rem
     font-size: 1.05rem
-  .row .buy
+  .row .buys
     margin-top: 1.7rem
+    &.pair
+      margin-top: 1.4rem
   .uval
     font-size: 1.15rem
   .buy
@@ -662,7 +705,7 @@ html.miner-art .uico.core
   // the list is what the player came for: three upgrades should be on screen, so the long text and the decorative pips go
   .udesc, .pips
     display: none
-  .row .buy
+  .row .buys, .row .buys.pair
     margin-top: 0.5rem
   .pane
     gap: 0.25rem

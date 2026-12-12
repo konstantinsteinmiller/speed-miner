@@ -44,7 +44,8 @@ import { adProviderName, isInterstitialReady, showMidgameAd } from '@/use/useAds
 import { isAdShowing } from '@/use/useGamePause'
 import { isDebug } from '@/use/useMatch'
 
-/** Seconds of active play before the FIRST interstitial of a session. */
+/** Seconds IN THE GAME before the FIRST interstitial of a session: every unpaused second counts, on the surface, in the
+ *  workshop and on a dive alike (not only drilling). Every later gap counts drilling time only. */
 export const BREAK_AD_FIRST_GAP_S = 240
 /** Bounds of every gap after the first — re-rolled per ad so the cadence is
  *  not a metronome the player can set their watch by. */
@@ -70,6 +71,8 @@ let elapsed = 0
 let gap = BREAK_AD_FIRST_GAP_S
 let firing = false
 let dueLogged = false
+/** An interstitial has played this session: from now on only drilling advances the clock. */
+let firstPlayed = false
 
 const log = (...args: unknown[]): void => {
   if (isDebug.value) console.info('[ads/break]', ...args)
@@ -79,11 +82,13 @@ const rollGap = (): number =>
   BREAK_AD_MIN_GAP_S + Math.random() * (BREAK_AD_MAX_GAP_S - BREAK_AD_MIN_GAP_S)
 
 /**
- * Advance the cadence clock by `dt` seconds of ACTIVE gameplay. Call once per
- * stepped frame from the battle loop, PAST the pause gate.
+ * Advance the cadence clock by `dt` seconds. Call once per stepped frame from the game loop, PAST the pause gate, with
+ * `drilling` saying whether a dive is running. Until the session's first interstitial every second in the game counts;
+ * after it, only drilling seconds do.
  */
-export const tickBreakInterstitial = (dt: number): void => {
-  if (!BREAK_ADS_ENABLED || firing) return
+export const tickBreakInterstitial = (dt: number, drilling = true): void => {
+  if (!BREAK_ADS_ENABLED || firing || !(dt > 0)) return
+  if (firstPlayed && !drilling) return
   elapsed += dt
 }
 
@@ -118,6 +123,7 @@ export const isBreakAdDue = (): boolean => {
  *  session. */
 const runBreakAd = async (reason: string): Promise<void> => {
   firing = true
+  firstPlayed = true
   elapsed = 0
   gap = rollGap()
   dueLogged = false
@@ -168,6 +174,7 @@ export const playResultInterstitial = async (): Promise<void> => {
  * swallowed with no error and the cadence quietly stops for the session.
  */
 export const noteExternalInterstitial = (): void => {
+  firstPlayed = true
   elapsed = 0
   gap = rollGap()
   dueLogged = false
@@ -185,4 +192,5 @@ export const resetBreakInterstitial = (): void => {
   gap = BREAK_AD_FIRST_GAP_S
   firing = false
   dueLogged = false
+  firstPlayed = false
 }

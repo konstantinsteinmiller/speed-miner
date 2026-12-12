@@ -64,6 +64,7 @@ export default {
     'drill': "TRIVELLA!",
     'upgrades': "Potenziamenti",
     'max': "MAX",
+    'adUpgrade': "Potenzia",
     'level': "Liv.",
     'collection': "Collezione",
     'collectionBonus': "Ogni reperto: +4% sulle vendite. Ogni set completo: +15%.",

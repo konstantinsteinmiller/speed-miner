@@ -64,6 +64,7 @@ export default {
     'drill': "SAPĂ!",
     'upgrades': "Upgrade-uri",
     'max': "MAX",
+    'adUpgrade': "Upgrade",
     'level': "Niv",
     'collection': "Colecție",
     'collectionBonus': "Fiecare descoperire: +4% la toate vânzările. Fiecare set complet: +15%.",

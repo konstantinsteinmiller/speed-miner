@@ -64,6 +64,7 @@ export default {
     'drill': "ΤΡΥΠΑ!",
     'upgrades': "Αναβαθμίσεις",
     'max': "ΜΑΧ",
+    'adUpgrade': "Αναβάθμιση",
     'level': "Επ.",
     'collection': "Συλλογή",
     'collectionBonus': "Κάθε εύρημα: +4% σε όλες τις πωλήσεις. Κάθε πλήρες σετ: +15%.",

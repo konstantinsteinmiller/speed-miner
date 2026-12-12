@@ -64,6 +64,7 @@ export default {
     'drill': "PORAA!",
     'upgrades': "Päivitykset",
     'max': "MAX",
+    'adUpgrade': "Päivitä",
     'level': "Tas",
     'collection': "Kokoelma",
     'collectionBonus': "Jokainen löytö: +4 % kaikkeen myyntiin. Jokainen täysi setti: +15 %.",

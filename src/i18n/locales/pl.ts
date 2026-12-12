@@ -64,6 +64,7 @@ export default {
     'drill': "WIERĆ!",
     'upgrades': "Ulepszenia",
     'max': "MAKS",
+    'adUpgrade': "Ulepsz",
     'level': "Poz.",
     'collection': "Kolekcja",
     'collectionBonus': "Każde znalezisko: +4% do sprzedaży. Każdy pełny zestaw: +15%.",

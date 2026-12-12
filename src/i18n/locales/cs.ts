@@ -64,6 +64,7 @@ export default {
     'drill': "VRTEJ!",
     'upgrades': "Vylepšení",
     'max': "MAX",
+    'adUpgrade': "Vylepšit",
     'level': "Úr.",
     'collection': "Sbírka",
     'collectionBonus': "Každý nález: +4 % ke všem prodejům. Každá kompletní sada: +15 %.",

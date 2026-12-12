@@ -64,6 +64,7 @@ export default {
     'drill': "KHOAN!",
     'upgrades': "Nâng cấp",
     'max': "TỐI ĐA",
+    'adUpgrade': "Nâng cấp",
     'level': "Cấp",
     'collection': "Bộ sưu tập",
     'collectionBonus': "Mỗi món tìm được: +4% mọi giao dịch bán. Mỗi bộ hoàn chỉnh: +15%.",

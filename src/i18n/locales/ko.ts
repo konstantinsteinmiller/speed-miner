@@ -64,6 +64,7 @@ export default {
     'drill': "굴착!",
     'upgrades': "업그레이드",
     'max': "최대",
+    'adUpgrade': "업그레이드",
     'level': "Lv",
     'collection': "컬렉션",
     'collectionBonus': "발견품마다 전체 판매 +4%. 세트를 완성할 때마다 +15%.",

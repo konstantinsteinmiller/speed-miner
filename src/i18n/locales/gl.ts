@@ -64,6 +64,7 @@ export default {
     'drill': "FURA!",
     'upgrades': "Melloras",
     'max': "MÁX",
+    'adUpgrade': "Mellorar",
     'level': "Nv",
     'collection': "Colección",
     'collectionBonus': "Cada achado: +4% en todas as vendas. Cada xogo completo: +15%.",

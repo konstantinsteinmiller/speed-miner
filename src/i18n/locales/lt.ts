@@ -64,6 +64,7 @@ export default {
     'drill': "GRĘŽK!",
     'upgrades': "Patobulinimai",
     'max': "MAKS",
+    'adUpgrade': "Patobulinti",
     'level': "Lyg.",
     'collection': "Kolekcija",
     'collectionBonus': "Kiekvienas radinys: +4 % visiems pardavimams. Kiekvienas pilnas rinkinys: +15 %.",

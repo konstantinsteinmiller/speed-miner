@@ -64,6 +64,7 @@ export default {
     'drill': "БУРИ!",
     'upgrades': "Покращення",
     'max': "МАКС",
+    'adUpgrade': "Покращити",
     'level': "Рів",
     'collection': "Колекція",
     'collectionBonus': "Кожна знахідка: +4% до всіх продажів. Кожен повний набір: +15%.",

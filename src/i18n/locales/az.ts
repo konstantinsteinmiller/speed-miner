@@ -64,6 +64,7 @@ export default {
     'drill': "QAZ!",
     'upgrades': "Təkmilləşdirmələr",
     'max': "MAKS",
+    'adUpgrade': "Təkmilləşdir",
     'level': "Sev.",
     'collection': "Kolleksiya",
     'collectionBonus': "Hər tapıntı: bütün satışlara +4%. Hər tam dəst: +15%.",

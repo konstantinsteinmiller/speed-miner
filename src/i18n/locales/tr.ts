@@ -64,6 +64,7 @@ export default {
     'drill': "KAZ!",
     'upgrades': "Geliştirmeler",
     'max': "MAKS",
+    'adUpgrade': "Geliştir",
     'level': "Sv.",
     'collection': "Koleksiyon",
     'collectionBonus': "Her buluntu: satışlara +%4. Her tam set: +%15.",
