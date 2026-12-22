@@ -9,7 +9,7 @@ import { isRewardedReady } from '@/use/useAds'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CORE_UPGRADES, MACHINES, RELICS, SKINS, UPGRADES, fmtMoney, upgradeCost } from '@/game/miner/config.js'
-import { adUpgradeOpen, coreCost, dailyStatus, stats } from '@/game/miner/state.js'
+import { adUpCooldownLeft, adUpgradeOpen, coreCost, dailyStatus, stats } from '@/game/miner/state.js'
 import { hud, minerGame, screens } from '@/game/miner/host'
 import { svgUrl, UP_ICONS } from './upIcons'
 import { artUrl, hasArt } from '@/game/miner/art.js'
@@ -21,7 +21,18 @@ const s = computed(() => game.value?.state)
 const open = computed(() => hud.mode === 'shop' && !!s.value)
 
 // the coins are short: one level per finished dive can be paid with a video instead (state.js adUpgrade)
-const adOpen = computed(() => !!s.value && isRewardedReady.value && adUpgradeOpen(s.value))
+// and after a video paid for one, the next waits out its cooldown: `adClock` ticks once when that cooldown is over
+const adClock = ref(Date.now())
+let adClockTimer: ReturnType<typeof setTimeout> | null = null
+watch(() => s.value?.adUpAt, () => {
+  if (adClockTimer) clearTimeout(adClockTimer)
+  adClockTimer = null
+  adClock.value = Date.now()
+  const left = s.value ? adUpCooldownLeft(s.value, adClock.value) : 0
+  if (left > 0) adClockTimer = setTimeout(() => { adClockTimer = null; adClock.value = Date.now() }, left + 50)
+}, { immediate: true })
+onBeforeUnmount(() => { if (adClockTimer) clearTimeout(adClockTimer) })
+const adOpen = computed(() => !!s.value && isRewardedReady.value && adUpgradeOpen(s.value, adClock.value))
 const adBusy = ref(false)
 const buyUpAd = async (id: string): Promise<void> => {
   if (adBusy.value) return

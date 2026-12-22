@@ -16,6 +16,7 @@ export function newState() {
     runs: 0,
     lastFull: false,    // the last dive filled the cargo bay
     adUpRun: 0,         // the run whose finish already paid its one video upgrade (see adUpgradeOpen)
+    adUpAt: 0,          // wall-clock ms of the last upgrade a video paid for (AD_UP_COOLDOWN_MS)
     winchTold: false,   // the winch lesson has been given
     relics: [],
     prestige: 0,
@@ -65,6 +66,7 @@ export function sanitize(s) {
   out.money = Number.isFinite(out.money) ? Math.max(0, out.money) : 0;
   out.rushTokens = Math.max(0, Math.min(9, out.rushTokens | 0));
   out.adUpRun = Math.max(0, Math.min(out.runs | 0, out.adUpRun | 0));
+  out.adUpAt = Number.isFinite(out.adUpAt) && out.adUpAt > 0 ? Math.min(out.adUpAt, Date.now()) : 0;
   out.shards = Number.isFinite(out.shards) ? Math.max(0, out.shards | 0) : 0;
   out.bestEver = Math.max(out.bestEver || 0, out.best || 0);
   // saves from before the sum existed: every planet left behind was dug at least to its goal
@@ -174,12 +176,21 @@ export function buy(s, id) {
   return true;
 }
 
+/** After a video paid for an upgrade, no other upgrade video is offered for this long, however short the next dive. */
+export const AD_UP_COOLDOWN_MS = 20_000;
+
+/** Milliseconds until the upgrade video may be offered again (0 = not cooling down). */
+export function adUpCooldownLeft(s, now = Date.now()) {
+  return Math.max(0, (s.adUpAt || 0) + AD_UP_COOLDOWN_MS - now);
+}
+
 /**
  * Every finished dive pays for one upgrade by video, on a row the player cannot afford yet. `runs` counts the dive the
  * moment it starts, and the workshop only opens between dives, so "this dive's video is unspent" is adUpRun < runs.
+ * And never two within AD_UP_COOLDOWN_MS of each other: rewarded videos get a cooldown after a claim.
  */
-export function adUpgradeOpen(s) {
-  return (s.runs | 0) > 0 && (s.adUpRun | 0) < (s.runs | 0);
+export function adUpgradeOpen(s, now = Date.now()) {
+  return (s.runs | 0) > 0 && (s.adUpRun | 0) < (s.runs | 0) && adUpCooldownLeft(s, now) === 0;
 }
 
 /** May the video pay for this upgrade: one is left for this dive, the upgrade is not maxed and the coins are short. */
@@ -195,6 +206,7 @@ export function adUpgrade(s, id) {
   if (!canAdUpgrade(s, id)) return false;
   s.levels[id] += 1;
   s.adUpRun = s.runs | 0;
+  s.adUpAt = Date.now();
   return true;
 }
 
