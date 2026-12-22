@@ -27,7 +27,7 @@ import { applyArtUi } from '@/game/miner/artUi'
 import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
 import { isAudioPaused, isGamePaused, isVisibilityHidden } from '@/use/useGamePause'
 import { setDuelActive } from '@/use/usePortalGameplay'
-import { playResultInterstitial, tickBreakInterstitial } from '@/use/useBreakInterstitial'
+import { DIVE_ADS_ENABLED, playDiveInterstitial, playResultInterstitial, tickBreakInterstitial } from '@/use/useBreakInterstitial'
 import { isRewardedReady, showRewardedAd } from '@/use/useAds'
 import { triggerHappytime } from '@/use/useCrazyGames'
 import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
@@ -59,6 +59,7 @@ onMounted(() => {
     rewardedReady: () => isRewardedReady.value,
     rewarded: () => showRewardedAd(),
     resultBreak: () => playResultInterstitial(),
+    diveBreak: DIVE_ADS_ENABLED ? () => playDiveInterstitial() : null,
     onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
     track: sendEvent,
     onRecord: (depth: number, planet: number) => { void reportRun(depth, planet, { force: true }) },

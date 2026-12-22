@@ -1,7 +1,7 @@
 // ─── Time-paced midgame interstitial ────────────────────────────────────────
 //
 // One recurring interstitial every 121 s of ACTIVE play (the very first only after 4 minutes), on every build
-// except CrazyGames. It opens at exactly one moment: the **3…2…1 countdown to
+// except CrazyGames (which gets one request per dive start instead: `playDiveInterstitial`). It opens at exactly one moment: the **3…2…1 countdown to
 // the next wave**, and only if the cadence clock is already due.
 //
 // ─── What was here before, and why this is not that ────────────────────────
@@ -53,17 +53,20 @@ export const BREAK_AD_MIN_GAP_S = 121
 export const BREAK_AD_MAX_GAP_S = 121
 
 /**
- * Which builds run the cadence: **every build, and on CrazyGames only the full release** (the basic launch has no ad SDK).
+ * Which builds run the cadence: **every build except CrazyGames.**
  *
- * CG is excluded because its full release is graded on an uninterrupted core
- * loop and it already carries its own midgame placements through the SDK; the
- * recurring break is a per-portal monetization decision and CG's answer is no.
+ * CrazyGames runs its own timer for midgame ads and asks games not to add one ("Please do not use your own timer for
+ * Midgame Ads"), so the CG full release requests an interstitial at a natural break instead — the start of every dive
+ * past the first lessons (`playDiveInterstitial`) — and lets the SDK's own cooldown decide whether one plays. The basic
+ * launch has no ad SDK at all.
  *
- * An `import.meta.env` literal, not the `isCrazyWeb` re-export from `useUser`:
- * Vite folds the literal at parse time, so the CG build tree-shakes this whole
- * module down to inert stubs.
+ * `import.meta.env` literals, not the `isCrazyWeb` re-export from `useUser`: Vite folds them at parse time, so each
+ * build tree-shakes the placement it does not use.
  */
-const BREAK_ADS_ENABLED = import.meta.env.VITE_APP_CRAZY_WEB !== 'true' || import.meta.env.VITE_APP_CRAZY_GAMES_FULL_RELEASE === 'true'
+const IS_CRAZY = import.meta.env.VITE_APP_CRAZY_WEB === 'true'
+const BREAK_ADS_ENABLED = !IS_CRAZY
+/** The CG full release: an interstitial request at every dive start, paced by CrazyGames alone. */
+export const DIVE_ADS_ENABLED = IS_CRAZY && import.meta.env.VITE_APP_CRAZY_GAMES_FULL_RELEASE === 'true'
 
 let elapsed = 0
 /** The gap this interval owes. The first is fixed at `BREAK_AD_FIRST_GAP_S`;
@@ -165,6 +168,28 @@ export const playResultInterstitial = async (): Promise<void> => {
   await runBreakAd('after-result')
 }
 
+let diveFiring = false
+
+/**
+ * The player pressed Drill: on the CrazyGames full release, ask for an interstitial before the dive begins. A dive start
+ * is the natural break CG names ("starting, restarting or finishing a level"); the game only calls this past the first
+ * lessons, and never from a menu button. No clock of ours: CG's SDK answers `adCooldown` while its own timer runs, and
+ * the dive simply starts. The quiet period for new players (`useAdQuiet`) still holds inside `showMidgameAd`. Resolves
+ * when the ad is over (or at once when none plays), so the dive starts after it.
+ */
+export const playDiveInterstitial = async (): Promise<void> => {
+  if (!DIVE_ADS_ENABLED || diveFiring || firing) return
+  if (isAdShowing.value || !isInterstitialReady.value) return
+  diveFiring = true
+  log(`▶ dive-start interstitial (provider=${adProviderName})`)
+  try {
+    await showMidgameAd()
+  } finally {
+    diveFiring = false
+    log('⏹ dive-start interstitial done')
+  }
+}
+
 /**
  * An interstitial was played by something OUTSIDE this module — today only the
  * hidden debug chord (`useAdDebugChord`). Charge it to the same clock.
@@ -191,6 +216,7 @@ export const resetBreakInterstitial = (): void => {
   elapsed = 0
   gap = BREAK_AD_FIRST_GAP_S
   firing = false
+  diveFiring = false
   dueLogged = false
   firstPlayed = false
 }

@@ -13,6 +13,7 @@
 //   onPlayTime(dt, drilling)    unpaused game time for the break interstitial cadence (the first ad counts all of it)
 //   rewardedReady() / rewarded()  rewarded ad availability / show (resolves true when granted)
 //   resultBreak()               the midgame break, played BEFORE the result card
+//   diveBreak()                 optional: the portal's interstitial before a dive starts (CrazyGames); the dive waits for it
 //   onHappy()                   portal "happy moment"
 //   onRecord(depth, planet)     the lifetime deepest drill, for the leaderboard
 //   track(category, what, action)  drop-out events (telemetry.js)
@@ -603,11 +604,30 @@ export class Game {
     this.enterSurface()
   }
 
+  /** The player asked for the next dive. Past the first lessons the portal may show its interstitial first: a dive start
+   *  is the natural break CrazyGames asks for (never a menu button, never the tutorial); the dive begins once it is over. */
   startRun() {
     if (this.preview > 0) { this.endMoonPreview(); return }
-    if (this.mode !== 'surface' && this.mode !== 'shop') return
-    if (this.host.isPaused() || this.held) return
+    if (!this.canStartRun() || this.diveAdPending) return
     this.audio.unlock()
+    const s = this.state
+    if (!this.host.diveBreak || s.runs < 2 || !(s.tut & 1)) { this.beginRun(); return }
+    this.diveAdPending = true
+    Promise.resolve()
+      .then(() => this.host.diveBreak())
+      .catch(() => {})
+      .then(() => {
+        this.diveAdPending = false
+        if (this.canStartRun()) this.beginRun()
+      })
+  }
+
+  canStartRun() {
+    return (this.mode === 'surface' || this.mode === 'shop') && !this.host.isPaused() && !this.held
+  }
+
+  beginRun() {
+    if (!this.canStartRun()) return
     this.state.runs++
     this.tm.emit('run', runLabel(this.state.runs), 'start')
     ensureQuests(this.state)
@@ -715,7 +735,7 @@ export class Game {
 
   /** Cheat (cmonc / cmarc, then Ctrl+Shift+D): drop the rig just above the dwarf town. */
   beamToTown() {
-    if (this.mode !== 'drill') this.startRun()
+    if (this.mode !== 'drill') this.beginRun()
     const run = this.run
     if (!run || !this.world.addTown()) return false
     const box = this.world.town.box
