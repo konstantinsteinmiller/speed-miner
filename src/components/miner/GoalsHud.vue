@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { MACHINES, coreDepth, fmtMoney, planetFor } from '@/game/miner/config.js'
 import { hud, minerGame, screens } from '@/game/miner/host'
 import { artUrl, hasArt } from '@/game/miner/art.js'
+import { absUrl } from '@/utils/absUrl'
 import PlanetPeek from './PlanetPeek.vue'
 import { whenLoaderGone } from '@/use/useSceneReady'
 
@@ -31,10 +32,11 @@ const goals = computed(() => {
   return rows
 })
 // the next world is a card with a view, not just a bar
+// (absolute: a relative url() in a custom property resolves against the stylesheet using it, i.e. assets/ in a build)
 // (its picture is not part of the first screen: asked for once the loader has gone)
 const settled = ref(false)
 void whenLoaderGone().then(() => { settled.value = true })
-const view = computed(() => (settled.value && (s.value?.prestige ?? 0) === 0 && hasArt('planet/moonpeek') ? `url(${artUrl('planet/moonpeek')})` : undefined))
+const view = computed(() => (settled.value && (s.value?.prestige ?? 0) === 0 && hasArt('planet/moonpeek') ? `url("${absUrl(artUrl('planet/moonpeek')!)}")` : undefined))
 const peek = (): void => { minerGame.value?.click(); screens.peek = true }
 </script>
 
