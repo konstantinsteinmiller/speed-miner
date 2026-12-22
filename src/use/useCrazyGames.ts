@@ -150,7 +150,41 @@ export const initCrazyGames = async (): Promise<void> => {
 
   await captureSdkProfile()
   registerMuteListener()
+  registerAuthListener()
   probeAdBlocker()
+}
+
+/** Called once per auth change, before CrazyGames reloads the game (the save layer flushes here). */
+const authChangeHandlers = new Set<() => void>()
+export const onCrazyAuthChange = (fn: () => void): (() => void) => {
+  authChangeHandlers.add(fn)
+  return () => authChangeHandlers.delete(fn)
+}
+
+/**
+ * getUser runs once at init (`captureSdkProfile`) and again only when the auth state changes — never per frame or per
+ * screen (CrazyGames: "Call getData and getUser during initialization and when the authentication state changes").
+ * A login with the data module makes CrazyGames reload the game, which re-runs init and the save hydrate (getData);
+ * a logout refreshes the whole page. So the listener only refreshes the name and flushes pending progress first.
+ */
+const registerAuthListener = (): void => {
+  if (typeof sdk?.user?.addAuthListener !== 'function') return
+  try {
+    sdk.user.addAuthListener(async () => {
+      for (const fn of authChangeHandlers) {
+        try { fn() } catch (e) { console.warn('[crazygames] auth handler threw', e) }
+      }
+      try {
+        const u = await sdk?.user?.getUser?.()
+        const name = typeof u?.username === 'string' ? u.username.trim() : ''
+        crazyPlayerName.value = name || null
+      } catch (e) {
+        console.warn('[crazygames] getUser after auth change failed', e)
+      }
+    })
+  } catch (e) {
+    console.warn('[crazygames] addAuthListener failed', e)
+  }
 }
 
 /**

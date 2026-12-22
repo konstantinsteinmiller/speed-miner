@@ -29,7 +29,7 @@ import { isAudioPaused, isGamePaused, isVisibilityHidden } from '@/use/useGamePa
 import { setDuelActive } from '@/use/usePortalGameplay'
 import { DIVE_ADS_ENABLED, playDiveInterstitial, playResultInterstitial, tickBreakInterstitial } from '@/use/useBreakInterstitial'
 import { isRewardedReady, showRewardedAd } from '@/use/useAds'
-import { triggerHappytime } from '@/use/useCrazyGames'
+import { onCrazyAuthChange, triggerHappytime } from '@/use/useCrazyGames'
 import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
 import { prefs } from '@/use/usePrefs'
 import { sendEvent } from '@/use/useTelemetry'
@@ -87,6 +87,8 @@ onMounted(() => {
 
   // itch.io on a mouse device: the first click (before any key) hands the frame its focus, so Space never scrolls the page
   stopWatchers.push(armClickToPlay(() => game.audio.unlock()))
+  // CrazyGames reloads the game on a login: store the record now (main.ts then flushes it to the cloud)
+  stopWatchers.push(onCrazyAuthChange(() => game.save()))
 
   stopWatchers.push(
     // the last thing a leaving player does is put the page in the background: report where they were

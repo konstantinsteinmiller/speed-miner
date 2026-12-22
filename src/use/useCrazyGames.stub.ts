@@ -64,6 +64,7 @@ type MuteCallback = (muted: boolean) => void
 export const onCrazyMuteChange = (_cb: MuteCallback): (() => void) => () => {}
 export const addCrazyMuteListener = onCrazyMuteChange
 export const setCrazyMuted = (_muted: boolean): void => {}
+export const onCrazyAuthChange = (_fn: () => void): (() => void) => () => {}
 
 // Ad show wrappers — never called on non-CG builds (resolveAdProvider gates
 // to a different provider), but return contract-correct defaults defensively.

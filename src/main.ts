@@ -403,6 +403,14 @@ const bootstrap = async () => {
     })
   }
 
+  // CrazyGames reloads the game on a login: the progress goes out first. The scene stores the engine's record in the same
+  // auth-change round (MinerScene), so the flush waits one tick for it.
+  if (import.meta.env.VITE_APP_CRAZY_WEB === 'true') {
+    void import('@/use/useCrazyGames').then(({ onCrazyAuthChange }) => onCrazyAuthChange(() => {
+      setTimeout(() => { void saveManager.flush().catch((e) => { console.warn('[save] auth-change flush failed', e) }) }, 0)
+    }))
+  }
+
   // NOTE: gates below use `import.meta.env.VITE_APP_*` literals (not the
   // `isGlitch` / `isGameDistribution` constants imported from useUser).
   // Rollup's cross-module constant propagation isn't always reliable, so
