@@ -877,6 +877,12 @@ const surface = (): void => minerGame.value?.surfaceNow()
   display: flex
   align-items: center
   gap: 0.35rem
+  // the plate always grows with its count: never squeezed by a narrow column, so x10 stays inside the painted edge
+  width: max-content
+  max-width: none
+  white-space: nowrap
+  > span, > .cicon
+    flex: none
   .cicon
     width: 2em
     height: 2em
@@ -1140,12 +1146,13 @@ button.rank-chip
     font-size: 0.9rem
   .cargo-value.in-run
     display: none
-  // the combo chip stands beside the gauges, so the boost buttons can sit right under them
+  // the combo chip stands at the left edge below the boost buttons, a little above the middle (the Surface button
+  // mirrors it on the right): clear of the gauges, the drill's column and the steering thumb
   .run-hud .combo
-    position: absolute
-    left: calc(100% + 0.4rem)
-    top: 0
-    white-space: nowrap
+    position: fixed
+    left: calc(0.5rem + env(safe-area-inset-left, 0px))
+    top: 40%
+    z-index: 3
   .hud-btns
     justify-items: end
   // the leaderboard badge a quarter smaller, the placing in it a fifth bigger
