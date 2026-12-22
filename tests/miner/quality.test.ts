@@ -35,3 +35,15 @@ describe('weak-device watchdog', () => {
     expect(run(50, 1, w)).toBe(-1) // still inside the warm-up
   })
 })
+
+// render-sharpness-guard: the weak-device ladder trims effects, never resolution. Tier 2 used to cap the canvas at a
+// 1.5 pixel ratio, which drew a 3x phone at half its density and read soft.
+describe('the canvas pixel ratio', () => {
+  it('follows the display on every quality tier', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync('src/game/miner/game.js', 'utf8')
+    const body = src.slice(src.indexOf('  resize() {'), src.indexOf('\n  }', src.indexOf('  resize() {')))
+    expect(body).toMatch(/Math\.min\(3, window\.devicePixelRatio \|\| 1\)/)
+    expect(body.replace(/\/\/.*/g, '')).not.toMatch(/tier/)
+  })
+})

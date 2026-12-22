@@ -42,7 +42,7 @@ import { prependBaseUrl } from '@/utils/function'
 import { drawPlanetGlobe } from './sprites2.js'
 import { BORE_CYCLE, SKIP_AFTER_SECONDS, nextBore, settleBore } from './oneButton.js'
 import { createTeachGate } from './teachGate.js'
-import { FpsWatch, MAX_TIER, TIER2_DPR, initialTier, isMediumDevice, quality, rememberTier } from './quality.js'
+import { FpsWatch, MAX_TIER, initialTier, isMediumDevice, quality, rememberTier } from './quality.js'
 import { newState, sanitize, stats, rigPerMin, buy, adUpgrade, canAdUpgrade, buyCore, earn, milestones, offlineEarnings, prestige, shardGain, coreVal,
   checkSkins, completeSets, dailyStatus, firstRunFuelMult, claimDaily, ensureQuests, questEvent, claimQuest, claimAllQuests, buyMachine, buySkin, grantMachines, lifetimeMetres } from './state.js'
 
@@ -219,9 +219,8 @@ export class Game {
   releaseInput() { this.input.left = this.input.right = false; this.input.down = false }
 
   resize() {
-    // never below the display's own pixel ratio (render-sharpness-guard): the cap only trims 4K-class screens
-    let dpr = Math.min(3, window.devicePixelRatio || 1)
-    if (quality.tier >= 2) dpr = Math.min(dpr, TIER2_DPR) // the last-resort step of the weak-device ladder (quality.js)
+    // never below the display's own pixel ratio, on any quality tier (render-sharpness-guard): the cap only trims 4K-class screens
+    const dpr = Math.min(3, window.devicePixelRatio || 1)
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight
     if (!this.r.resize(w, h, dpr)) return
     this.dpr = dpr
