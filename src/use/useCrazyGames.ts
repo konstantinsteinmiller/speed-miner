@@ -333,6 +333,24 @@ export const requestCrazyBanner = async (containerId: string, width: number, hei
   }
 }
 
+/**
+ * CrazyGames responsive banner (`banner.requestResponsiveBanner`): the SDK fills the element with the largest of its
+ * sizes that fits it, centred. The element must exist and be fully visible when asked. Resolves 'ok', or the SDK's
+ * error code (`bannerCooldown`, `notVisible`, `unfilled`, `bannersDisabled`, …), or 'inactive' / 'adblock'.
+ */
+export const requestCrazyResponsiveBanner = async (containerId: string): Promise<string> => {
+  if (!sdk || !isSdkActive.value) return 'inactive'
+  if (isCrazyAdsBlocked.value) return 'adblock'
+  try {
+    if (typeof sdk.banner?.requestResponsiveBanner !== 'function') return 'other'
+    await sdk.banner.requestResponsiveBanner(containerId)
+    return 'ok'
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code
+    return typeof code === 'string' && code ? code : 'other'
+  }
+}
+
 /** Clear the banner shown in a slot (used when the slot disappears behind a modal or the layout changes). */
 export const clearCrazyBanner = (containerId: string): void => {
   try { sdk?.banner?.clearBanner?.(containerId) } catch { /* nothing to clear */ }

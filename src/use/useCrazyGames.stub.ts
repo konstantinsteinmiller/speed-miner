@@ -52,6 +52,7 @@ export const createCrazyGamesSaveStrategy = async (): Promise<SaveStrategy> => {
 // builds we just swallow the call.
 export const triggerHappytime = (): void => {}
 export const requestCrazyBanner = async (_id: string, _w: number, _h: number): Promise<boolean> => false
+export const requestCrazyResponsiveBanner = async (_id: string): Promise<string> => 'inactive'
 export const clearCrazyBanner = (_id: string): void => {}
 export const startLoading = (): void => {}
 export const stopLoading = (): void => {}

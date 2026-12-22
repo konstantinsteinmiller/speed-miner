@@ -16,6 +16,7 @@ import MinerHud from '@/components/miner/MinerHud.vue'
 import ShopPanel from '@/components/miner/ShopPanel.vue'
 import BoostBar from '@/components/miner/BoostBar.vue'
 import GoalsHud from '@/components/miner/GoalsHud.vue'
+import ShopBanner from '@/components/miner/ShopBanner.vue'
 import ResultModal from '@/components/miner/ResultModal.vue'
 import MinerModals from '@/components/miner/MinerModals.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
@@ -43,6 +44,9 @@ const { userSoundVolume, userMusicVolume } = useUser()
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const showOptions = ref(false)
+// the workshop banner: CrazyGames full release only (basic launch has no ads); `?bannerpreview` outlines its box in dev
+const shopBannerOn = import.meta.env.VITE_APP_CRAZY_GAMES_FULL_RELEASE === 'true'
+  || (import.meta.env.DEV && new URLSearchParams(location.search).has('bannerpreview'))
 const stopWatchers: (() => void)[] = []
 
 onMounted(() => {
@@ -119,6 +123,7 @@ onBeforeUnmount(() => {
     ShopPanel
     BoostBar
     GoalsHud
+    ShopBanner(v-if="shopBannerOn")
     ResultModal
     MinerModals
     OptionsModal(:is-open="showOptions" @close="showOptions = false")
