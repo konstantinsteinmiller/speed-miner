@@ -257,21 +257,24 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .label-text
   color: var(--ui-dim)
 
-/* Custom Scrollbar: a thin machined rail */
+/* Custom Scrollbar: the game's gold thumb in a dark wood rail (art-ui.sass), a little narrower inside the list */
 .custom-scrollbar
   &::-webkit-scrollbar
-    width: 10px
+    width: 0.7rem
 
   &::-webkit-scrollbar-track
-    background: var(--ui-ink)
-    margin: 4px
+    margin: 0.25rem
+    border-radius: 999px
+    background: #5a3518
+    border: 2px solid #3b2416
 
   &::-webkit-scrollbar-thumb
-    background: var(--ui-cyan)
-    border: 2px solid var(--ui-ink)
+    border-radius: 999px
+    border: 2px solid #3b2416
+    background: linear-gradient(90deg, #ffe08a, #f2a91e 55%, #c97a06)
 
     &:hover
-      background: var(--ui-cyan-hi)
+      background: linear-gradient(90deg, #fff0ae, #ffbe3a 55%, #de8c10)
 
 /* Transition Animations */
 .pop-enter-active, .pop-leave-active
