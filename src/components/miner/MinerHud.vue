@@ -1169,6 +1169,9 @@ button.rank-chip
   .btn-surface
     top: calc(5.1rem + env(safe-area-inset-top, 0px))
     bottom: auto
+  // the keycap under the button's zoom still reads (~12 px at a 764 × 385 Chromebook)
+  .btn-surface .keyhint, .rush .keyhint
+    font-size: 1.15em
   .rush
     top: calc(10.8rem + env(safe-area-inset-top, 0px))
     bottom: auto

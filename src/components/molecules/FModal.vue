@@ -355,6 +355,7 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
     max-width: min(46rem, 98vw)
     max-height: 100%
 
+  // under the window's --ui-scale zoom (0.77 at a 764 × 385 Chromebook) the title still reads at ~11.5 px
   .f-modal__ribbon-text
-    font-size: clamp(0.85rem, 3.4vh, 1.2rem)
+    font-size: clamp(0.95rem, 3.9vh, 1.25rem)
 </style>

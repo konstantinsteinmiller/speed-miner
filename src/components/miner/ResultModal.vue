@@ -134,6 +134,9 @@ FModal(:model-value="!!r" :title="t('miner.resultsTitle')" :is-closable="false" 
   justify-content: space-between
   gap: 0.5rem
   font-size: 0.9rem
+  // a short landscape screen zooms the window down (--ui-scale): ~11.5 px at a 764 × 385 Chromebook
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1)
+    font-size: 1rem
 .abar
   height: 0.7rem
   margin-top: 0.25rem

@@ -147,4 +147,9 @@ const ariaLabel = computed(() =>
   color: var(--ui-dim)
   text-transform: uppercase
   font-size: clamp(0.5rem, 2.4vmin, 0.7rem)
+
+// a short landscape screen draws the windows zoomed down (--ui-scale): the caption must still read (~11.5 px at 764 × 385)
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  .rank-badge__of
+    font-size: 0.95rem
 </style>

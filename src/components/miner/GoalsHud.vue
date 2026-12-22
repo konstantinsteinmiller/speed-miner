@@ -222,6 +222,11 @@ button.goal
   small
     font-size: 0.95rem
 
+// a short landscape screen (a phone on its side, a 764 × 385 Chromebook): the cards are zoomed down, the small line not
+@media (max-height: 500px) and (min-aspect-ratio: 1/1)
+  small
+    font-size: 1.05rem
+
 @media (max-width: 520px)
   .goals-hud
     top: calc(4.4rem + env(safe-area-inset-top, 0px))

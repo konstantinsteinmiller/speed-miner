@@ -724,9 +724,11 @@ html.miner-art .uico.core
   .shop-panel
     gap: 0.15rem
   .tabs .tab
-    font-size: 0.68rem
+    font-size: 1.05rem
     letter-spacing: 0
     padding-inline: 0
+  .sub, .list-head, .udesc, .uval small, .minfo small
+    font-size: 0.95rem
     > span:not(.keyhint)
       white-space: normal
       overflow: visible

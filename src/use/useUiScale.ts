@@ -7,8 +7,10 @@
  * `zoom` by the modal shell (FModal), as in mega-droid. Everything in the window shrinks together, so the player sees
  * the whole of it; what still does not fit scrolls.
  */
-export const UI_REF_HEIGHT = 620
-export const UI_MIN = 0.6
+// 500, not more: at a 764 × 385 Chromebook the windows draw at 0.77, where their smallest captions still read at ~11.5 px
+// (CrazyGames asks for readable text there); 620 gave 0.62 and 9 px. It also meets the 1 that starts above UI_SHORT.
+export const UI_REF_HEIGHT = 500
+export const UI_MIN = 0.64
 /** Above this height the root font size alone keeps the windows in proportion. */
 export const UI_SHORT = 500
 

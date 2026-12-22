@@ -321,7 +321,9 @@ img.bicon
   .btext b
     font-size: 0.95rem
   .btext em
-    font-size: 0.85rem
+    font-size: 0.95rem
+  .hint
+    font-size: 0.95rem
 
 @media (max-width: 520px)
   .boosts

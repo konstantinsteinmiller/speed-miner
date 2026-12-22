@@ -523,17 +523,21 @@ html.miner-art
       top: calc(3.5rem + env(safe-area-inset-top, 0px))
       width: 9.1rem
 
-// ── a phone on its side: very little height, so everything is smaller; the workshop stands on the right ──
+// ── a phone on its side or a small laptop (a 764 × 385 Chromebook): very little height, so everything is smaller; the
+// workshop stands on the right. Not below what reads at arm's length: no caption under ~11.5 px there ──
 @media (max-height: 500px) and (min-aspect-ratio: 1/1)
   html.miner-art
-    .hud-top .pill, .goals-hud > .goal, .toast
-      zoom: 0.6
-      --zx: 0.6x
+    .hud-top .pill, .toast
+      zoom: 0.64
+      --zx: 0.64x
+    .goals-hud > .goal
+      zoom: 0.7
+      --zx: 0.7x
     .pill.depth .best
       white-space: nowrap
     .boosts > *, .run-hud > *, .controls-hint > *
-      zoom: 0.65
-      --zx: 0.65x
+      zoom: 0.76
+      --zx: 0.76x
     .hud-btns > *, .btn-surface, .rush
       zoom: 0.75
       --zx: 0.75x
@@ -544,7 +548,7 @@ html.miner-art
       left: 31%
     .goals-hud
       top: calc(3.6rem + env(safe-area-inset-top, 0px))
-      width: 9.6rem
+      width: 11.2rem
       gap: 0.25rem
     .run-hud
       top: calc(3.6rem + env(safe-area-inset-top, 0px))
@@ -558,8 +562,8 @@ html.miner-art
       border-width: 0.6rem
       border-image-width: 0.6rem
     .shop-panel > *
-      zoom: 0.72
-      --zx: 0.72x
+      zoom: 0.76
+      --zx: 0.76x
 
 // the badge is a plate, not a button of the blue row: only its height follows theirs
 html.miner-art .rank-chip
