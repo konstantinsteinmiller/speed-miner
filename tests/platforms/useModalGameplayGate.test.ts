@@ -124,54 +124,20 @@ describe('useModalGameplayGate — modal freezes the sim, keeps the music', () =
     expect(gate.isGamePaused.value).toBe(false)
   })
 
-  it('reports a normal modal to the CG gameplay lifecycle', async () => {
-    const { modalState } = await importAll()
-
-    const release = modalState.acquireModalOpen()
-    await nextTick()
-    expect(stopGameplaySpy).toHaveBeenCalledTimes(1)
-    expect(startGameplaySpy).not.toHaveBeenCalled()
-
-    release()
-    await nextTick()
-    expect(startGameplaySpy).toHaveBeenCalledTimes(1)
-  })
-
-  // The welcome-back claim opens ~1.2s into a returning player's boot. CG QA
-  // flagged the resulting stop/start pair — landing right behind the launch
-  // gameplayStart, before a single frame of play — as overkill.
-  it('stays silent for a modal that opted out, while still freezing the sim', async () => {
+  // The CG gameplay events for a window come from the portal bracket (usePortalGameplay), which also knows whether a
+  // dive is running: this gate sending a start on every close told CrazyGames "playing" in the workshop.
+  it('sends no CrazyGames gameplay events itself, for any window', async () => {
     const { gate, modalState } = await importAll()
-
-    const release = modalState.acquireModalOpen({ firesGameplayLifecycle: false })
+    const releaseWelcome = modalState.acquireModalOpen({ firesGameplayLifecycle: false })
+    const releaseMenu = modalState.acquireModalOpen()
     await nextTick()
     expect(gate.isGamePaused.value).toBe(true)
-    expect(stopGameplaySpy).not.toHaveBeenCalled()
-
-    release()
-    await nextTick()
-    expect(gate.isGamePaused.value).toBe(false)
-    expect(startGameplaySpy).not.toHaveBeenCalled()
-  })
-
-  it('still reports a real menu opened on top of an opted-out modal', async () => {
-    const { modalState } = await importAll()
-
-    const releaseWelcome = modalState.acquireModalOpen({ firesGameplayLifecycle: false })
-    await nextTick()
-    expect(stopGameplaySpy).not.toHaveBeenCalled()
-
-    const releaseMenu = modalState.acquireModalOpen() // player taps Options
-    await nextTick()
-    expect(stopGameplaySpy).toHaveBeenCalledTimes(1)
-
+    releaseMenu()
     releaseWelcome()
     await nextTick()
-    expect(startGameplaySpy).not.toHaveBeenCalled() // the menu is still up
-
-    releaseMenu()
-    await nextTick()
-    expect(startGameplaySpy).toHaveBeenCalledTimes(1)
+    expect(gate.isGamePaused.value).toBe(false)
+    expect(stopGameplaySpy).not.toHaveBeenCalled()
+    expect(startGameplaySpy).not.toHaveBeenCalled()
   })
 
   it('is idempotent — a second install does not double-acquire the pause', async () => {

@@ -275,7 +275,15 @@ const signalGameReadyToCG = () => {
     // Both wait behind the forced-dark notice ("please turn off dark mode"):
     // loadingStop above is NOT held — loading did finish — but play has not
     // started while that notice covers the game.
-    onForcedDarkGuardClear(() => whenIntroGameplay(startGameplay))
+    // The CG FULL release sends no launch start: there the portal bracket (usePortalGameplay) reports play itself, from the
+    // first dive on — the surface and the workshop the game boots into are menus, not play. The basic launch never stops,
+    // so its one start stays here.
+    if (import.meta.env.VITE_APP_CRAZY_GAMES_FULL_RELEASE !== 'true') onForcedDarkGuardClear(() => whenIntroGameplay(startGameplay))
+    else {
+      // the bracket goes live with the splash; it then reports play only while a dive runs (it holds itself behind the
+      // forced-dark notice and the intro)
+      void import('@/use/usePortalGameplay').then(({ notifyPortalGameLive }) => notifyPortalGameLive())
+    }
   } catch (e) { console.warn('[FLogoProgress] CG ready-to-play failed', e) }
 }
 

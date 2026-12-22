@@ -66,6 +66,8 @@ onMounted(() => {
     oneButton: isOneButton
   })
   minerGame.value = game
+  // the game boots onto the surface or into the workshop: menus, not play. The engine reports 'playing' when a dive starts
+  setDuelActive(false)
   applyArtUi() // the painted UI kit over the tech plates
   game.held = 'all' // the loader owns the screen until the scene has painted once
   game.boot()
