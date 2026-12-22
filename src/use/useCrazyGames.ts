@@ -26,6 +26,7 @@
 // false and `showRewardedAd()` resolves false.
 
 import { ref } from 'vue'
+import { isSdkAdPlaying } from '@/use/useGamePause'
 import { isCrazyWeb } from '@/use/useUser'
 import type { SaveStrategy } from '@/utils/save/types'
 
@@ -529,6 +530,8 @@ const runAdRequest = (
   // → `isGamePaused`), so nothing in the run can change state underneath it.
   let started = false
   let done = false
+  /** The ad started only after the watchdog had already given up on it: the game is held silent again until it ends. */
+  let late = false
   let watchdog: ReturnType<typeof setTimeout> | null = null
 
   adInFlight = true
@@ -555,6 +558,18 @@ const runAdRequest = (
     onSettled(completed)
   }
 
+  /** adFinished / adError: the only two things that let the sound back. A late ad also replays the gameplay state. */
+  const endAd = (): void => {
+    isSdkAdPlaying.value = false
+    if (!late) return
+    late = false
+    adInFlight = false
+    const desired = pendingGameplay
+    pendingGameplay = null
+    if (desired === true) startGameplay()
+    else if (desired === false) stopGameplay()
+  }
+
   watchdog = setTimeout(() => {
     if (started) return // video is genuinely playing — never cut it short
     console.warn(
@@ -569,11 +584,22 @@ const runAdRequest = (
       adStarted: () => {
         started = true
         clearWatchdog()
+        // Silent and frozen from here until the SDK itself says the ad is over (`isSdkAdPlaying` feeds the audio and
+        // pause gates), whatever our own timeouts decided.
+        isSdkAdPlaying.value = true
+        if (done && !late) {
+          // The watchdog already resumed the game: hold it again, and keep gameplay events out of the ad as well.
+          console.warn(`[crazygames] ${format} ad started after the request watchdog — muting again until it ends`)
+          late = true
+          adInFlight = true
+          pendingGameplay = null
+        }
       },
-      adFinished: () => settle(true),
+      adFinished: () => { endAd(); settle(true) },
       adError: (err: unknown) => {
         if (!isBenignAdError(err)) console.warn(`[crazygames] ${format} ad error`, err)
         if (isAdBlockerError(err)) isCrazyAdsBlocked.value = true
+        endAd()
         settle(false)
       }
     })

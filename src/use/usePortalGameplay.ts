@@ -85,7 +85,7 @@
 // one during mount otherwise. See `pokiPlugin.ts`, "The user-gesture gate".
 
 import { computed, ref, watch } from 'vue'
-import { isAdShowing, isVisibilityHidden, isPlatformPaused } from '@/use/useGamePause'
+import { isAdShowing, isSdkAdPlaying, isVisibilityHidden, isPlatformPaused } from '@/use/useGamePause'
 import { isGameplayInterruptingModalOpen } from '@/use/useModalState'
 import { introHoldsGameplay } from '@/use/useIntro'
 import { forcedDarkBlocking } from '@/use/useForcedDarkModeGuard'
@@ -121,6 +121,7 @@ const isPortalGameplayLive = computed(() =>
   && !introHoldsGameplay.value
   && !forcedDarkBlocking.value
   && !isAdShowing.value
+  && !isSdkAdPlaying.value
   && !isVisibilityHidden.value
   && !isPlatformPaused.value
   && !isGameplayInterruptingModalOpen.value

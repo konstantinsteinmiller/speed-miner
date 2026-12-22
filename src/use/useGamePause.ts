@@ -66,6 +66,15 @@ export const isVisibilityHidden = ref(
 export const isPlatformPaused = ref(false)
 
 /**
+ * A portal SDK says one of its ads is on screen: raised by the SDK's own `adStarted` callback and dropped ONLY by its
+ * `adFinished` / `adError`. Independent of `isAdShowing` on purpose: that one is ours and ends on our timeouts (a
+ * request that never started, a ceiling), while this one ends only when the SDK says the ad is over. CrazyGames:
+ * "keep all game audio muted for the entire duration of an ad, and only restore it after adFinished or adError" — so an
+ * ad that starts after our watchdog gave up, or runs past our ceiling, still finds the game silent and frozen.
+ */
+export const isSdkAdPlaying = ref(false)
+
+/**
  * True while the game is waiting for the PLAYER (a throw, a lock-in, a seal, a target, the map, a result card): nothing on the table moves.
  * It does not pause the game. It exists for Poki's playtest recorder, whose DOM snapshots freeze the page for a moment: a turn-based game
  * can take them at no cost to play whenever it is waiting for a tap (see `utils/pokiRecording.ts`).
@@ -104,14 +113,14 @@ export const resumeGame = (): void => {
  *  the battle RAF driver, the merge-grid automation tick and the flying-chest
  *  spawner. A modal counts here: gameplay must really stop behind a menu. */
 export const isGamePaused = computed(
-  () => isAdShowing.value || isVisibilityHidden.value || isPlatformPaused.value || isAppPaused.value
+  () => isAdShowing.value || isSdkAdPlaying.value || isVisibilityHidden.value || isPlatformPaused.value || isAppPaused.value
 )
 
 /** AUDIO gate — the three sources that must SILENCE the game. Excludes the
  *  app/modal pause on purpose: menus freeze the sim but keep the music
  *  playing (see the file header). Subscribed by `useGamePauseAudio`. */
 export const isAudioPaused = computed(
-  () => isAdShowing.value || isVisibilityHidden.value || isPlatformPaused.value
+  () => isAdShowing.value || isSdkAdPlaying.value || isVisibilityHidden.value || isPlatformPaused.value
 )
 
 /** The distinct reasons the game can be halted, in the same order they
@@ -124,7 +133,7 @@ export type PauseReason = 'ad' | 'tab-hidden' | 'platform' | 'modal'
  *  `useGamePauseAudio.ts`. */
 export const getActivePauseReasons = (): PauseReason[] => {
   const reasons: PauseReason[] = []
-  if (isAdShowing.value) reasons.push('ad')
+  if (isAdShowing.value || isSdkAdPlaying.value) reasons.push('ad')
   if (isVisibilityHidden.value) reasons.push('tab-hidden')
   if (isPlatformPaused.value) reasons.push('platform')
   if (isAppPaused.value) reasons.push('modal')
