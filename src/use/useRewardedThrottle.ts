@@ -27,6 +27,12 @@ const STORAGE_KEY = '__save_internal__rewarded_history'
 export const MAX_REWARDED = 6
 /** Width of the rolling window, in ms. */
 export const AD_WINDOW_MS = 4 * 60 * 1000
+/**
+ * After any rewarded video is claimed, no other is offered for this long: rewarded ads are never stacked back to back
+ * (CrazyGames: "should not be stacked, and should have a cooldown after being claimed"). Every reward button hides for
+ * the span, through `isRewardedReady`.
+ */
+export const REWARDED_COOLDOWN_MS = 15_000
 /** How often to prune expired entries from the in-memory list so the
  *  reactive throttle flag flips back without requiring a fresh tap. */
 const PRUNE_INTERVAL_MS = 60_000
@@ -64,10 +70,26 @@ const pruneExpired = (now: number = Date.now()): void => {
  *  inside the trailing AD_WINDOW_MS. Composed into `useAds.isRewardedReady`
  *  so every placement (RouletteWheel, AdRewardButton, 2x speed boost)
  *  hides at once. */
+let cooldownTimer: ReturnType<typeof setTimeout> | null = null
+/** Bump `tick` once when the post-claim cooldown ends, so everything bound to `isRewardedThrottled` re-reads it. */
+const armCooldownTick = (now: number = Date.now()): void => {
+  const left = rewardedCooldownLeft(now)
+  if (cooldownTimer !== null) clearTimeout(cooldownTimer)
+  cooldownTimer = null
+  if (left > 0 && typeof window !== 'undefined') cooldownTimer = setTimeout(() => { cooldownTimer = null; tick.value++ }, left + 20)
+}
+
+/** Milliseconds of post-claim cooldown still to run (0 = none). */
+export const rewardedCooldownLeft = (now: number = Date.now()): number => {
+  const last = history.value.length ? Math.max(...history.value) : 0
+  return Math.max(0, last + REWARDED_COOLDOWN_MS - now)
+}
+
 export const isRewardedThrottled = computed(() => {
   // Track `tick` so the prune cadence invalidates the cache. Without
   // this, advancing wall time alone never flips the flag back to false.
   void tick.value
+  if (rewardedCooldownLeft() > 0) return true
   const cutoff = Date.now() - AD_WINDOW_MS
   let count = 0
   for (const t of history.value) {
@@ -84,6 +106,8 @@ export const recordRewardedGranted = (now: number = Date.now()): void => {
   pruned.push(now)
   history.value = pruned
   saveToStorage(pruned)
+  tick.value++
+  armCooldownTick(now)
 }
 
 /** Test hook: force a prune + tick. Production code relies on the
@@ -95,6 +119,8 @@ export const __pruneRewardedThrottleForTest = (now?: number): void => {
 
 /** Test-only: wipe the in-memory history and persisted blob. */
 export const resetRewardedThrottle = (): void => {
+  if (cooldownTimer !== null) clearTimeout(cooldownTimer)
+  cooldownTimer = null
   history.value = []
   tick.value++
   removeState(STORAGE_KEY)
@@ -104,4 +130,5 @@ export const resetRewardedThrottle = (): void => {
 // crosses the window boundary, even without any new tap.
 if (typeof window !== 'undefined') {
   window.setInterval(() => pruneExpired(), PRUNE_INTERVAL_MS)
+  armCooldownTick() // a reload inside the cooldown still waits it out
 }

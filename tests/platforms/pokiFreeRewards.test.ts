@@ -154,6 +154,8 @@ describe('useAds + an instant (ad-free) grant', () => {
     await expect(ads.showRewardedAd()).resolves.toBe(true)
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
 
+    // (the post-claim cooldown would hold the next one back; this case is about the free counter, not the cooldown)
+    ;(await import('@/use/useRewardedThrottle')).resetRewardedThrottle()
     await expect(ads.showRewardedAd()).resolves.toBe(true)
     expect(mockProvider.showRewardedAd).toHaveBeenCalledTimes(1)
     // And the gate was released again afterwards.

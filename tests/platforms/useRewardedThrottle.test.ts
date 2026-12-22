@@ -36,11 +36,32 @@ describe('useRewardedThrottle', () => {
     expect(mod.isRewardedThrottled.value).toBe(true)
   })
 
-  it('does NOT throttle below the cap', async () => {
+  it('does NOT throttle below the cap (grants spaced past the post-claim cooldown)', async () => {
     const mod = await importThrottle()
+    const now = Date.now()
     for (let i = 0; i < mod.MAX_REWARDED - 1; i++) {
-      mod.recordRewardedGranted()
+      mod.recordRewardedGranted(now - (i + 1) * (mod.REWARDED_COOLDOWN_MS + 1000))
     }
+    expect(mod.isRewardedThrottled.value).toBe(false)
+  })
+
+  it('holds every rewarded offer back for the cooldown after a claim, then lets it through again', async () => {
+    const mod = await importThrottle()
+    mod.recordRewardedGranted()
+    expect(mod.isRewardedThrottled.value).toBe(true)
+    expect(mod.rewardedCooldownLeft()).toBe(mod.REWARDED_COOLDOWN_MS)
+    vi.advanceTimersByTime(mod.REWARDED_COOLDOWN_MS - 100)
+    expect(mod.isRewardedThrottled.value).toBe(true)
+    // the module's own timer re-evaluates the flag when the cooldown ends: no prune call needed
+    vi.advanceTimersByTime(200)
+    expect(mod.isRewardedThrottled.value).toBe(false)
+  })
+
+  it('a reload inside the cooldown still waits it out', async () => {
+    window.localStorage.setItem('speed_miner_state', JSON.stringify({ [STORAGE_KEY]: [Date.now() - 2000] }))
+    const mod = await importThrottle()
+    expect(mod.isRewardedThrottled.value).toBe(true)
+    vi.advanceTimersByTime(mod.REWARDED_COOLDOWN_MS)
     expect(mod.isRewardedThrottled.value).toBe(false)
   })
 
@@ -68,7 +89,8 @@ describe('useRewardedThrottle', () => {
     for (let i = 0; i < mod.MAX_REWARDED - 1; i++) {
       mod.recordRewardedGranted(start + i * 1000)
     }
-    mod.recordRewardedGranted(start + mod.AD_WINDOW_MS - 1000) // newest, late in window
+    // newest, late in the window (and already past its own post-claim cooldown when we look again below)
+    mod.recordRewardedGranted(start + mod.AD_WINDOW_MS - mod.REWARDED_COOLDOWN_MS - 1000)
     expect(mod.isRewardedThrottled.value).toBe(true)
 
     // Move just past when the early cluster expires — only the late one remains.
@@ -94,8 +116,8 @@ describe('useRewardedThrottle', () => {
     const now = Date.now()
     // Seed two short of the cap so the restored entries are provably counted:
     // two fresh grants then have to tip it over.
-    const { MAX_REWARDED } = await import('@/use/useRewardedThrottle')
-    const seed = Array.from({ length: MAX_REWARDED - 2 }, (_, i) => now - 1000 + i * 100)
+    const { MAX_REWARDED, REWARDED_COOLDOWN_MS } = await import('@/use/useRewardedThrottle')
+    const seed = Array.from({ length: MAX_REWARDED - 2 }, (_, i) => now - REWARDED_COOLDOWN_MS - 5000 + i * 100)
     // Single-blob model: the throttle reads its history as a field of the
     // consolidated blob, so seed it there (not at the bare key).
     window.localStorage.setItem('speed_miner_state', JSON.stringify({ [STORAGE_KEY]: seed }))

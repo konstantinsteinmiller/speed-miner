@@ -67,10 +67,10 @@ describe('useAds + rewarded throttle', () => {
     const throttle = await import('@/use/useRewardedThrottle')
     expect(throttle.isRewardedThrottled.value).toBe(false)
 
-    for (let i = 0; i < throttle.MAX_REWARDED; i++) {
-      const ok = await ads.showRewardedAd()
-      expect(ok).toBe(true)
-    }
+    const ok = await ads.showRewardedAd()
+    expect(ok).toBe(true)
+    // the grant is on record: the post-claim cooldown now holds every reward button back (no stacked videos)
+    expect(throttle.rewardedCooldownLeft()).toBeGreaterThan(0)
     expect(throttle.isRewardedThrottled.value).toBe(true)
     expect(ads.isRewardedReady.value).toBe(false)
   })
