@@ -9,6 +9,7 @@ lerna-debug.log*
 
 wavedash.toml
 wavedash-dist
+dist-crazy-basic
 itch-dist
 dist_electron
 __electron
