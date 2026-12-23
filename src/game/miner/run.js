@@ -1,6 +1,6 @@
 // Ein Bohrlauf: Bewegung, Kollision, Abbau, Ladung, Sprit. Ohne DOM/Canvas, damit es headless testbar ist.
 import { T, ZONES, ORES, RELICS, SPAWN_X, COMBO_WINDOW, COMBO_STEP, COMBO_MAX,
-  FUEL_CAN, GAS, MAGMA_FUEL_COST, ORE_INDEX, hardnessAt, zoneIndexAt } from './config.js';
+  FUEL_CAN, GAS, MAGMA_FUEL_COST, BOULDER_DRAIN, ORE_INDEX, hardnessAt, zoneIndexAt } from './config.js';
 const ORE_IDX = id => ORE_INDEX[id];
 
 const H = 0.78, EPS = 1e-4, REACH_Y = 0.36, REACH_X = 0.22;
@@ -91,7 +91,9 @@ export class Run {
     if (!below) {
       // Erst nach über einer Kachel freiem Raum (Höhle) richtig fallen
       this.freeDist += this.vy * dt;
-      if (this.freeDist > 1.1) this.vy = Math.min(Math.max(desired, this.vy + 26 * this.gravity * dt), 16 * (0.55 + 0.45 * this.gravity));
+      // the cap holds back gravity only, never the drill's own speed: strong heads clear the tile ahead before the rig
+      // touches it, so a boosted drill is "falling" most of the time, and a cap on its own speed ate every boost
+      if (this.freeDist > 1.1) this.vy = Math.max(desired, Math.min(this.vy + 26 * this.gravity * dt, 16 * (0.55 + 0.45 * this.gravity)));
       else this.vy = desired;
       this.falling = this.freeDist > 1.1;
     } else {
@@ -104,11 +106,17 @@ export class Run {
     this.drilling *= Math.pow(0.0001, dt);
     this.drillDir = 0;
     this.stepLoad = 0;
-    this.moveX(this.vx * dt, dt);
-    this.moveY(this.vy * dt, dt);
+    this.stepBoulder = false;
+    // moveX/moveY test only the tile row they end in: stacked boosts on a late engine pass a tile a step, so the move is
+    // cut into pieces of under half a tile (the damage of every piece scales with its share of dt)
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(this.vx), Math.abs(this.vy)) * dt / 0.45));
+    for (let k = 0; k < n; k++) {
+      this.moveX(this.vx * dt / n, dt / n);
+      this.moveY(this.vy * dt / n, dt / n);
+    }
     // Last = Sekunden, die die härteste gerade gebohrte Kachel braucht. Weiches Material kostet nichts extra.
     const hd = HARD_DRAIN * (this.m.hardDrain ?? 1);
-    const load = 1 + Math.min(HARD_DRAIN_MAX, Math.max(0, (this.stepLoad - 0.35) * hd));
+    const load = (1 + Math.min(HARD_DRAIN_MAX, Math.max(0, (this.stepLoad - 0.35) * hd))) * (this.stepBoulder ? BOULDER_DRAIN : 1);
     this.drainMult += (load - this.drainMult) * Math.min(1, dt * 8);
 
     this.tilt(dt);
@@ -225,6 +233,7 @@ export class Run {
   damage(x, y, dt, mult) {
     const w = this.world;
     const t = w.type(x, y);
+    if (t === T.HARD) this.stepBoulder = true;
     w.addHp(x, y, -this.st.power * dt * mult);
     const hard = w.maxHp(x, y) / Math.max(0.001, this.st.power);
     if (hard > this.stepLoad) this.stepLoad = hard;

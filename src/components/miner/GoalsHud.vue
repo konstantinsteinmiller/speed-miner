@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MACHINES, coreDepth, fmtMoney, planetFor } from '@/game/miner/config.js'
 import { hud, minerGame, screens } from '@/game/miner/host'
-import { artUrl, hasArt } from '@/game/miner/art.js'
+import { artUrl, hasArt, postcard } from '@/game/miner/art.js'
 import { absUrl } from '@/utils/absUrl'
 import PlanetPeek from './PlanetPeek.vue'
 import { whenLoaderGone } from '@/use/useSceneReady'
@@ -36,7 +36,10 @@ const goals = computed(() => {
 // (its picture is not part of the first screen: asked for once the loader has gone)
 const settled = ref(false)
 void whenLoaderGone().then(() => { settled.value = true })
-const view = computed(() => (settled.value && (s.value?.prestige ?? 0) === 0 && hasArt('planet/moonpeek') ? `url("${absUrl(artUrl('planet/moonpeek')!)}")` : undefined))
+const view = computed(() => {
+  const card = settled.value && s.value ? postcard((planetFor(s.value.prestige + 1) as unknown as { id: string }).id) : null
+  return card ? `url("${absUrl(card)}")` : undefined
+})
 const peek = (): void => { minerGame.value?.click(); screens.peek = true }
 </script>
 

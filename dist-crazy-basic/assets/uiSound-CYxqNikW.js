@@ -1,0 +1,1 @@
+import{aV as o}from"./index-1qL9JGWM.js";const c=["ui-tap","ui-confirm","ui-back","ui-open","ui-tab","ui-tick","ui-refuse","ui-reward","ui-notify","ui-star","ui-card","ui-select"],s=.05;let t=null;const a=()=>t??=o(),e=(u,i=1)=>{a().playSound(u,s,i)};export{c as U,e as u};

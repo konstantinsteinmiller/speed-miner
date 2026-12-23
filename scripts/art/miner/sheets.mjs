@@ -459,3 +459,112 @@ SHEETS.push(sheet({ id: 'cracks', kind: 'crack', cols: 3, rows: 3, maxH: 256, as
     ['gem-3', 'ROW 3, BRIGHT FRACTURES: the same cream-white lines with thin dark-brown outline, third stage: a spread-out web of about five fractures with forks and two or three tiny chips.']
   ],
   extra: 'The cracks are the ONLY thing painted: nothing connects them to a frame, a floor or each other across drawings.' }))
+
+// ── the second cycle of worlds: Titan, Sylva, Prisma, Volta, Umbra (globe, ores, relics, own surface, postcard) ──
+const RIG_CAMEO = 'the same little mining rig as in the game: a chubby sunny orange-yellow drill capsule with a round brass porthole (a smiling miner with a yellow hard hat inside) over a silver spiral drill, next to a small wooden winch tower with a red flag'
+const WORLDS = {
+  titan: {
+    globe: 'TITAN: a hazy golden-amber moon wrapped in soft orange haze bands, dark brown dune seas and a few small dark methane lakes, with ONE thin pale-gold ring seen as a TILTED flat ellipse that crosses IN FRONT of the globe and passes behind it (like Saturn, not a circle around it)',
+    colours: 'COLOUR RULE, stricter than the style above: this is TITAN, a hazy amber moon. Use ONLY golden amber, honey, ochre, tan and warm brown, with a little dark slate-teal for methane lakes. NO green, NO blue sky, NO red, NO purple.',
+    far: 'a DISTANT range of soft rounded amber-tan dunes and mesas half lost in golden haze, low contrast, painted without outlines',
+    near: 'near rolling ochre and honey-brown DUNES with wind ripples, a few smooth dark rocks and two small calm dark methane lake pools reflecting the amber light',
+    ground: 'warm tan-ochre wind-rippled sand with small dark pebbles on top, a rounded sandy lip',
+    sky: 'a thick warm golden-orange HAZE sky, deeper burnt amber at the top fading to pale honey at the bottom, soft glowing haze bands, and one huge pale gold RINGED gas giant planet with wide thin rings, low in the upper right, softened by the haze',
+    postcard: `On wind-rippled amber dunes beside a dark mirror-calm methane lake stands ${RIG_CAMEO}. Golden HAZE AMBER crystals and pale cream RING ICE chunks glitter in the sand; a small landing probe under a striped parachute lies half-buried. In the hazy golden sky: a huge ringed gas giant.`
+  },
+  sylva: {
+    globe: 'SYLVA: an ALIEN jungle planet that must NOT look like Earth: almost the whole globe is dense deep teal and emerald rainforest with a few small round turquoise lakes (no oceans, no continents, no Africa, no Americas, no map of any real place), swirls of soft mint mist and tiny glowing lime-green specks',
+    colours: 'COLOUR RULE, stricter than the style above: this is SYLVA, an alien jungle world. Use ONLY emerald, teal, leaf greens, moss, warm bark brown and a few glowing lime-yellow flowers or pods. NO pink, NO purple, NO red.',
+    far: 'a DISTANT misty jungle range of tall soft teal-green rounded mountains with giant tree silhouettes and waterfalls, hazy, low contrast, painted without outlines',
+    near: 'near jungle hills of giant curled fern fronds, huge round leaves, twisted roots and a few glowing lime-green seed pods and bell flowers, rich deep greens with warm light',
+    ground: 'lush dark green moss and short curly alien grass on rich dark soil, a few tiny glowing lime-green sprouts on top, a thick mossy lip',
+    sky: 'a fresh teal-green alien sky, deep teal at the top fading to pale mint at the bottom, soft painted clouds, and TWO pale mint-white moons of different sizes in the upper right',
+    postcard: `In a glowing alien jungle clearing of giant ferns and huge round leaves stands ${RIG_CAMEO}. Bright lime-green GLOW SEED pods and tall rich-green VERDITE crystals sprout from the mossy ground; a jewel-green beetle shell and a mossy stone idol peek out. In the teal sky: two pale moons.`
+  },
+  prisma: {
+    globe: 'PRISMA: a sparkling crystal planet, icy white and pale cyan faceted surface like a cut gem, thin rainbow glints along its facets',
+    colours: 'COLOUR RULE, stricter than the style above: this is PRISMA, a world of clear crystal. Use ONLY white, pale cyan, ice blue, soft periwinkle and small thin RAINBOW glints along crystal edges. NO pink, NO magenta, NO brown, NO green ground.',
+    far: 'a DISTANT range of tall pale cyan-white CRYSTAL SPIRES and faceted crystal mountains, hazy, low contrast, painted without outlines',
+    near: 'near ridges of big clear white and pale-cyan faceted CRYSTAL clusters and polished crystal boulders, thin rainbow light glints on their edges, crisp and sparkling',
+    ground: 'a crust of tiny white and pale cyan crystal shards and frost on top of smooth ice-blue crystal ground, a rounded glittering lip',
+    sky: 'a clear deep blue crystal-world sky, deep sapphire at the top fading to pale icy cyan at the bottom, with soft wide ribbons of pale cyan, gold and blue AURORA light and a few soft stars',
+    postcard: `Among towering clear crystal spires that split the light into thin rainbows stands ${RIG_CAMEO}. Pale cyan PRISMITE prisms and sparkling STAR GLASS gems with tiny stars inside grow from the crystal ground; a crystal egg and a crystal wind chime catch the light. Wide aurora ribbons in the deep blue sky.`
+  },
+  volta: {
+    globe: 'VOLTA: a dark indigo storm planet wrapped in swirling deep blue-violet cloud bands, bright yellow LIGHTNING forks crackling across it',
+    colours: 'COLOUR RULE, stricter than the style above: this is VOLTA, a storm world. Use ONLY deep indigo, dark slate blue, cool blue-violet (never pink) and bright electric YELLOW for lightning and glowing veins. NO pink, NO magenta, NO red, NO green.',
+    far: 'a DISTANT range of jagged dark indigo-blue mountains under storm clouds, a few thin yellow lightning forks far away, hazy, low contrast, painted without outlines',
+    near: 'near jagged dark blue-indigo rock ridges with tall metallic rock spires like lightning rods, bright electric-yellow glowing veins and crackling sparks in the cracks',
+    ground: 'dark indigo-blue cracked rock crust with thin glowing electric-yellow veins and tiny sparks on top, a rounded rocky lip',
+    sky: 'a dramatic dark STORM sky: deep indigo at the top fading to dusky blue-violet at the bottom, heavy rolling storm clouds lit from inside, and two bright yellow LIGHTNING bolts forking down in the distance',
+    postcard: `On a dark rocky plain under a crackling storm sky stands ${RIG_CAMEO}. Bright electric-yellow VOLTITE crystals and dark violet-blue STORM PEARLS with lightning inside glow between the rocks; a copper tesla coil throws sparks. Lightning forks down from heavy storm clouds.`
+  },
+  umbra: {
+    globe: 'UMBRA: a mysterious dark midnight-blue planet with a faint glowing teal ring of light around its edge, tiny star-like specks on its surface and a soft teal-violet nebula glow behind one side',
+    colours: 'COLOUR RULE, stricter than the style above: this is UMBRA, a dark world under a nebula. Use ONLY midnight blue, deep navy, slate, glowing TEAL and soft blue-violet (never pink) highlights. NO pink, NO magenta, NO brown, NO green.',
+    far: 'a DISTANT range of dark navy-blue rounded mountains with faint glowing teal rims along their peaks, hazy, low contrast, painted without outlines',
+    near: 'near dark slate-blue rock ridges with smooth black-blue boulders, a few ancient carved standing stones and small glowing teal crystal clusters, cool teal rim light',
+    ground: 'dark navy-blue dusty rock with tiny glowing teal crystal chips and star-like specks on top, a rounded dark lip',
+    sky: 'a deep space SKY over a dark world: near-black navy at the top fading to midnight blue at the bottom, a huge soft swirling NEBULA of glowing teal and blue-violet clouds across the upper half, many soft stars of different sizes',
+    postcard: `On a dark midnight-blue plain under a vast glowing teal and blue-violet nebula stands ${RIG_CAMEO}. Deep indigo VOID STONES with tiny stars inside and swirling teal NEBULITE gems glow between ancient carved standing stones; a lantern holding a tiny galaxy rests on a rock.`
+  }
+}
+SHEETS.push(sheet({ id: 'planets2', kind: 'planet', cols: 3, rows: 2, maxH: 256, aspect: 'landscape 3:2, 1264 x 843 pixels',
+  intro: 'FIVE CUTE PAINTED PLANETS for a space-travel digging game, each a perfectly round globe seen face-on, richly detailed, soft light from the top left. The first one has thin rings that stay inside its cell.',
+  items: Object.entries(WORLDS).map(([id, w]) => [id, w.globe]) }))
+SHEETS.push(sheet({ id: 'ores-d', kind: 'ore', cols: 5, rows: 2,
+  intro: 'ALIEN-PLANET ORE AND GEM CLUSTERS for a 2D digging game: each is one compact cluster of a few chunks that touch each other, readable at 48 pixels, each with its own unmistakable colour and shape. ONLY the chunks themselves: absolutely NO stone slab, rock base, plate, disc or shadow behind or under them. EXACTLY TEN clusters in TWO rows of FIVE.',
+  items: [['hazeamber', 'HAZE AMBER: warm translucent golden-amber resin nuggets with a soft glow inside.'], ['ringice', 'RING ICE: chunky pale cream-white ice blocks dusted with gold sparkle.'],
+    ['glowseed', 'GLOW SEED: round glowing lime-green seed pods with soft light inside.'], ['verdite', 'VERDITE: tall rich jungle-green crystal prisms.'],
+    ['prismite', 'PRISMITE: clear pale-cyan crystal prisms with thin rainbow glints on their edges.'], ['starglass', 'STAR GLASS: a cut clear icy-white gem with tiny stars sparkling inside it and two small ones.'],
+    ['voltite', 'VOLTITE: bright electric-yellow crystal shards with tiny white sparks.'], ['stormpearl', 'STORM PEARL: round deep blue-violet pearls (never pink) with a thin yellow lightning glint inside.'],
+    ['voidstone', 'VOID STONE: smooth deep-indigo near-black stones with tiny white stars inside.'], ['nebulite', 'NEBULITE: a cut gem of swirling glowing teal and blue-violet, like a nebula, with two small ones.']] }))
+SHEETS.push(sheet({ id: 'relics-d', kind: 'relic', cols: 5, rows: 3,
+  intro: 'SPACE RELIC ICONS for a 2D digging game, one object each, readable at 48 pixels. EXACTLY FIFTEEN objects in THREE rows of FIVE.',
+  items: [['lander', 'a small landing probe hanging under a striped orange-and-cream parachute'], ['ringstone', 'a chunk of pale cream ring ice circled by a thin golden band'], ['lakelily', 'a golden crystal lily flower floating on a dark pool'],
+    ['seedpod', 'a big green alien seed pod with glowing lime spots'], ['beetle', 'a shiny jewel-green alien beetle shell'], ['idol', 'a small mossy stone idol with a friendly carved face'],
+    ['prism', 'a clear triangular crystal prism splitting a light beam into a rainbow'], ['crystalegg', 'a clear pale-cyan crystal egg with faceted cracks'], ['chime', 'a wind chime of four clear crystal rods hanging from a silver bar'],
+    ['coil', 'a small copper tesla coil on a wooden base with a yellow spark on top'], ['thunderegg', 'a round dark geode cracked open with a yellow lightning bolt glowing inside'], ['battery', 'a chunky alien battery cell glowing blue-violet with a yellow bolt'],
+    ['starmap', 'an ancient golden disc engraved with a glowing star constellation map'], ['voidlantern', 'an old lantern holding a tiny swirling teal galaxy'], ['tablet', 'an ancient dark blue stone tablet with glowing teal carved runes (simple shapes, no letters)']] }))
+// the first cycle's far worlds had no painted surface or postcard yet: same five layers, no new globe (they have one)
+const FIRST_WORLDS = {
+  mars: {
+    colours: 'COLOUR RULE, stricter than the style above: this is MARS, the red planet. Use ONLY rusty red, terracotta, burnt orange, dusty salmon and warm brown, with a little pale butter-yellow haze. NO green, NO blue, NO purple, NO pink.',
+    far: 'a DISTANT range of tall soft rusty-red mesas, buttes and one huge flat-topped volcano half lost in dusty orange haze, low contrast, painted without outlines',
+    near: 'near rolling terracotta and rust-red rocky hills with layered cliff bands, scattered round red boulders and small craters, dusty and warm',
+    ground: 'dusty rust-red soil with small dark red pebbles and a few sharp rocks on top, a rounded dusty lip',
+    sky: 'a hazy dusty Mars sky, warm butterscotch and salmon at the top fading to pale dusty peach at the bottom, a small pale white sun in the upper left, soft dust streaks, two tiny lumpy moons',
+    postcard: `On a rusty-red rocky plain below a giant flat-topped volcano stands ${RIG_CAMEO}. Pale cold-white MARS ICE chunks and glowing orange-red MARS CRYSTALS peek out of the red dust; a small six-wheeled rover and a planted flag stand nearby. A hazy butterscotch sky with two tiny moons.`
+  },
+  europa: {
+    colours: 'COLOUR RULE, stricter than the style above: this is EUROPA, an ice moon. Use ONLY white, pale ice blue, cyan, steel blue and deep night navy, with warm orange-cream only for the giant planet in the sky. NO green, NO red ground, NO pink.',
+    far: 'a DISTANT range of soft pale blue-white ice ridges and frozen pressure domes, hazy, low contrast, painted without outlines',
+    near: 'near hills of cracked white and pale-blue ice slabs and smooth frozen ridges, long thin rust-brown crack lines across the ice, a few tall ice spikes, crisp and glittering',
+    ground: 'smooth white frost and packed snow on top of pale blue ice, a few tiny ice crystals, a rounded glittering lip',
+    sky: 'a dark starry night sky, deep navy at the top fading to dark steel blue at the bottom, many soft stars, and a HUGE banded cream-and-orange gas giant planet with a red spot rising low in the upper right',
+    postcard: `On a glittering cracked ice plain under a black starry sky stands ${RIG_CAMEO}. Round pale-blue ICE PEARLS and tall clear cyan FROSTITE prisms grow from the ice; a jet of sparkling water vapour shoots up from a crack. A huge banded orange gas giant fills the sky.`
+  },
+  pyra: {
+    colours: 'COLOUR RULE, stricter than the style above: this is PYRA, a volcanic fire world. Use ONLY charcoal black, dark basalt brown, deep maroon, and glowing lava orange, yellow and red. NO green, NO blue sky, NO purple, NO pink.',
+    far: 'a DISTANT range of dark jagged volcanic peaks with thin glowing orange lava rivers and smoke, under a red haze, low contrast, painted without outlines',
+    near: 'near hills of black cracked basalt rocks and sharp lava stone with bright orange glowing lava cracks and small lava pools, NO trees, NO trunks and nothing tall standing up (the strip repeats side by side, a tall shape would show twice)',
+    ground: 'cracked dark grey-black volcanic rock with thin bright orange glowing cracks and small embers on top, a rounded rocky lip',
+    sky: 'a smoky volcanic sky, deep blackish maroon at the top fading to glowing orange-red at the bottom, drifting ash clouds and embers, and one huge swollen RED SUN low in the upper right',
+    postcard: `On black cracked lava rock between glowing orange lava rivers stands ${RIG_CAMEO}. Golden-orange SUNSTONE nuggets and blazing red FIRE GEMS glow between the rocks; an obsidian shard and a glowing ember orb lie nearby. A huge red sun in a smoky orange sky.`
+  }
+}
+for (const [id, w] of [...Object.entries(WORLDS), ...Object.entries(FIRST_WORLDS)]) {
+  const far = strip(`${id}-hills-far`, `${w.far}, filling the lower THREE QUARTERS of the picture down to the very bottom edge. No sky objects, no characters, no buildings.`)
+  const near = strip(`${id}-hills-near`, `${w.near}, filling the lower THREE QUARTERS of the picture with large, finely detailed shapes down to the very bottom edge. Nothing with a face or eyes, no characters, no buildings.`)
+  const ground = strip(`${id}-grass`, `a thick strip of ground seen from the side as the top edge of the soil: ${w.ground}, a thin scalloped darker edge underneath. The strip is about one quarter of the picture height and sits at the bottom.`)
+  // as on the Moon: the colour rule and the layer rules come LAST, after the style block they overrule
+  far.prompt += `\n\n${w.colours}\n\nONLY ONE layer: the far mountains themselves fill the picture down to the bottom edge. NO row of smaller mounds or hills in front of them.`
+  near.prompt += `\n\n${w.colours}`
+  ground.prompt += `\n\n${w.colours}\n\nThe strip RUNS OFF the picture at BOTH the left and the right edge: it is cut straight by the picture borders, with NO rounded ends, NO end caps and no magenta gap at either side.`
+  SHEETS.push(far, near, ground,
+    { id: `${id}-sky`, kind: 'surface', mode: 'backdrop', name: `${id}-sky`, maxW: 1600, rows: [],
+      prompt: [`WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9), of ONLY the SKY of an alien world, for a 2D game backdrop: ${w.sky}. NO ground, NO hills, NO rockets, NO characters.`, STYLE.replace(/- Line:.*\n/, ''), NO_TEXT, w.colours].join('\n\n') },
+    { id: `${id}peek`, kind: 'planet', mode: 'backdrop', name: `${id}peek`, maxW: 960, rows: [],
+      prompt: [`WHAT COMES BACK: ONE full-bleed landscape painting, 1376 x 768 pixels (16:9): a dreamy, inviting POSTCARD from the world ${id.toUpperCase()} for a cheerful mining game, the reward the player is digging towards.`, w.postcard, STYLE, 'NO text, no letters, no numbers, no frame, no border.', w.colours.replace('stricter than the style above', 'for the land and sky; the little orange rig keeps its own colours')].join('\n\n') }
+  )
+}

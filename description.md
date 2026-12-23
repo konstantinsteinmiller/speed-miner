@@ -18,7 +18,7 @@ Okay, so you get a tiny drill and a whole planet under your feet. Dig, scoop up 
 4. **Haul it home.** When the tank's empty (or you hit Surface), the winch pulls you up and you get paid.
 5. **Upgrade.** Better drill head, engine, tank and cargo space. The pump tower even earns while you're away.
 6. **Unlock bore heads.** Dig deep enough and you get the magnet (220 m), laser (320 m) and blast head (450 m) for free.
-7. **Go further.** Reach 500 m and you can travel to the Moon. More worlds wait after that.
+7. **Go further.** Reach 500 m and you can travel to the Moon. Nine more worlds wait after that, each one 100 m deeper: 600 m to Mars, 700 m to Europa, and on out to Umbra.
 
 Extra goodies: running low? **Last Dash** gives you a super fast final stretch, and the first one's free. There are 36 relics to collect, daily rewards and missions, paint jobs for your rig, and a few things underground we're not going to spoil.
 

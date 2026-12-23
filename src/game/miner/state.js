@@ -1,6 +1,6 @@
 // Spielstand + abgeleitete Werte. Ohne DOM nutzbar (Simulation).
 import { UPGRADES, upgradeCost, RELICS, SETS, RELIC_BONUS, SET_BONUS, PRESTIGE_BONUS, MILESTONE_STEP, DEEP_CHESTS, DEEP_CHEST_VALUE,
-  CORE_UPGRADES, SKINS, ORES, ZONES, DAILY_MULT, QUEST_TYPES, CORE_DEPTH, coreDepth, MACHINES, PLANETS, planetFor, zoneIndexAt } from './config.js';
+  CORE_UPGRADES, SKINS, ORES, ZONES, DAILY_MULT, QUEST_TYPES, coreDepth, MACHINES, PLANETS, planetFor, zoneIndexAt } from './config.js';
 
 import { newBoost, sanitizeBoost, FAST_SECONDS } from './boost.js';
 import { newStats, sanitizeStats } from './telemetry.js';
@@ -137,7 +137,7 @@ export function stats(s) {
   const L = s.levels, U = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
   const m = machineOf(s), p = planetOf(s);
   return {
-    power: U.drill.value(L.drill) * coreVal(s, 'pPower') * m.power,
+    power: U.drill.value(L.drill) * U.engine.bore(L.engine) * coreVal(s, 'pPower') * m.power,
     speed: U.engine.value(L.engine) * m.speed,
     fuelMax: U.tank.value(L.tank) * coreVal(s, 'pFuel') * m.fuel,
     cargoMax: Math.round(U.cargo.value(L.cargo) * m.cargo),
@@ -353,7 +353,7 @@ export function ensureQuests(s, today = dayKey()) {
     let target, extra = null, mult = 3;
     switch (type) {
       case 'ore': { const o = reachableOres[Math.max(0, reachableOres.length - 1 - Math.floor(R() * Math.min(3, reachableOres.length)))]; extra = o.id; target = 8 + Math.floor(R() * 3) * 6; mult = 3; break; }
-      case 'depth': target = Math.max(30, Math.round(Math.min(CORE_DEPTH, Math.max(30, s.best) * (0.85 + R() * 0.2)) / 10) * 10); mult = 4; break;
+      case 'depth': target = Math.max(30, Math.round(Math.min(coreDepth(s.prestige), Math.max(30, s.best) * (0.85 + R() * 0.2)) / 10) * 10); mult = 4; break;
       case 'runs': target = 4 + Math.floor(R() * 3) * 2; mult = 3; break;
       case 'fuel': target = 3 + Math.floor(R() * 3) * 2; mult = 2.5; break;
       case 'gas': target = maxZone >= 1 ? 2 + Math.floor(R() * 3) : 0; mult = 2.5; break;

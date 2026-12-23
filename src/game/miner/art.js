@@ -14,6 +14,8 @@ const OFF = typeof location !== 'undefined' && /[?&]art=0\b/.test(location.searc
 
 export const hasArt = (key) => !OFF && !!index[key]
 export const artUrl = (key) => (hasArt(key) ? prependBaseUrl(`images/art/${key}.webp`) : null)
+/** A world's painted postcard (planet/<id>peek), or null while it has none. */
+export const postcard = (planetId) => artUrl(`planet/${planetId}peek`)
 export const art = (key) => images.get(key) ?? null
 export const artKeys = () => (OFF ? [] : Object.keys(index))
 

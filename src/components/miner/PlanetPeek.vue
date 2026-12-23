@@ -7,7 +7,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
 import { coreDepth, planetFor } from '@/game/miner/config.js'
-import { artUrl, hasArt } from '@/game/miner/art.js'
+import { artUrl, hasArt, postcard } from '@/game/miner/art.js'
 import { icons, minerGame, screens } from '@/game/miner/host'
 
 const { t } = useI18n()
@@ -16,7 +16,7 @@ const next = computed(() => planetFor((s.value?.prestige ?? 0) + 1) as unknown a
 const goal = computed(() => coreDepth(s.value?.prestige ?? 0))
 const best = computed(() => Math.min(goal.value, Math.floor(s.value?.best ?? 0)))
 const name = computed(() => t('miner.planet.' + next.value.id))
-const card = computed(() => (next.value.id === 'moon' && hasArt('planet/moonpeek') ? artUrl('planet/moonpeek') : null))
+const card = computed(() => postcard(next.value.id))
 const globe = computed(() => minerGame.value?.planetIcon(next.value, 160))
 // what is new down there: its own ores
 const ores = computed(() => [...new Set((next.value.ores ?? []).map(([, id]) => id))].filter((id) => hasArt(`ore/${id}`)).map((id) => ({ id, url: artUrl(`ore/${id}`)!, name: t('miner.names.' + id) })))

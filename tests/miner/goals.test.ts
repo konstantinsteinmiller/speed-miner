@@ -34,8 +34,8 @@ describe('unlock depths and the way to the moon', () => {
     expect(grantMachines(s)).toEqual(['laser'])
     expect(grantMachines(s)).toEqual([])
   })
-  it('asks 500 m for the moon and 1000 m for every later planet', () => {
-    expect([coreDepth(0), coreDepth(1), coreDepth(3)]).toEqual([500, 1000, 1000])
+  it('asks 500 m for the moon and 100 m more for every planet after it', () => {
+    expect([coreDepth(0), coreDepth(1), coreDepth(2), coreDepth(3), coreDepth(9), coreDepth(10)]).toEqual([500, 600, 700, 800, 1400, 1500])
   })
   it('gives a save that already dug that deep its journey', () => {
     expect(sanitize({ ...newState(), best: 520 }).coreReached).toBe(true)

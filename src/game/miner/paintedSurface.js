@@ -19,13 +19,13 @@ export const AT = {
 
 /** The biome tint of a layer: the meadow is painted as it is, other worlds recolour it. */
 const layerImage = (key, biome, color, amount) => {
-  // the Moon has its own paintings; other worlds recolour the meadow's
-  if (biome.id === 'moon') { const own = art(key.replace('surface/', 'surface/moon-')); if (own) return own }
+  // a world with its own paintings (surface/<biome>-hills-far, ...) shows them; the others recolour the meadow's
+  if (biome.id !== 'meadow') { const own = art(key.replace('surface/', `surface/${biome.id}-`)); if (own) return own }
   return biome.id === 'meadow' ? art(key) : tintImage(key, color, amount)
 }
 
 export function drawPaintedSky(r, g, horizon) {
-  const sky = r.biome.id === 'moon' ? art('surface/moon-sky') : r.biome.id === 'meadow' ? art('surface/sky') : null
+  const sky = r.biome.id === 'meadow' ? art('surface/sky') : art(`surface/${r.biome.id}-sky`)
   if (!sky) return false // other worlds keep their own sky colours
   const need = Math.max(horizon, r.ts * 9) + 2
   const s = Math.max(r.W / sky.width, need / sky.height)
@@ -126,6 +126,20 @@ export function drawTower(r, g, tx, ty, ts, part = 'all') {
   return true
 }
 
+/** The rope's stretches on screen, as flat triples: first piece, last piece, arc length where it starts (reused). */
+const runs = []
+
+/** Pieces i0..i1 of the rope (see drawRopeAndWheel), as one subpath; piece 0 starts at the pulley (bx, by). */
+const trace = (g, tx, ty, points, i0, i1, bx, by) => {
+  if (i0 === 0) g.moveTo(bx, by)
+  else g.moveTo((tx(points[i0 - 1].x) + tx(points[i0].x)) / 2, (ty(points[i0 - 1].y) + ty(points[i0].y)) / 2)
+  for (let i = i0; i <= i1; i++) {
+    const x = tx(points[i].x), y = ty(points[i].y)
+    if (i === points.length - 1) g.lineTo(x, y)
+    else g.quadraticCurveTo(x, y, (x + tx(points[i + 1].x)) / 2, (y + ty(points[i + 1].y)) / 2)
+  }
+}
+
 /**
  * The rope from the pulley to the rig (through `points`, tile coordinates) and the wheel it runs over. The wheel turns
  * by exactly the rope that passes it, and the rope's twist travels with it, so winding up reads as pulling.
@@ -134,28 +148,41 @@ export function drawRopeAndWheel(r, g, tx, ty, ts, points) {
   const w = wheelAt(tx, ty, ts)
   const wheel = art('surface/wheel')
   if (!w || !wheel) return false
-  if (!points) { // weak device: no rope (nothing to simulate or stroke), the pulley stands still
-    g.drawImage(wheel, w.x - w.r, w.y - w.r, w.r * 2, w.r * 2)
-    return true
-  }
-  let len = 0, px = w.x, py = w.y + w.r * 0.9
-  g.beginPath()
-  g.moveTo(px, py)
-  // curves through the midpoints: a rope, not a polyline
+  // Curves through the midpoints: a rope, not a polyline. Piece i runs from the midpoint before point i, bent by it, to
+  // the midpoint after it (the last piece is straight to the rig), so it lies inside the triangle of those three.
+  // Only the pieces whose box meets the screen are stroked: a deep dive's rope is hundreds of tiles long and nearly
+  // all of it is above the view (stroking all of it, twist dashes included, was most of the rope's cost).
+  const m = ts, X0 = -m, Y0 = -m, X1 = r.W + m, Y1 = r.H + m
+  const bx = w.x, by = w.y + w.r * 0.9
+  let len = 0, px = bx, py = by, sx = bx, sy = by, open = false, n = 0
   for (let i = 0; i < points.length; i++) {
     const x = tx(points[i].x), y = ty(points[i].y)
-    len += Math.hypot(x - px, y - py)
-    if (i === points.length - 1) g.lineTo(x, y)
-    else g.quadraticCurveTo(x, y, (x + tx(points[i + 1].x)) / 2, (y + ty(points[i + 1].y)) / 2)
-    px = x; py = y
+    const seg = Math.hypot(x - px, y - py)
+    const last = i === points.length - 1
+    const ex = last ? x : (x + tx(points[i + 1].x)) / 2, ey = last ? y : (y + ty(points[i + 1].y)) / 2
+    const on = Math.max(sx, x, ex) >= X0 && Math.min(sx, x, ex) <= X1 && Math.max(sy, y, ey) >= Y0 && Math.min(sy, y, ey) <= Y1
+    if (on && !open) { runs[n++] = i; runs[n++] = i; runs[n++] = i ? len + seg / 2 : 0; open = true } // where along the rope it starts
+    else if (on) runs[n - 2] = i
+    else open = false
+    len += seg
+    px = x; py = y; sx = ex; sy = ey
   }
-  g.lineJoin = 'round'; g.lineCap = 'round'
-  g.strokeStyle = INK; g.lineWidth = Math.max(3, ts * 0.1); g.stroke()
-  g.strokeStyle = '#a9794a'; g.lineWidth = Math.max(2, ts * 0.06); g.stroke()
-  g.setLineDash([ts * 0.09, ts * 0.11])
-  g.lineDashOffset = -len
-  g.strokeStyle = '#e8c38c'; g.lineWidth = Math.max(1, ts * 0.035); g.stroke()
-  g.setLineDash([])
+  if (n) {
+    g.beginPath()
+    for (let k = 0; k < n; k += 3) trace(g, tx, ty, points, runs[k], runs[k + 1], bx, by)
+    g.lineJoin = 'round'; g.lineCap = 'round'
+    g.strokeStyle = INK; g.lineWidth = Math.max(3, ts * 0.1); g.stroke()
+    g.strokeStyle = '#a9794a'; g.lineWidth = Math.max(2, ts * 0.06); g.stroke()
+    // the twist: its dashes keep their place along the whole rope, so each stretch starts its pattern where the rope has it
+    g.setLineDash([ts * 0.09, ts * 0.11])
+    g.strokeStyle = '#e8c38c'; g.lineWidth = Math.max(1, ts * 0.035)
+    for (let k = 0; k < n; k += 3) {
+      if (n > 3) { g.beginPath(); trace(g, tx, ty, points, runs[k], runs[k + 1], bx, by) }
+      g.lineDashOffset = runs[k + 2] - len
+      g.stroke()
+    }
+    g.setLineDash([])
+  }
   g.save()
   g.translate(w.x, w.y)
   g.rotate(len / w.r)

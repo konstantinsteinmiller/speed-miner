@@ -1,6 +1,6 @@
 // The automatic quality tier: a weak phone drops down the ladder on its own, before the player gives up on a slideshow.
 //   0 full look (untouched)
-//   1 no particles (no drilling debris at all) / clouds / twinkles / glows / vignette / coin explosion / rope / pumpjack, light layer at quarter size, medium image resampling
+//   1 no particles (no drilling debris at all) / clouds / twinkles / glows / vignette / coin explosion / pumpjack, light layer at quarter size, medium image resampling
 //   2 as 1, plus low image resampling (last resort). The canvas is never drawn below the display's own pixel ratio, on any tier
 //     (render-sharpness-guard): a 1.5 cap here made a 3x phone read soft, so the ladder only trims effects.
 // Verdict from the MEDIAN frame time of a short window (a texture upload or a page build is one long frame, not a slow device):

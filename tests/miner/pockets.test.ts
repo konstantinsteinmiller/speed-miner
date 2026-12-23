@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JS engine modules
-import { GAS, ORES, ORE_INDEX, POCKETS, SPAWN_X, T } from '@/game/miner/config'
+import { BOULDER_DRAIN, FIXED_DT, FUEL_CAN, GAS, ORES, ORE_INDEX, POCKETS, SPAWN_X, T } from '@/game/miner/config'
 // @ts-expect-error plain JS engine modules
 import { World, pocketOre } from '@/game/miner/world'
 // @ts-expect-error plain JS engine modules
@@ -65,5 +65,35 @@ describe('gas', () => {
 
   it('leaves the blast head its ore', () => {
     expect(blow('blast').cargo.length).toBeGreaterThan(0)
+  })
+})
+
+describe('fuel tuning', () => {
+  it('a gas pocket costs 65 % less than the old 20 % of the tank / 4 s floor', () => {
+    expect(GAS.fuelShare).toBeCloseTo(0.2 * 0.35, 10)
+    expect(GAS.minSeconds).toBeCloseTo(4 * 0.35, 10)
+  })
+
+  it('a fuel can refills 20 % less than the old 15 % of the tank', () => {
+    expect(FUEL_CAN).toBeCloseTo(0.15 * 0.8, 10)
+  })
+
+  // a column of one kind under the spawn, drilled straight down for a second: the fuel it burns
+  const burn = (kind: number) => {
+    const world = new World(5)
+    for (let y = 0; y < 80; y++) for (let x = SPAWN_X - 2; x <= SPAWN_X + 2; x++) world.setTile(x, y, kind)
+    const run = new Run(world, { power: 25, speed: 3, fuelMax: 100, cargoMax: 24, valueMult: 1 })
+    for (let k = 0; k < 30; k++) run.step(FIXED_DT, { axis: 0 }) // through the surface, onto the drain
+    const f0 = run.fuel
+    for (let k = 0; k < 60; k++) run.step(FIXED_DT, { axis: 0 })
+    return f0 - run.fuel
+  }
+
+  it(`burns fuel ${Math.round((BOULDER_DRAIN - 1) * 100)} % faster while boring into boulders`, () => {
+    // soft enough that the hard-rock load stays out of it: only the boulder drain differs
+    const ratio = burn(T.HARD) / burn(T.SOLID)
+    // the drain eases in (8/s) and the rig spends moments between tiles, so the full factor is never quite reached
+    expect(ratio).toBeGreaterThan(1 + (BOULDER_DRAIN - 1) * 0.6)
+    expect(ratio).toBeLessThanOrEqual(BOULDER_DRAIN + 1e-9)
   })
 })

@@ -867,5 +867,285 @@
  "crack/gem-3": {
   "w": 253,
   "h": 253
+ },
+ "planet/titan": {
+  "w": 349,
+  "h": 256
+ },
+ "planet/sylva": {
+  "w": 276,
+  "h": 256
+ },
+ "planet/prisma": {
+  "w": 257,
+  "h": 256
+ },
+ "planet/volta": {
+  "w": 256,
+  "h": 256
+ },
+ "planet/umbra": {
+  "w": 274,
+  "h": 256
+ },
+ "ore/hazeamber": {
+  "w": 281,
+  "h": 256
+ },
+ "ore/ringice": {
+  "w": 272,
+  "h": 256
+ },
+ "ore/glowseed": {
+  "w": 285,
+  "h": 256
+ },
+ "ore/verdite": {
+  "w": 217,
+  "h": 256
+ },
+ "ore/prismite": {
+  "w": 222,
+  "h": 256
+ },
+ "ore/starglass": {
+  "w": 285,
+  "h": 256
+ },
+ "ore/voltite": {
+  "w": 224,
+  "h": 256
+ },
+ "ore/stormpearl": {
+  "w": 295,
+  "h": 256
+ },
+ "ore/voidstone": {
+  "w": 288,
+  "h": 256
+ },
+ "ore/nebulite": {
+  "w": 283,
+  "h": 256
+ },
+ "relic/lander": {
+  "w": 199,
+  "h": 256
+ },
+ "relic/ringstone": {
+  "w": 329,
+  "h": 256
+ },
+ "relic/lakelily": {
+  "w": 330,
+  "h": 256
+ },
+ "relic/seedpod": {
+  "w": 232,
+  "h": 256
+ },
+ "relic/beetle": {
+  "w": 230,
+  "h": 256
+ },
+ "relic/idol": {
+  "w": 198,
+  "h": 256
+ },
+ "relic/prism": {
+  "w": 307,
+  "h": 256
+ },
+ "relic/crystalegg": {
+  "w": 201,
+  "h": 256
+ },
+ "relic/chime": {
+  "w": 166,
+  "h": 256
+ },
+ "relic/coil": {
+  "w": 161,
+  "h": 256
+ },
+ "relic/thunderegg": {
+  "w": 257,
+  "h": 256
+ },
+ "relic/battery": {
+  "w": 229,
+  "h": 256
+ },
+ "relic/starmap": {
+  "w": 257,
+  "h": 256
+ },
+ "relic/voidlantern": {
+  "w": 155,
+  "h": 256
+ },
+ "relic/tablet": {
+  "w": 229,
+  "h": 256
+ },
+ "surface/titan-hills-far": {
+  "w": 4613,
+  "h": 1771
+ },
+ "surface/titan-hills-near": {
+  "w": 4613,
+  "h": 1785
+ },
+ "surface/titan-grass": {
+  "w": 4613,
+  "h": 693
+ },
+ "surface/titan-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/titanpeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/sylva-hills-far": {
+  "w": 4613,
+  "h": 1908
+ },
+ "surface/sylva-hills-near": {
+  "w": 4613,
+  "h": 1934
+ },
+ "surface/sylva-grass": {
+  "w": 4613,
+  "h": 847
+ },
+ "surface/sylva-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/sylvapeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/prisma-hills-far": {
+  "w": 4613,
+  "h": 1818
+ },
+ "surface/prisma-hills-near": {
+  "w": 4613,
+  "h": 1878
+ },
+ "surface/prisma-grass": {
+  "w": 4613,
+  "h": 777
+ },
+ "surface/prisma-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/prismapeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/volta-hills-far": {
+  "w": 4613,
+  "h": 1839
+ },
+ "surface/volta-hills-near": {
+  "w": 4613,
+  "h": 2328
+ },
+ "surface/volta-grass": {
+  "w": 4613,
+  "h": 693
+ },
+ "surface/volta-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/voltapeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/umbra-hills-far": {
+  "w": 4613,
+  "h": 1780
+ },
+ "surface/umbra-hills-near": {
+  "w": 4613,
+  "h": 1906
+ },
+ "surface/umbra-grass": {
+  "w": 4613,
+  "h": 963
+ },
+ "surface/umbra-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/umbrapeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/mars-hills-far": {
+  "w": 4613,
+  "h": 1841
+ },
+ "surface/mars-hills-near": {
+  "w": 4613,
+  "h": 1750
+ },
+ "surface/mars-grass": {
+  "w": 4613,
+  "h": 746
+ },
+ "surface/mars-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/marspeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/europa-hills-far": {
+  "w": 4613,
+  "h": 1491
+ },
+ "surface/europa-hills-near": {
+  "w": 4613,
+  "h": 1843
+ },
+ "surface/europa-grass": {
+  "w": 4613,
+  "h": 709
+ },
+ "surface/europa-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/europapeek": {
+  "w": 960,
+  "h": 536
+ },
+ "surface/pyra-hills-far": {
+  "w": 4613,
+  "h": 1979
+ },
+ "surface/pyra-hills-near": {
+  "w": 4613,
+  "h": 1892
+ },
+ "surface/pyra-grass": {
+  "w": 4613,
+  "h": 779
+ },
+ "surface/pyra-sky": {
+  "w": 1600,
+  "h": 893
+ },
+ "planet/pyrapeek": {
+  "w": 960,
+  "h": 536
  }
 }

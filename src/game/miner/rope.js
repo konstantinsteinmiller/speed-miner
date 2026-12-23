@@ -84,12 +84,17 @@ export class Rope {
   untangle(end, solid) {
     const p = this.p
     const from = Math.max(0, p.length - LIVE - 1)
+    const near = (SEG * 0.7) ** 2
     for (let i = from; i < p.length - 2; i++) {
-      const at = (k) => (k < p.length ? p[k] : end) // the last stretch, to the rig, counts too
+      const a = p[i], b = p[i + 1] // (a cut below ends this row: the next one reads the shortened rope)
       for (let j = p.length - 1; j > i + 1; j--) {
-        const a = p[i], b = p[i + 1], c = p[j], d = at(j + 1)
+        const c = p[j], d = j + 1 < p.length ? p[j + 1] : end // the last stretch, to the rig, counts too
         const crossed = crosses(a, b, c, d)
-        const touching = !crossed && j > i + 3 && Math.hypot(a.x - c.x, a.y - c.y) < SEG * 0.7 && !solid(Math.floor((a.x + c.x) / 2), Math.floor((a.y + c.y) / 2))
+        let touching = false
+        if (!crossed && j > i + 3) {
+          const dx = a.x - c.x, dy = a.y - c.y
+          touching = dx * dx + dy * dy < near && !solid(Math.floor((a.x + c.x) / 2), Math.floor((a.y + c.y) / 2))
+        }
         if (!crossed && !touching) continue
         p.splice(i + 1, crossed ? j - i : j - i - 1)
         break

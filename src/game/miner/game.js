@@ -92,7 +92,8 @@ export class Game {
 
   // ---- texts -------------------------------------------------------------------
   t(key, params) { return this.host.t('miner.' + key, params) }
-  nm(o) { return this.t('names.' + o.id) }
+  // names carry soft hyphens (U+00AD) for the collection cards; the canvas and toasts have no line to break
+  nm(o) { return this.t('names.' + o.id).replace(/\u00AD/g, '') }
 
   // ---- boot / save ---------------------------------------------------------------
   boot() {
@@ -158,6 +159,14 @@ export class Game {
     return this.loadTier(diveArt(this.state))
       .then(() => (this.state.moonSeen ? null : this.loadTier([...moonArt(), 'ore/moonstone', 'ore/helium']).then(() => this.startMoonPreview())))
       .then(() => this.loadTier(soonArt(this.state)))
+      .then(() => (this.state.coreReached ? this.loadPlanetArt(this.state.prestige + 1) : null))
+  }
+
+  /** A planet's own surface paintings (sky, ridges, ground edge) and its first zones: fetched once the journey there
+   *  opens, so the landing shows paint and not the tinted meadow; again on arrival for a save that skipped that. */
+  loadPlanetArt(prestige) {
+    const s = { ...this.state, prestige }
+    return this.loadTier(surfaceArt(s)).then(() => this.loadTier(soonArt(s)))
   }
 
   loadTier(keys, onEach) {
@@ -1106,7 +1115,7 @@ export class Game {
     const setsBefore = completeSets(s)
     for (const ri of run.relics) if (!s.relics.includes(RELICS[ri].id)) s.relics.push(RELICS[ri].id)
     if (completeSets(s) > setsBefore) setTimeout(() => { this.toast(this.t('setDone'), 2.6, 'book'); this.audio.zone() }, 1200)
-    if (depth >= coreDepth(s.prestige)) s.coreReached = true
+    if (depth >= coreDepth(s.prestige)) { s.coreReached = true; void this.loadPlanetArt(s.prestige + 1) }
     earn(s, total)
     this.ui.holdMoney?.(total) // booked now, shown when the card is collected
     s.bestIncome = Math.max(s.bestIncome || 0, total)
@@ -1197,6 +1206,7 @@ export class Game {
     this.announceSkins(checkSkins(this.state))
     this.save()
     this.enterShop()
+    void this.loadPlanetArt(this.state.prestige)
     this.toast(this.t('welcomePlanet', { planet: this.t('planet.' + planetFor(this.state.prestige).id) }) + '  ' + this.t('shardsGain', { n: gain }), 3.2)
   }
 
@@ -1314,7 +1324,7 @@ export class Game {
     this.camHold = Math.max(0, (this.camHold || 0) - dt)
     const out = this.camHold > 0 && this.mode === 'drill' && !this.fx.reduced
     r.setZoom(out ? TOWN_ZOOM : 1, this.drillPos.x, this.drillPos.y, dt)
-    if (this.mode === 'drill') r.follow(this.drillPos.x, this.drillPos.y, out ? 0.42 : 0.32, dt)
+    if (this.mode === 'drill') r.follow(this.drillPos.x, this.drillPos.y, out ? 0.42 : 0.32, dt, false, this.run?.vy || 0)
     else if (this.mode === 'return') r.follow(this.drillPos.x, this.drillPos.y, 0.45, dt, true)
     else {
       const landscape = window.innerWidth / window.innerHeight > 1

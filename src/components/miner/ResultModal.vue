@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { RELICS, coreDepth, fmtMoney, planetFor } from '@/game/miner/config.js'
-import { artUrl, hasArt } from '@/game/miner/art.js'
+import { postcard } from '@/game/miner/art.js'
 import { stats } from '@/game/miner/state.js'
 import { icons, minerGame, screens } from '@/game/miner/host'
 
@@ -44,7 +44,7 @@ const ahead = computed(() => {
   if (!r.value || !g) return null
   const next = planetFor(g.state.prestige + 1) as unknown as { id: string }
   const goal = coreDepth(g.state.prestige), best = Math.min(goal, Math.floor(g.state.best))
-  const view = next.id === 'moon' && hasArt('planet/moonpeek') ? artUrl('planet/moonpeek') : g.planetIcon(next, 96)
+  const view = postcard(next.id) ?? g.planetIcon(next, 96)
   return { name: t('miner.planet.' + next.id), goal, best, view }
 })
 

@@ -116,7 +116,9 @@ const ariaLabel = computed(() =>
 // on the screen that is not about this run: it is about everyone else.
 .rank-badge
   display: inline-flex
-  align-items: baseline
+  // centre, not baseline: the painted trophy is taller than the number, and baseline-aligned text rode at the top of
+  // that taller row, ~5 px above the plate's middle
+  align-items: center
   gap: 0.3em
   box-sizing: border-box
   padding: clamp(0.15rem, 0.9vmin, 0.3rem) clamp(0.5rem, 2vmin, 0.8rem)
@@ -124,9 +126,6 @@ const ariaLabel = computed(() =>
   +tech-plate(var(--ui-gold), tech-fill(var(--ui-gold), 22%), 0.4rem, var(--ui-edge), false)
 
 .rank-badge__icon
-  // `align-self` rather than `align-items: center` on the row: the numbers set
-  // the baseline, and a glyph hung off it sits where a capital letter would.
-  align-self: center
   flex: 0 0 auto
   width: clamp(0.85rem, 4vmin, 1.2rem)
   height: clamp(0.85rem, 4vmin, 1.2rem)
@@ -144,6 +143,7 @@ const ariaLabel = computed(() =>
   text-shadow: var(--ui-text-outline)
 
 .rank-badge__of
+  line-height: 1
   color: var(--ui-dim)
   text-transform: uppercase
   font-size: clamp(0.5rem, 2.4vmin, 0.7rem)

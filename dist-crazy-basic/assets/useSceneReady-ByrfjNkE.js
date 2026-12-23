@@ -1,1 +1,0 @@
-import{r as n}from"./index-D4-cNrx1.js";const r=n(!1),a=n(0);let o=null;const s=new Promise(e=>{o=e}),c=()=>s,m=()=>{o?.()},i=()=>{const e=()=>{r.value=!0};requestAnimationFrame(()=>requestAnimationFrame(e)),window.setTimeout(e,600)};export{m as markLoaderGone,i as markSceneReady,a as sceneProgress,r as sceneReady,c as whenLoaderGone};

@@ -26,6 +26,15 @@ const claim = async (e: Event | undefined, run: () => unknown): Promise<void> =>
 }
 
 // ── collection ──
+/**
+ * A relic card fits about 10 bold letters to a line. Long compounds carry soft hyphens (U+00AD) at their joints and
+ * break there; a piece still longer than that is set smaller instead of being cut at a random letter.
+ */
+const FIT_LETTERS = 10
+const fitName = (name: string): Record<string, string> | undefined => {
+  const longest = Math.max(...name.split(/[\s\-\u00AD]+/).map((w) => [...w].length))
+  return longest > FIT_LETTERS ? { fontSize: `${(FIT_LETTERS / longest).toFixed(3)}em` } : undefined
+}
 const sets = computed(() => {
   const st = s.value
   if (!st) return []
@@ -85,7 +94,7 @@ FModal(:model-value="screens.collection" :title="t('miner.collection')" @update:
       .relics
         .relic(v-for="x in g.items" :key="x.id" :class="x.has ? 'yes' : 'no'")
           img(v-if="icons.ready" :src="icons.relics[x.i]" alt="")
-          span {{ x.has ? x.name : '???' }}
+          span(:style="x.has ? fitName(x.name) : undefined") {{ x.has ? x.name : '???' }}
           em {{ x.d[0] }}–{{ x.d[1] }} m
 
 //- so close: a quarter tank for a video
@@ -323,6 +332,12 @@ h3
       font-size: 1.4rem
     small
       font-size: 1.15rem
+
+// a long compound name (Regenbogenprisma, Kristallikellopeli) is set smaller (fitName); only past that does it wrap
+.relic span
+  max-width: 100%
+  text-align: center
+  overflow-wrap: break-word
 
 // a depth range is one thing: never "280" on one line and "m" on the next
 .relic em

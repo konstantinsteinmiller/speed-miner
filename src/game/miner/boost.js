@@ -5,7 +5,7 @@
 // FAST: 1.5× for 2 minutes of drilling, bought with a rewarded video where one is available, otherwise with coins
 // (a sixth of the player's RECORD run pay, so it only pays off for a player who keeps progressing). While time is left it can be switched off and on; the clock only runs
 // while it is on and the player is drilling.
-// The two never stack: the stronger one counts.
+// The two stack: they multiply (1.6 × 1.5 = 2.4×), and the last dash multiplies on top of both.
 
 import { dayKey } from './state.js'
 
@@ -28,7 +28,7 @@ export const giftAvailable = (s, today = dayKey()) => s.boost.giftDay !== today
 
 export const fastPrice = (s) => Math.max(FAST_MIN_PRICE, Math.round((s.bestIncome || 0) / 6))
 
-export const speedFactor = (s, giftRun) => Math.max(giftRun ? GIFT_FACTOR : 1, s.boost.fastOn && s.boost.fastLeft > 0 ? FAST_FACTOR : 1)
+export const speedFactor = (s, giftRun) => (giftRun ? GIFT_FACTOR : 1) * (s.boost.fastOn && s.boost.fastLeft > 0 ? FAST_FACTOR : 1)
 
 export const startFast = (s) => { s.boost.fastLeft = FAST_SECONDS; s.boost.fastOn = true }
 

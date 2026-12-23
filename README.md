@@ -6,7 +6,7 @@ Drill down, grab the shiny stuff, upgrade, go again. Faster every time.
 
 You get a little drill and a whole planet underneath it. Steer through the rock, scoop up ores, gems and relics, get
 winched back up when the fuel runs out and spend it all on a meaner drill. Magnet, laser and blast heads, a hidden dwarf
-town, a Last Dash for the final metres, and the Moon at 500 m. The world has no side limits either: keep steering and new
+town, a Last Dash for the final metres, and the Moon at 500 m (each planet after it asks 100 m more). The world has no side limits either: keep steering and new
 ground keeps showing up.
 
 ## How to play

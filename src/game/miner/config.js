@@ -4,10 +4,10 @@
 export const WORLD_W = 31;          // Spalten inkl. Randfels
 export const WALL = 1;              // Randfels-Breite links/rechts
 export const SPAWN_X = 15;          // Startspalte (unter dem Bohrturm)
-export const CORE_DEPTH = 1000;     // Durchbruch zum Erdkern
-export const MOON_DEPTH = 500;      // the first journey (Earth -> Moon) comes much sooner
-/** The depth that opens the journey to the next planet. */
-export const coreDepth = (prestige = 0) => (prestige > 0 ? CORE_DEPTH : MOON_DEPTH);
+export const MOON_DEPTH = 500;      // the first journey (Earth -> Moon)
+export const DEPTH_PER_PLANET = 100; // every planet after that asks 100 m more: Mars 600, Europa 700, Pyra 800 ...
+/** The depth that opens the journey to the next planet (it keeps rising on the second lap of the cycle). */
+export const coreDepth = (prestige = 0) => MOON_DEPTH + DEPTH_PER_PLANET * Math.max(0, prestige | 0);
 export const FIXED_DT = 1 / 60;     // feste Physik-Schrittweite (unabhängig von 60/144/165 Hz)
 
 // Kacheltypen
@@ -45,6 +45,17 @@ export const ORES = [
   { id: 'frostite',  en: 'Frostite',     value: 22000, color: '#7fd8ff', hi: '#f0fbff', shape: 'prism', glow: '#7fd8ff' },
   { id: 'sunstone',  en: 'Sunstone',     value: 16000, color: '#ffb02e', hi: '#fff0b8', shape: 'nugget', glow: '#ffc04a' },
   { id: 'firegem',   en: 'Fire Gem',     value: 40000, color: '#ff3a1a', hi: '#ffd08a', shape: 'gem', glow: '#ff5a2a' },
+  // the second cycle of worlds (Titan, Sylva, Prisma, Volta, Umbra): each pair ~1.6x the last, like the first cycle
+  { id: 'hazeamber', en: 'Haze Amber',   value: 26000,  color: '#f2a93b', hi: '#ffe6a8', shape: 'nugget', glow: '#ffc24a' },
+  { id: 'ringice',   en: 'Ring Ice',     value: 64000,  color: '#f4ead2', hi: '#ffffff', shape: 'chunk', glow: '#ffe9b0' },
+  { id: 'glowseed',  en: 'Glow Seed',    value: 42000,  color: '#8cff5a', hi: '#eaffd0', shape: 'pearl', glow: '#a6ff6a' },
+  { id: 'verdite',   en: 'Verdite',      value: 100000, color: '#1fae6a', hi: '#b8ffd8', shape: 'prism', glow: '#3cf09a' },
+  { id: 'prismite',  en: 'Prismite',     value: 66000,  color: '#c8f6ff', hi: '#ffffff', shape: 'prism', glow: '#9ff0ff' },
+  { id: 'starglass', en: 'Star Glass',   value: 160000, color: '#e8f4ff', hi: '#ffffff', shape: 'gem', glow: '#cfe8ff' },
+  { id: 'voltite',   en: 'Voltite',      value: 105000, color: '#ffe23a', hi: '#fffbd0', shape: 'prism', glow: '#fff06a' },
+  { id: 'stormpearl', en: 'Storm Pearl', value: 250000, color: '#7a5cff', hi: '#e0d8ff', shape: 'pearl', glow: '#9a84ff' },
+  { id: 'voidstone', en: 'Void Stone',   value: 170000, color: '#2a2460', hi: '#9a90ff', shape: 'chunk', glow: '#6a5cff' },
+  { id: 'nebulite',  en: 'Nebulite',     value: 400000, color: '#3fd8d0', hi: '#d8fffb', shape: 'gem', glow: '#5af0e6' },
 ];
 export const ORE_INDEX = Object.fromEntries(ORES.map((o, i) => [o.id, i]));
 
@@ -109,7 +120,7 @@ export function hardnessAt(depth) {
 }
 
 // Fundstücke: 24 Stück in 4 Sets, je eins pro Tiefenband. Wert steigt mit der Tiefe.
-export const SETS = ['prehistoric', 'treasure', 'workshop', 'cosmos', 'moon', 'mars', 'europa', 'pyra'];
+export const SETS = ['prehistoric', 'treasure', 'workshop', 'cosmos', 'moon', 'mars', 'europa', 'pyra', 'titan', 'sylva', 'prisma', 'volta', 'umbra'];
 const RELIC_LIST = [
   ['ammonite', 'prehistoric', 20, 70], ['coin', 'treasure', 40, 100], ['gear', 'workshop', 70, 140],
   ['fern', 'prehistoric', 100, 170], ['ring', 'treasure', 130, 200], ['pickaxe', 'workshop', 160, 240],
@@ -124,8 +135,13 @@ const RELIC_LIST = [
   ['rover', 'mars', 150, 350], ['marsfossil', 'mars', 450, 650], ['redgeode', 'mars', 750, 950],
   ['shell', 'europa', 150, 350], ['fishfossil', 'europa', 450, 650], ['aurora', 'europa', 750, 950],
   ['emberorb', 'pyra', 150, 350], ['obsidian', 'pyra', 450, 650], ['planetcore', 'pyra', 750, 950],
+  ['lander', 'titan', 150, 350], ['ringstone', 'titan', 450, 650], ['lakelily', 'titan', 750, 950],
+  ['seedpod', 'sylva', 150, 350], ['beetle', 'sylva', 450, 650], ['idol', 'sylva', 750, 950],
+  ['prism', 'prisma', 150, 350], ['crystalegg', 'prisma', 450, 650], ['chime', 'prisma', 750, 950],
+  ['coil', 'volta', 150, 350], ['thunderegg', 'volta', 450, 650], ['battery', 'volta', 750, 950],
+  ['starmap', 'umbra', 150, 350], ['voidlantern', 'umbra', 450, 650], ['tablet', 'umbra', 750, 950],
 ];
-const PLANET_SET = { moon: 'moon', mars: 'mars', europa: 'europa', pyra: 'pyra' };
+const PLANET_SET = { moon: 'moon', mars: 'mars', europa: 'europa', pyra: 'pyra', titan: 'titan', sylva: 'sylva', prisma: 'prisma', volta: 'volta', umbra: 'umbra' };
 export const RELICS = RELIC_LIST.map(([id, set, d0, d1], i) => ({ id, set, planet: PLANET_SET[set] || 'earth', d: [d0, d1], value: Math.round(300 * Math.pow(1.38, Math.min(i, 26)) / 10) * 10 }));
 export const RELIC_BONUS = 0.04; // +4 % Erlös pro gefundenem Stück
 export const SET_BONUS = 0.15;   // +15 % Erlös pro vollständigem Set
@@ -140,16 +156,40 @@ export function drillEarly(L) {
   return L <= E.levels ? 1 + E.step * L : Math.max(1, top - (top - 1) * (L - E.levels) / E.fade);
 }
 
+/**
+ * Engine past the onboarding: from level `from` on, top speed compounds `growth` a level (continuous at the seam) and
+ * every level adds `bore` drill power. Below `from` it is the original log curve, so the first planet keeps its pacing.
+ */
+export const ENGINE_LATE = { from: 12, growth: 0.035, bore: 0.02 };
+const engineLog = L => 3.8 + 2.4 * Math.log(1 + L / 3);
+export function engineSpeed(L) {
+  const E = ENGINE_LATE;
+  return L <= E.from ? engineLog(L) : engineLog(E.from) * Math.pow(1 + E.growth, L - E.from);
+}
+export const engineBore = L => 1 + ENGINE_LATE.bore * Math.max(0, L - ENGINE_LATE.from);
+
+/** Fuel tank seconds: log curve up to TANK_LATE.from, compounding from there (continuous at the seam). */
+export const TANK_LATE = { from: 12, growth: 0.025 };
+const tankLog = L => 36 + 34 * Math.log(1 + L / 3);
+export function tankFuel(L) {
+  const E = TANK_LATE;
+  return L <= E.from ? tankLog(L) : tankLog(E.from) * Math.pow(1 + E.growth, L - E.from);
+}
+
 export const UPGRADES = [
   // The first levels carry extra power (see drillEarly) and the first dives extra fuel: the hook of the first minutes
   // (magnet ~3-4 min, laser ~6-8 min; measured by scripts/sim/economy.mjs) without touching the late curve.
   { id: 'drill',  en: 'Drill Head', base: 40,  growth: 1.55, max: 70,
     value: L => 4.5 * Math.pow(1.19, L) * drillEarly(L), fmt: v => v.toFixed(v < 10 ? 1 : 0) },
-  // Motor und Tank wachsen logarithmisch: große Sprünge am Anfang, später kleinere (Läufe bleiben unter ~100 s)
+  // The engine climbs a log curve through the first levels (the onboarding pacing), then compounds ENGINE_LATE.growth a
+  // level: the pure log curve had sunk to +1 % a level (+0.1 m/s for 150K at level 21). It also adds a little bore
+  // power (ENGINE_LATE.bore a level), so it pays where the rock and not the top speed holds the drill back.
   { id: 'engine', en: 'Engine',     base: 30,  growth: 1.5,  max: 50,
-    value: L => 3.8 + 2.4 * Math.log(1 + L / 3), fmt: v => v.toFixed(1) },
+    value: engineSpeed, bore: engineBore, fmt: v => v.toFixed(1) },
+  // The tank climbs a log curve through the onboarding levels (big steps first), then compounds TANK_LATE.growth a
+  // level so it still pays late (the log curve had sunk to +1.5 % a level by level 21)
   { id: 'tank',   en: 'Fuel Tank',  base: 35,  growth: 1.48, max: 50,
-    value: L => 36 + 34 * Math.log(1 + L / 3), fmt: v => v.toFixed(0) },
+    value: tankFuel, fmt: v => v.toFixed(0) },
   { id: 'cargo',  en: 'Cargo Bay',  base: 30,  growth: 1.45, max: 70,
     value: L => CARGO_START + 4 * L, fmt: v => v.toFixed(0) },
   { id: 'rig',    en: 'Pump Rig',   base: 120, growth: 1.62, max: 50,
@@ -228,10 +268,31 @@ export const BIOMES = [
     hills: [['#4a1a14', '#5e2018'], ['#331210', '#401614'], ['#2a0e0c', '#1a0806']], hillLine: 'rgba(255,90,30,0.55)',
     grass: ['#4a3a36', '#2c201d', '#120806', '#5e4a44', '#ff7a2a'], trees: ['#2a1a16', '#1e1210'], tree: 'dead', flowers: false,
     topsoil: { base: '#3e2420', light: '#5e3a32', dark: '#1e0e0c', bg: '#100605', speck: '#ff6a2a' } },
+  // ── the second cycle of worlds ──
+  { id: 'titan', sky: ['#5a3410', '#b0702a', '#f0c070'], sun: false, earth: false, sky2: 'saturn',
+    hills: [['#c8904a', '#d8a862'], ['#a86a30', '#b87a3c'], ['#7a4a1e', '#5e3814']], hillLine: 'rgba(60,30,8,0.65)',
+    grass: ['#d8a862', '#a86a30', '#4a2a0e', '#c89450', '#ecc080'], trees: null, tree: 'none', flowers: false,
+    topsoil: { base: '#8a5a2a', light: '#b07a42', dark: '#5a3614', bg: '#26160a', speck: '#e0a050' } },
+  { id: 'sylva', sky: ['#0e3a3a', '#2a8a6a', '#b8f0c0'], sun: false, earth: false, sky2: 'twinmoons',
+    hills: [['#5aa88a', '#7cc2a0'], ['#2f8a5a', '#3f9a68'], ['#1e6a3e', '#154e2c']], hillLine: 'rgba(8,40,20,0.65)',
+    grass: ['#6ae070', '#2fa04a', '#10501e', '#5ad060', '#a8ff7a'], trees: ['#1f8a4a', '#16703a'], tree: 'fern', flowers: true,
+    topsoil: { base: '#3a5a2a', light: '#5a7e3e', dark: '#22381a', bg: '#0e1a0a', speck: '#8cff5a' } },
+  { id: 'prisma', sky: ['#1a2a5a', '#5aa0d8', '#e8f8ff'], sun: false, earth: false, sky2: 'aurora',
+    hills: [['#c8e4f8', '#e4f4ff'], ['#9ccce8', '#b8dcf0'], ['#f4fbff', '#c8e4f8']], hillLine: 'rgba(60,100,150,0.6)',
+    grass: ['#f4fbff', '#c8e8ff', '#5a8ab8', '#ffffff', '#e0f4ff'], trees: ['#bfefff', '#9fdcf8'], tree: 'ice', flowers: false,
+    topsoil: { base: '#7a9ac8', light: '#a8c4e8', dark: '#4a6a98', bg: '#141e34', speck: '#e8f8ff' } },
+  { id: 'volta', sky: ['#120a2e', '#3a2070', '#8a5ac8'], sun: false, earth: false, sky2: 'storm',
+    hills: [['#4a3a7a', '#5a4a8e'], ['#33275e', '#3e2f6e'], ['#231a44', '#170f30']], hillLine: 'rgba(255,226,58,0.45)',
+    grass: ['#5a4a8e', '#3a2a6a', '#120a24', '#6a5aa0', '#ffe23a'], trees: ['#2a1e50', '#201640'], tree: 'rock', flowers: false,
+    topsoil: { base: '#3e3070', light: '#5a4a92', dark: '#221a44', bg: '#0e0a1e', speck: '#ffe23a' } },
+  { id: 'umbra', sky: ['#02030a', '#0a1430', '#1a3a5a'], sun: false, earth: false, sky2: 'nebula',
+    hills: [['#1e2a48', '#26345a'], ['#151e38', '#1a2644'], ['#0e1428', '#080c1a']], hillLine: 'rgba(63,216,208,0.4)',
+    grass: ['#2a3a5e', '#1a2644', '#060a14', '#34486e', '#3fd8d0'], trees: ['#1a2440', '#141c34'], tree: 'ice', flowers: false,
+    topsoil: { base: '#1e2844', light: '#2e3c62', dark: '#10162a', bg: '#06080f', speck: '#3fd8d0' } },
 ];
 
 // ---------- Planeten ----------
-// Jede neue Bohrstelle führt zum nächsten Planeten. Nach Pyra beginnt eine neue Runde (Erde in anderer Landschaft).
+// Jede neue Bohrstelle führt zum nächsten Planeten. Nach Umbra beginnt eine neue Runde (Erde in anderer Landschaft).
 // tint: Gesteinsfarben werden in diese Richtung verschoben; gravity: Fallbeschleunigung in Höhlen;
 // valueMult/hpMult: Erzwert und Härte; ores: zusätzliche Erze [Zonenindex, Erz, Anteil]
 export const PLANETS = [
@@ -244,11 +305,22 @@ export const PLANETS = [
     ores: [[2, 'icepearl', 0.03], [5, 'icepearl', 0.02], [6, 'frostite', 0.025], [8, 'frostite', 0.02]], color: ['#dff4ff', '#7fb6d6'] },
   { id: 'pyra',   biome: 'pyra', tint: '#ff4a1a', tintAmt: 0.35, gravity: 1.25, valueMult: 4, hpMult: 2.9,
     ores: [[2, 'sunstone', 0.03], [5, 'sunstone', 0.02], [6, 'firegem', 0.025], [8, 'firegem', 0.02]], color: ['#ff7a2a', '#7a1808'] },
+  // the second cycle (valueMult/hpMult as in the first cycle are only nominal: planetFor scales the real ones by prestige)
+  { id: 'titan',  biome: 'titan', tint: '#d0903a', tintAmt: 0.4, gravity: 0.4, valueMult: 5.4, hpMult: 3.8,
+    ores: [[2, 'hazeamber', 0.03], [5, 'hazeamber', 0.02], [6, 'ringice', 0.025], [8, 'ringice', 0.02]], color: ['#f0b860', '#8a5418'] },
+  { id: 'sylva',  biome: 'sylva', tint: '#3aa860', tintAmt: 0.4, gravity: 1.1, valueMult: 7.3, hpMult: 5,
+    ores: [[2, 'glowseed', 0.03], [5, 'glowseed', 0.02], [6, 'verdite', 0.025], [8, 'verdite', 0.02]], color: ['#6ad88a', '#155a34'] },
+  { id: 'prisma', biome: 'prisma', tint: '#a8d8ff', tintAmt: 0.45, gravity: 0.8, valueMult: 9.8, hpMult: 6.5,
+    ores: [[2, 'prismite', 0.03], [5, 'prismite', 0.02], [6, 'starglass', 0.025], [8, 'starglass', 0.02]], color: ['#e8f8ff', '#6a9ad8'] },
+  { id: 'volta',  biome: 'volta', tint: '#6a4ac8', tintAmt: 0.4, gravity: 1.4, valueMult: 13.2, hpMult: 8.5,
+    ores: [[2, 'voltite', 0.03], [5, 'voltite', 0.02], [6, 'stormpearl', 0.025], [8, 'stormpearl', 0.02]], color: ['#9a7ae8', '#2a1a6a'] },
+  { id: 'umbra',  biome: 'umbra', tint: '#2a3a6a', tintAmt: 0.45, gravity: 0.5, valueMult: 17.8, hpMult: 11,
+    ores: [[2, 'voidstone', 0.03], [5, 'voidstone', 0.02], [6, 'nebulite', 0.025], [8, 'nebulite', 0.02]], color: ['#3a5a8a', '#0a0e24'] },
 ];
 const EARTH_BIOMES = ['meadow', 'desert', 'glacier', 'volcano'];
 // Mit jeder Bohrstelle: Gestein härter (HP_GROWTH^n), Erze wertvoller (VALUE_GROWTH^n) – Härte wächst schneller,
 // damit jeder Planet eine echte Herausforderung bleibt.
-// Nach dem ersten Durchgang (5 Planeten) wächst beides flacher weiter, damit es keine Wand gibt.
+// Nach den ersten fünf Planeten wächst beides flacher weiter, damit es keine Wand gibt (FIRST: so viele Stufen steil).
 export const PLANET_SCALE = { HP_GROWTH: 2.6, VALUE_GROWTH: 1.6, HP_LATE: 1.6, VALUE_LATE: 1.35, FIRST: 4 };
 export function planetFor(prestigeCount) {
   const p = PLANETS[prestigeCount % PLANETS.length], S = PLANET_SCALE;
@@ -281,7 +353,7 @@ export const QUEST_TYPES = ['ore', 'depth', 'runs', 'fuel', 'gas', 'combo', 'ear
 export const COMBO_WINDOW = 1.4;     // Sekunden zwischen Funden für Combo
 export const COMBO_STEP = 0.1;       // +10 % pro Combo-Stufe
 export const COMBO_MAX = 10;
-export const FUEL_CAN = 0.15;        // Kanister füllt 15 % des Tanks
+export const FUEL_CAN = 0.12;        // a fuel can refills 12 % of the tank (was 15 %: runs went on forever)
 // Rich pockets off the drill's straight-down column: the reason to steer. Part of the world itself (never planted ahead of
 // the drill), so they scroll into view from the bottom edge like any rock.
 export const POCKETS = {
@@ -295,7 +367,11 @@ export const POCKETS = {
 };
 
 // A gas bubble burns a share of the tank and ruins the ore its blast reaches: worth steering around.
-export const GAS = { fuelShare: 0.2, minSeconds: 4 };
+// a gas pocket costs this share of the tank, at least minSeconds (65 % below the old 20 % / 4 s: it ended runs too fast)
+export const GAS = { fuelShare: 0.07, minSeconds: 1.4 };
+/** Fuel burns this much faster while the rig bores into a boulder, on top of the hard-rock load (tuned with the sim so
+ * the cheaper gas and the smaller cans keep the first-planet pacing: dive ~80 s, Moon ~14 min). */
+export const BOULDER_DRAIN = 2.2;
 export const MAGMA_FUEL_COST = 2.5;  // Magma-Kachel kostet Sprit
 export const OFFLINE_CAP_H = 8;      // Offline-Ertrag max. Stunden (Grundwert, Kern-Upgrade erhöht)
 export const MILESTONE_STEP = 50;    // Tiefenrekord-Bonus alle 50 m

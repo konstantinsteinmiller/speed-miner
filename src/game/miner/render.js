@@ -1,5 +1,8 @@
 // Zeichnet Welt, Oberfläche, Bohrer, Effekte und Licht – im Stil des Covers.
-import { fmtMoney, SPAWN_X, T, ZONES, ORES, RELICS, BIOMES, SKINS, MACHINES, zoneIndexAt } from './config.js';
+import { fmtMoney, SPAWN_X, T, ZONES, ORES, RELICS, BIOMES, PLANETS, SKINS, MACHINES, zoneIndexAt } from './config.js';
+
+// the other worlds' landscapes: a green bush only grows on one of them that has flowers (Sylva's jungle)
+const OFFWORLD = new Set(PLANETS.filter((p) => p.id !== 'earth').map((p) => p.biome));
 import { hash } from './world.js';
 import { buildSprites, groundPattern, wallPattern, drawRelicIcon, S, shade, mix, roundRect } from './sprites.js';
 import { drawSkinPattern, spawnTrail } from './skinfx.js';
@@ -19,6 +22,8 @@ const ZONE_BASE = ZONES.map(z => ({ base: z.base, light: z.light, dark: z.dark, 
 const BIT_TIERS = ['#c9d2dc', '#e0a060', '#f5c542', '#ff6a78', '#9ff0ff', '#ffe066'];
 const BODY_TIERS = ['#ffc12e', '#ff9a1f', '#ff5a4a', '#33c3ff', '#b46dff'];
 const OUTLINE = 'rgba(28,16,10,0.92)';
+// camera easing rate (1/s; the old 0.0005-per-second factor) and the fall speed above which its trail is led away
+const CAM_RATE = -Math.log(0.0005), CAM_LEAD_FROM = 16;
 const ALL_PARTS = { screw: 1, collar: 1, arm: 1, tracks: 1, tank: 1, cab: 1, dome: 1 };
 const only = (...k) => Object.fromEntries(k.map(x => [x, 1]));
 
@@ -228,12 +233,16 @@ export class Renderer {
     this.camY = y - sy / this.ts;
   }
 
-  follow(x, y, anchorY, dt, snap = false) {
+  /**
+   * Eases the camera onto (x, y). `vy` is the rig's fall speed: the easing trails a steady fall by vy / CAM_RATE tiles,
+   * which a stacked-boost dive turns into most of the screen, so the lag above a CAM_LEAD_FROM dive is led away.
+   */
+  follow(x, y, anchorY, dt, snap = false, vy = 0) {
     const vw = this.viewW;
     const tx = x - vw / 2; // the world has no side limits: the camera follows freely
-    const ty = y - this.viewH * anchorY;
+    const ty = y - this.viewH * anchorY + (snap ? 0 : Math.max(0, vy - CAM_LEAD_FROM) / CAM_RATE);
     if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
-    const k = snap ? 1 : 1 - Math.pow(0.0005, dt);
+    const k = snap ? 1 : 1 - Math.exp(-CAM_RATE * dt);
     this.camX += (tx - this.camX) * k;
     this.camY += (ty - this.camY) * k;
     if (!Number.isFinite(this.camX) || !Number.isFinite(this.camY)) { this.camX = tx; this.camY = ty; }
@@ -345,29 +354,17 @@ export class Renderer {
     } else if (!B.sun && !painted) {
       // Mond: Sterne und die Erde am Himmel
       for (let i = 0; i < 90; i++) { const x = hash(i, 1, 404) * W, y = hash(i, 2, 404) * Math.max(0, horizon - ts * 1.5); g.fillStyle = `rgba(255,255,255,${0.35 + hash(i, 3, 404) * 0.65 * (0.7 + 0.3 * Math.sin(this.time * 2 + i))})`; g.fillRect(x, y, 2, 2); }
-      const er = ts * 0.9;
-      const sxp2 = W * 0.68, syp2 = horizon - ts * 5.2;
-      const eg = g.createRadialGradient(sxp2 - er * 0.3, syp2 - er * 0.3, er * 0.1, sxp2, syp2, er);
-      eg.addColorStop(0, '#9fd8ff'); eg.addColorStop(0.6, '#2f7fd6'); eg.addColorStop(1, '#174a8a');
-      g.fillStyle = eg; g.beginPath(); g.arc(sxp2, syp2, er, 0, 7); g.fill();
-      g.fillStyle = '#4fb04a'; g.beginPath(); g.ellipse(sxp2 - er * 0.25, syp2 - er * 0.1, er * 0.35, er * 0.22, 0.6, 0, 7); g.ellipse(sxp2 + er * 0.35, syp2 + er * 0.3, er * 0.2, er * 0.3, -0.4, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(160,210,255,0.6)'; g.lineWidth = Math.max(2, ts * 0.05); g.beginPath(); g.arc(sxp2, syp2, er * 1.05, 0, 7); g.stroke();
+      if (B.earth !== false) { // the Earth seen from the first worlds; the far worlds have their own sky (sky2)
+        const er = ts * 0.9;
+        const sxp2 = W * 0.68, syp2 = horizon - ts * 5.2;
+        const eg = g.createRadialGradient(sxp2 - er * 0.3, syp2 - er * 0.3, er * 0.1, sxp2, syp2, er);
+        eg.addColorStop(0, '#9fd8ff'); eg.addColorStop(0.6, '#2f7fd6'); eg.addColorStop(1, '#174a8a');
+        g.fillStyle = eg; g.beginPath(); g.arc(sxp2, syp2, er, 0, 7); g.fill();
+        g.fillStyle = '#4fb04a'; g.beginPath(); g.ellipse(sxp2 - er * 0.25, syp2 - er * 0.1, er * 0.35, er * 0.22, 0.6, 0, 7); g.ellipse(sxp2 + er * 0.35, syp2 + er * 0.3, er * 0.2, er * 0.3, -0.4, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(160,210,255,0.6)'; g.lineWidth = Math.max(2, ts * 0.05); g.beginPath(); g.arc(sxp2, syp2, er * 1.05, 0, 7); g.stroke();
+      }
     }
-    if (B.sky2 === 'jupiter') {
-      const jx = W * 0.72, jy = horizon - ts * 5.6, jr = ts * 2.6;
-      const jg = g.createLinearGradient(0, jy - jr, 0, jy + jr);
-      ['#e8c9a0', '#c98a5a', '#f2dcc0', '#b8744a', '#e8c9a0', '#c98a5a'].forEach((c, i, a) => jg.addColorStop(i / (a.length - 1), c));
-      g.fillStyle = jg; g.beginPath(); g.arc(jx, jy, jr, 0, 7); g.fill();
-      g.fillStyle = 'rgba(190,80,50,0.7)'; g.beginPath(); g.ellipse(jx + jr * 0.3, jy + jr * 0.25, jr * 0.22, jr * 0.12, 0, 0, 7); g.fill();
-      g.fillStyle = 'rgba(0,0,20,0.35)'; g.beginPath(); g.arc(jx + jr * 0.35, jy + jr * 0.1, jr, 0, 7); g.arc(jx, jy, jr, 0, 7, true); g.fill();
-      for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.3 + hash(i, 7, 505) * 0.6) + ')'; g.fillRect(hash(i, 1, 505) * W, hash(i, 2, 505) * Math.max(0, horizon - ts * 2), 2, 2); }
-    }
-    if (B.sky2 === 'redsun') {
-      const rx = W * 0.75, ry = horizon - ts * 3.6, rr2 = ts * 3.2;
-      const rg = g.createRadialGradient(rx, ry, rr2 * 0.2, rx, ry, rr2 * 1.8);
-      rg.addColorStop(0, 'rgba(255,140,60,1)'); rg.addColorStop(0.5, 'rgba(255,80,20,0.9)'); rg.addColorStop(0.56, 'rgba(255,60,10,0.35)'); rg.addColorStop(1, 'rgba(255,40,0,0)');
-      g.fillStyle = rg; g.fillRect(rx - rr2 * 1.8, ry - rr2 * 1.8, rr2 * 3.6, rr2 * 3.6);
-    }
+    if (!painted) this.drawSkyExtras(g, B, W, horizon, ts)
     if (B.sun && this.tier < 1) for (const c of this.clouds) { // (no clouds on weak devices)
       c.x += c.v * 0.016; if (c.x > 1.15) c.x = -0.25;
       this.drawCloud(g, c.x * W, horizon - ts * (4.2 + c.y * 4.5), ts * 0.55 * c.s);
@@ -403,6 +400,67 @@ export class Renderer {
     g.beginPath(); for (const [x, y, s] of blobs) { g.moveTo(cx + x * r + s * r, cy + y * r + r * 0.18); g.arc(cx + x * r, cy + y * r + r * 0.18, s * r, 0, 7); } g.fill();
     g.fillStyle = '#ffffff';
     g.beginPath(); for (const [x, y, s] of blobs) { g.moveTo(cx + x * r + s * r, cy + y * r); g.arc(cx + x * r, cy + y * r, s * r, 0, 7); } g.fill();
+  }
+
+  /** The far worlds' sky objects, drawn while their painted sky is missing (a painting carries its own). */
+  drawSkyExtras(g, B, W, horizon, ts) {
+    if (B.sky2 === 'jupiter') {
+      const jx = W * 0.72, jy = horizon - ts * 5.6, jr = ts * 2.6;
+      const jg = g.createLinearGradient(0, jy - jr, 0, jy + jr);
+      ['#e8c9a0', '#c98a5a', '#f2dcc0', '#b8744a', '#e8c9a0', '#c98a5a'].forEach((c, i, a) => jg.addColorStop(i / (a.length - 1), c));
+      g.fillStyle = jg; g.beginPath(); g.arc(jx, jy, jr, 0, 7); g.fill();
+      g.fillStyle = 'rgba(190,80,50,0.7)'; g.beginPath(); g.ellipse(jx + jr * 0.3, jy + jr * 0.25, jr * 0.22, jr * 0.12, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(0,0,20,0.35)'; g.beginPath(); g.arc(jx + jr * 0.35, jy + jr * 0.1, jr, 0, 7); g.arc(jx, jy, jr, 0, 7, true); g.fill();
+      for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.3 + hash(i, 7, 505) * 0.6) + ')'; g.fillRect(hash(i, 1, 505) * W, hash(i, 2, 505) * Math.max(0, horizon - ts * 2), 2, 2); }
+    }
+    if (B.sky2 === 'redsun') {
+      const rx = W * 0.75, ry = horizon - ts * 3.6, rr2 = ts * 3.2;
+      const rg = g.createRadialGradient(rx, ry, rr2 * 0.2, rx, ry, rr2 * 1.8);
+      rg.addColorStop(0, 'rgba(255,140,60,1)'); rg.addColorStop(0.5, 'rgba(255,80,20,0.9)'); rg.addColorStop(0.56, 'rgba(255,60,10,0.35)'); rg.addColorStop(1, 'rgba(255,40,0,0)');
+      g.fillStyle = rg; g.fillRect(rx - rr2 * 1.8, ry - rr2 * 1.8, rr2 * 3.6, rr2 * 3.6);
+    }
+    if (B.sky2 === 'saturn') {
+      // a ringed giant low over the haze
+      const sx = W * 0.7, sy = horizon - ts * 5.4, sr = ts * 2.2
+      g.strokeStyle = 'rgba(255,228,170,0.55)'; g.lineWidth = ts * 0.35
+      g.beginPath(); g.ellipse(sx, sy, sr * 2, sr * 0.42, -0.18, Math.PI * 0.98, Math.PI * 2.02); g.stroke()
+      const sg = g.createLinearGradient(0, sy - sr, 0, sy + sr)
+      ;['#f6dca0', '#d8a860', '#f0cc88', '#c08a48'].forEach((c, i, l) => sg.addColorStop(i / (l.length - 1), c))
+      g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill()
+      g.beginPath(); g.ellipse(sx, sy, sr * 2, sr * 0.42, -0.18, -0.02, Math.PI * 1.02); g.stroke()
+    }
+    if (B.sky2 === 'twinmoons') {
+      for (const [fx, fy, fr, c] of [[0.66, 6.2, 1.1, '#e8fff0'], [0.8, 4.6, 0.6, '#c8ffd8']]) {
+        const x = W * fx, y = horizon - ts * fy, r = ts * fr
+        const mg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r)
+        mg.addColorStop(0, '#ffffff'); mg.addColorStop(1, c)
+        g.fillStyle = mg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+      }
+    }
+    if (B.sky2 === 'aurora' || B.sky2 === 'nebula') {
+      // soft ribbons of light: a rainbow aurora over the crystal world, a teal-violet nebula over the dark one
+      const cols = B.sky2 === 'aurora' ? ['rgba(120,255,220,0.22)', 'rgba(140,180,255,0.2)', 'rgba(255,240,160,0.16)'] : ['rgba(63,216,208,0.2)', 'rgba(122,92,255,0.22)', 'rgba(63,216,208,0.12)']
+      cols.forEach((c, i) => {
+        g.fillStyle = c; g.beginPath()
+        const y0 = horizon - ts * (7.5 - i * 1.2)
+        g.moveTo(0, y0)
+        for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, y0 + Math.sin(x / (ts * 3) + i * 2 + this.time * 0.15) * ts * 0.8)
+        for (let x = W + 20; x >= 0; x -= 20) g.lineTo(x, y0 + ts * 1.4 + Math.sin(x / (ts * 2.4) + i) * ts * 0.6)
+        g.closePath(); g.fill()
+      })
+      for (let i = 0; i < 70; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.3 + hash(i, 7, 606) * 0.6) + ')'; g.fillRect(hash(i, 1, 606) * W, hash(i, 2, 606) * Math.max(0, horizon - ts * 2), 2, 2) }
+    }
+    if (B.sky2 === 'storm') {
+      // a lightning bolt now and then, far off
+      const t = this.time % 4.3
+      if (t < 0.18) {
+        const x0 = W * (0.3 + hash(Math.floor(this.time / 4.3), 1, 707) * 0.5)
+        g.strokeStyle = 'rgba(255,240,150,' + (1 - t / 0.18) + ')'; g.lineWidth = Math.max(2, ts * 0.08)
+        g.beginPath(); g.moveTo(x0, horizon - ts * 9)
+        for (let k = 1; k <= 5; k++) g.lineTo(x0 + (hash(k, 3, Math.floor(this.time / 4.3)) - 0.5) * ts * 1.6, horizon - ts * (9 - k * 1.3))
+        g.stroke()
+      }
+    }
   }
 
   drawTrees(g, horizon, ts, f, base, col, scale, style = 'round') {
@@ -442,7 +500,7 @@ export class Renderer {
     if (shop) this.drawSignText(game, g, shop.x + shop.w * AT.workshop.x, shop.y + shop.h * AT.workshop.y, shop.w * AT.workshop.w, ts);
     this.stand(g, 'surface/barrels', hx + hw + 0.8, 1.5, tx, ty, ts);
     if (!hasRig) this.stand(g, 'surface/sign', SPAWN_X + 6.2, 1.5, tx, ty, ts);
-    if (this.biome.id !== 'moon') this.stand(g, 'surface/bush', SPAWN_X + 8.4, 1.9, tx, ty, ts); // nothing grows up there
+    if (!OFFWORLD.has(this.biome.id) || this.biome.flowers) this.stand(g, 'surface/bush', SPAWN_X + 8.4, 1.9, tx, ty, ts); // nothing grows on bare worlds
     drawTower(this, g, tx, ty, ts, 'body');
   }
 
@@ -926,9 +984,13 @@ export class Renderer {
     this.ropeLast = this.time;
     rope.feed(tip, reeling);
     // the crossing check is the costly part (60 points squared): once per frame, not once per physics step
-    let stepped = false;
-    while (this.ropeAcc >= 1 / 90) { rope.step(1 / 90, tip, solid, false); this.ropeAcc -= 1 / 90; stepped = true; }
-    if (stepped) rope.untangle(tip, solid);
+    // A slow frame does not catch up on every step it missed: each one would make the next frame slower still. The rope
+    // then swings a little slower than real time, and still ends at the antenna (the constraints pin it there).
+    const most = this.tier >= 1 ? 2 : 3;
+    let steps = 0;
+    while (this.ropeAcc >= 1 / 90 && steps < most) { rope.step(1 / 90, tip, solid, false); this.ropeAcc -= 1 / 90; steps++; }
+    if (steps === most) this.ropeAcc = Math.min(this.ropeAcc, 1 / 90);
+    if (steps) rope.untangle(tip, solid);
     const out = this.ropePts || (this.ropePts = []);
     const n = rope.p.length;
     for (let i = 0; i < n; i++) out[i] = rope.p[i];
@@ -936,8 +998,9 @@ export class Renderer {
     return out;
   }
 
+  /** The rope on every quality tier: a dive without it reads as the rig having come loose. */
   drawRunCable(game, g, tx, ty, ts) {
-    drawRopeAndWheel(this, g, tx, ty, ts, this.tier >= 1 ? null : this.ropePoints(game, false));
+    this.drawRope(g, tx, ty, ts, this.ropePoints(game, false));
   }
 
   drawRigCable(game, g, tx, ty, ts) {
@@ -949,8 +1012,11 @@ export class Renderer {
 
   drawCable(game, g, tx, ty, ts) {
     if (!game.returnPath || !game.run) return;
-    if (this.tier >= 1) { drawRopeAndWheel(this, g, tx, ty, ts, null); return; }
-    const points = this.ropePoints(game, true);
+    this.drawRope(g, tx, ty, ts, this.ropePoints(game, true));
+  }
+
+  /** The painted rope and pulley, or a plain line while their pictures are not loaded yet. */
+  drawRope(g, tx, ty, ts, points) {
     if (drawRopeAndWheel(this, g, tx, ty, ts, points)) return;
     g.strokeStyle = OUTLINE; g.lineWidth = Math.max(2, ts * 0.07); g.lineJoin = 'round';
     g.beginPath(); g.moveTo(tx(points[0].x), ty(points[0].y));
@@ -1287,6 +1353,14 @@ export class Renderer {
       g.fillStyle = col; g.strokeStyle = 'rgba(40,80,120,0.7)'; g.lineWidth = Math.max(1.5, s * 0.05);
       for (const [dx, h] of [[-0.25, 1.1], [0.05, 1.5], [0.32, 0.9]]) { g.beginPath(); g.moveTo(x + (dx - 0.14) * s, y + s * 0.9); g.lineTo(x + dx * s, y + s * (0.9 - h)); g.lineTo(x + (dx + 0.14) * s, y + s * 0.9); g.closePath(); g.fill(); g.stroke(); }
       g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(x + 0.0 * s, y - s * 0.4, s * 0.04, s * 0.9);
+    } else if (style === 'fern') {
+      // the jungle world: a curled alien frond with a glowing bud
+      g.strokeStyle = col; g.lineCap = 'round'; g.lineWidth = s * 0.12;
+      g.beginPath(); g.moveTo(x, y + s * 0.9); g.quadraticCurveTo(x - s * 0.1, y - s * 0.2, x + s * 0.25, y - s * 0.55); g.stroke();
+      g.fillStyle = col;
+      for (const [dx, dy, a] of [[-0.35, 0.2, -0.6], [0.3, 0, 0.6], [-0.3, -0.25, -0.9], [0.32, -0.42, 0.9]]) { g.beginPath(); g.ellipse(x + dx * s, y + dy * s, s * 0.32, s * 0.11, a, 0, 7); g.fill(); }
+      g.fillStyle = '#a6ff6a'; g.beginPath(); g.arc(x + s * 0.25, y - s * 0.6, s * 0.1, 0, 7); g.fill();
+      g.lineCap = 'butt';
     } else if (style === 'dead') {
       g.strokeStyle = col; g.lineCap = 'round';
       g.lineWidth = s * 0.14; g.beginPath(); g.moveTo(x, y + s * 0.9); g.lineTo(x, y - s * 0.3); g.stroke();

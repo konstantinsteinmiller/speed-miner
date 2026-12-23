@@ -30,11 +30,13 @@ describe('speed boosts', () => {
     expect(tickFast(s, 2)).toBe(true)
     expect(speedFactor(s, false)).toBe(1)
   })
-  it('never stacks: the stronger boost counts, and a paused one does not drain', () => {
+  it('stacks the gift and the fast boost multiplicatively, and a paused one does not drain', () => {
     const s = newState()
     startFast(s)
-    expect(speedFactor(s, true)).toBe(GIFT_FACTOR)
+    expect(speedFactor(s, true)).toBeCloseTo(GIFT_FACTOR * FAST_FACTOR, 10)
+    expect(speedFactor(s, true)).toBeCloseTo(2.4, 10)
     s.boost.fastOn = false
+    expect(speedFactor(s, true)).toBe(GIFT_FACTOR)
     tickFast(s, 500)
     expect(s.boost.fastLeft).toBe(FAST_SECONDS)
   })
