@@ -59,4 +59,4 @@ The prompts are generated from `scripts/art/miner/sheets.mjs`; edit them there, 
 
 - [x] `SOIL_FADE`: the default fade blends every new ground strip (checked live), no per-biome value needed
 - [x] live screenshots of every planet surface + the postcards, blur-probed SHARP
-- [ ] optional: Pyra's near hills mirror visibly where the strip repeats (two dead trees face each other); re-roll `pyra-hills-near` if it bothers
+- [x] Pyra's near hills re-rolled without trees (the old ones mirrored two dead trunks where the strip repeats; kept in `art-sheets/painted/replaced/`)
