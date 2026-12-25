@@ -963,7 +963,7 @@ const surface = (): void => minerGame.value?.surfaceNow()
       gap: 0.25rem
       font-size: 1.25rem
       color: #ffe680
-  .ad
+  .vidmark
     width: 1.5rem
     height: 1.5rem
 

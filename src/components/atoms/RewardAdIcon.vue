@@ -2,13 +2,21 @@
 /**
  * The "a video follows this click" mark, prepended to rewarded labels: the painted movie icon when the build ships it
  * (known from the art index, so no missing file is ever requested), else a vector film clapper.
+ *
+ * The painting replaces the clapper only once it has decoded (Firefox draws an unloaded or failed <img alt=""> zero
+ * wide). And it never takes a percentage max-width: the reset's `max-width: 100%` inside a plate that sizes itself to
+ * its content (the boost switch's hint) resolved to 0 in Firefox, leaving an empty sliver where the icon belongs.
  */
+import { ref } from 'vue'
 import { btnIcon } from '@/game/miner/btnIcon'
-const painted = btnIcon('video')
+import { paintedIcon } from '@/components/atoms/rewardAdIconLoad'
+
+const url = btnIcon('video')
+const src = url ? paintedIcon(url) : ref<string | null>(null)
 </script>
 
 <template lang="pug">
-  img.reward-ad-icon.painted(v-if="painted" :src="painted" alt="" aria-hidden="true")
+  img.reward-ad-icon.painted(v-if="src" :src="src" alt="" aria-hidden="true" width="200" height="200")
   //- Drawn as a filled silhouette rather than a stroked outline so it
   //- survives the ~16 px it renders at inside a button label.
   svg.reward-ad-icon(v-else viewBox="0 0 24 18" fill="currentColor" aria-hidden="true" focusable="false")
@@ -28,6 +36,7 @@ const painted = btnIcon('video')
   object-fit: contain
   user-select: none
   -webkit-user-drag: none
+  max-width: none
 .painted
   height: 1.6em
   width: 1.6em

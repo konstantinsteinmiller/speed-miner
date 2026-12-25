@@ -188,7 +188,8 @@ Transition(name="slide")
                 CoinIcon(sm)
                 |  {{ fmtMoney(u.cost) }}
             //- out of coins: this dive's one video upgrade, as the other way to pay
-            button.buy.ad(v-if="u.ad" type="button" :disabled="adBusy" :aria-label="t('miner.adUpgrade')" @click="buyUpAd(u.id)")
+            //- (class "vid", never "ad": ad blockers hide any .ad element, this whole button with it)
+            button.buy.vid(v-if="u.ad" type="button" :disabled="adBusy" :aria-label="t('miner.adUpgrade')" @click="buyUpAd(u.id)")
               RewardAdIcon
               span.adlabel {{ t('miner.adUpgrade') }}
               GameIcon.adup(name="up")
@@ -382,7 +383,7 @@ Transition(name="slide")
       min-height: 2.1rem
       padding-block: 0.2rem
       font-size: 0.92em
-.buy.ad
+.buy.vid
   white-space: nowrap
   gap: 0.2rem
   .adlabel

@@ -58,7 +58,8 @@ const choose = async (on: boolean): Promise<void> => {
         //- the price (or the time left) hangs over the side it belongs to
         .hint(:class="{ run: fastOn }")
           template(v-if="left") {{ left }}
-          RewardAdIcon.ad(v-else-if="isRewardedReady")
+          //- (not class "ad": ad blockers hide any .ad element)
+          RewardAdIcon.vidmark(v-else-if="isRewardedReady")
           template(v-else)
             CoinIcon(sm)
             | {{ price }}
@@ -120,7 +121,7 @@ img.bicon
     align-items: center
     gap: 0.2rem
 
-.ad
+.vidmark
   width: 1.4rem
   height: 1.4rem
 
@@ -254,7 +255,7 @@ img.bicon
     font-size: 1.75rem
   .btext em
     font-size: 1.5rem
-  .ad
+  .vidmark
     width: 1.8rem
     height: 1.8rem
 
